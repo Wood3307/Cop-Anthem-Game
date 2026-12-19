@@ -1,0 +1,15 @@
+{
+  "name": "cop-anthem-game",
+  "version": "0.1.0",
+  "description": "警察与赞美诗 · 2D 叙事 RPG",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/dev.mjs",
+    "dev": "node tools/dev.mjs",
+    "build": "node tools/build.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": { "esbuild": "0.25.12" },
+  "engines": { "node": ">=20" }
+}
