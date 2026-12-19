@@ -190,6 +190,11 @@ world.addEventListener('pointerdown',e=>{
   else destination={x:clamp(x,14,466),y:clamp(y,164,233)};
 });
 document.addEventListener('pointerdown',()=>sound.unlock(),{capture:true});
+// A tap on mute/fullscreen must not divert the next Space from the game.
+// Keyboard users can still Tab to either utility and activate it repeatedly.
+for (const button of [$('mute'), $('screen')]) {
+  button.addEventListener('mousedown', e=>{ if(e.button===0)e.preventDefault(); });
+}
 $('mute').onclick=()=>toggleMute(true);
 $('screen').onclick=async()=>{
   try { if(document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }

@@ -23,6 +23,8 @@
 - [restaurant.js](./restaurant.js) 管理限时、重试、手势和推门。[restaurant/mirror.js](./restaurant/mirror.js) 根据五项独立进度绘制倒影，结尾使用同一套坐标下移到 [鞋子](./restaurant/shoes.js)。
 - 两关使用 [stage.js](./stage.js) 的帧循环和键盘输入。[touch.js](./touch.js) 把鼠标、触屏和触控笔转换成 480 × 270 坐标，处理拖到画布外、取消触摸和窗口失焦。[foley.js](./foley.js) 把短音效接入全局音量，退出时停止声音。
 - 运行 `node --test test/gestures.test.js test/opening.test.js` 检查形状匹配、动作计分、计时、重试、跳过和清理。
+- [theater.js](./theater.js) 按两个四分音符一个动作计时，慢练时指针停在判定区中心。[umbrella.js](./umbrella.js) 用 `advance(state, stride)` 计算双方落点，敲伞时传 0。到红旗还差三格时可再敲一次伞。
+- [church.js](./church.js) 的三句旋律用琴键位置 1–5 编排。示范和复奏期间暂停背景曲，退出时由中止信号恢复。运行 `node --test test/finale.test.js` 检查后三关的输入、容错和退出清理。
 
 ## 最小接入示例
 

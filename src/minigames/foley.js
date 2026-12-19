@@ -65,6 +65,16 @@ export function createFoley(sound, signal) {
     }
 
     switch (name) {
+      case 'doorbell':
+        for (const f of [330,665,1003]) tone(0,.8,f,f,.05);
+        break;
+      case 'organ':
+        // Semitones from A4, with a softer octave and twelfth like the church score.
+        for (const [multiple, level] of [[1,.16],[2,.054],[3,.02]]) {
+          const f = 440 * multiple;
+          tone(0,.96,f,f,level);
+        }
+        break;
       case 'pick':
         sweep(0, .12, 860, 2870, .21, .032);
         sweep(.064, .09, 3600, 1900, .17);
