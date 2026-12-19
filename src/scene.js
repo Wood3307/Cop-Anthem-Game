@@ -74,6 +74,10 @@ export function paint(ctx, game, t, age, destination) {
   if (room.npc && !(id==='window' && (game.done || cue === 'run' || cue === 'chase'))) {
     add(room.npc[0],132,185,p.x>132?'right':'left');
   }
+  if (!['church','park'].includes(id) && mode==='walk') {
+    const passer=((t*17+id.length*74)%660)-90;
+    add('friend',passer,222,'right',1+Math.floor(t*5)%2);
+  }
   if (id==='park' && !game.done) {
     ctx.fillStyle='#675753';ctx.fillRect(293,146,15,6);
     ctx.fillStyle='#f2e0af';ctx.fillRect(293,145,14,5);
@@ -107,10 +111,6 @@ export function paint(ctx, game, t, age, destination) {
   } else if (cue==='turned') {
     add('soapy',p.x-10*Math.min(1,age*2),p.y,'left',age<.55?walk:0);
   } else add('soapy',p.x,p.y,p.dir,p.step);
-  if (!['church','park'].includes(id) && mode==='walk') {
-    const passer=((t*17+id.length*74)%660)-90;
-    if(Math.abs(passer-p.x)>24 || p.y<202) add('friend',passer,222,'right',1+Math.floor(t*5)%2);
-  }
   people.sort((a,b)=>a.y-b.y);
   for(const a of people) drawActor(ctx,a.role,a.x,a.y,a.dir,a.step,t);
   if (cue==='wind') {
