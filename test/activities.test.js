@@ -1,75 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { startMinigame } from '../src/minigames/index.js';
+import { ctx, Element, play } from '../test-support/play.js';
 import { hit, trajectory } from '../src/minigames/window.js';
 import { aligned } from '../src/minigames/diner.js';
 import { lines } from '../src/minigames/lady.js';
 import { chapters } from '../src/story.js';
 import { paint } from '../src/scene.js';
 import { bitePose, pierce, swallow, duration } from '../src/minigames/diner/fork.js';
-
-// A logical clock and the small subset of DOM used by these three games.
-// Keep the real mounts, input handlers, scene drawing and host lifecycle.
-const gradient = {addColorStop() {}};
-const ctx = {save(){},restore(){},translate(){},scale(){},rotate(){},drawImage(){},
-  fillRect(){},beginPath(){},rect(){},clip(){},
-  createRadialGradient:()=>gradient,createLinearGradient:()=>gradient};
-class Element extends EventTarget {
-  style={};
-  ownerDocument={createElement:()=>new Element()};
-  children=[];
-  elements=new Map();
-  classList={toggle(){},add(){}};
-  focus(){}
-  getContext(){return ctx;}
-  getBoundingClientRect(){return {width:960};}
-  setPointerCapture(){}
-  replaceChildren(...children){this.children=children;}
-  remove(){}
-  set innerHTML(value) {
-    this.children=Array.from(value.matchAll(/<button\b/g),()=>new Element());
-  }
-  querySelector(name){
-    if(!this.elements.has(name))this.elements.set(name,new Element());
-    return this.elements.get(name);
-  }
-  querySelectorAll(){return [];}
-}
-
-function play(t,id) {
-  let clock=0,handler;
-  const root=new Element(), events=[], sounds=[];
-  const globals={window:new EventTarget(),document:{hidden:false},OffscreenCanvas:Element,
-    HTMLButtonElement:Element,requestAnimationFrame:fn=>(handler=fn),cancelAnimationFrame:()=>{handler=null;}};
-  const saved=new Map();
-  let dispose;
-  t.after(()=>{
-    // Frame cancellation still needs the mock clock during disposal.
-    dispose?.();
-    for(const [key,descriptor] of saved){
-      if(descriptor)Object.defineProperty(globalThis,key,descriptor);
-      else delete globalThis[key];
-    }
-  });
-  for(const key in globals){
-    saved.set(key,Object.getOwnPropertyDescriptor(globalThis,key));
-    globalThis[key]=globals[key];
-  }
-  dispose=startMinigame(id,{root,sound:{play:fx=>sounds.push(fx)},
-    onComplete:r=>events.push(r),onSkip:()=>events.push('skip'),onCancel:()=>events.push('cancel'),
-    onError:error=>assert.fail(error.message)});
-  const find=selector=>root.children[0].querySelector(selector);
-  const fire=(element,type,fields)=>element.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),fields));
-  const key=key=>fire(window,'keydown',{key});
-  const tick=ms=>{for(let i=0;i<ms&&handler;i+=40)handler(clock+=40);};
-  tick(40);
-  return {events,sounds,tick,key,find,dispose,running:()=>!!handler,
-    drag:(x,y)=>{
-      for(const [type,dx,dy] of [['pointerdown',0,0],['pointermove',x,y],['pointerup',x,y]]) {
-        fire(find('.playfield'),type,{pointerId:1,button:0,clientX:250+dx,clientY:150+dy});
-      }
-    }};
-}
 
 test('the initial throw misses, then the arrow keys put one shot through the glass',t=>{
   assert.equal(hit(trajectory(45,71)),false);

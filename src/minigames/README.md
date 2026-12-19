@@ -17,9 +17,16 @@
 | [umbrella.js](./umbrella.js) | 苏比看见门边的伞 | 拿伞引来失主 | 双方争执，失主溜走 |
 | [church.js](./church.js) | 苏比想起后半句琴声 | 复现旋律 | 母亲、朋友、皮货商的回忆与抉择 |
 
+## 现有关卡参考
+
+- [park.js](./park.js) 管理选报纸、旋转、拼合和阵风演出。[park/bench.js](./park/bench.js) 绘制长椅和人物，[park/papers.js](./park/papers.js) 描述报纸的图案与折角。
+- [restaurant.js](./restaurant.js) 管理限时、重试、手势和推门。[restaurant/mirror.js](./restaurant/mirror.js) 根据五项独立进度绘制倒影，结尾使用同一套坐标下移到 [鞋子](./restaurant/shoes.js)。
+- 两关使用 [stage.js](./stage.js) 的帧循环和键盘输入。[touch.js](./touch.js) 把鼠标、触屏和触控笔转换成 480 × 270 坐标，处理拖到画布外、取消触摸和窗口失焦。[foley.js](./foley.js) 把短音效接入全局音量，退出时停止声音。
+- 运行 `node --test test/gestures.test.js test/opening.test.js` 检查形状匹配、动作计分、计时、重试、跳过和清理。
+
 ## 最小接入示例
 
-临时将下列代码放进 `park.js` 可以测试按钮和退出行为。正式玩法只需沿用同一套入口和结束信号。
+开发时将下列代码放进自己负责的空入口（如 `theater.js`）可以测试按钮和退出行为。正式玩法只需沿用同一套入口和结束信号。
 
 ```js
 export default function mount({ id, root, signal, sound, complete, skip, cancel }) {
