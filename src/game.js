@@ -35,15 +35,13 @@ export class Game {
     return attempts.filter(a => chapters.indexOf(a) < n);
   }
   get goal() {
-    if (this.visiting) return '回到' + this.chapter.place + '继续主线';
+    if (this.visiting) return '回到' + this.chapter.place + '，接着往下走';
     if (this.state.stage === 'exit') return this.room.exit;
-    if (this.state.stage === 'hope') return '往前走，明早去皮货行';
     return this.room.goal || this.room.title;
   }
   get targets() {
     if (this.mode !== 'walk') return [];
     const t = [];
-    if (this.state.stage === 'hope') return [['exit', '离开教堂']];
     if (this.done) t.push(['exit', this.visiting ? '前往' + chapters[this.location + 1].place : this.room.exit]);
     else t.push(['main', this.room.action]);
     if (this.location) t.push(['back', '返回' + chapters[this.location-1].place]);
@@ -76,7 +74,7 @@ export class Game {
     this.location = index;
     this.cue = '';
     this.line = null;
-    const { id, intro, arrest } = this.room;
+    const { id, intro } = this.room;
     this.player = { x: index < from ? 403 : 68, y: 190, dir: index < from ? 'left' : 'right', step: 0 };
     this.effects.music(id);
     if (this.visiting) return this.walk();
@@ -92,10 +90,8 @@ export class Game {
         Object.assign(this.player, { x: 277, y: 174 });
         return this.after(this.state.stage === 'bridge');
       case 'decision': return this.decide();
-      case 'hope': return this.hope();
-      case 'arrest':
-        this.player.x = 325; this.player.y = 172;
-        return this.talk(arrest, () => this.court());
+      case 'hope': // Old saves made after the choice, before the walk away.
+      case 'arrest': return this.arrest();
       case 'end': return this.end();
       default: return this.walk();
     }
@@ -139,7 +135,6 @@ export class Game {
     if (target === 'back') this.enter(this.location - 1);
     if (target === 'exit') {
       if (this.visiting) this.enter(this.location + 1);
-      else if (this.state.stage === 'hope') this.arrest();
       else {
         this.state.chapter++;
         this.checkpoint('entry');
@@ -179,23 +174,24 @@ export class Game {
     });
   }
   visit(index) {
-    if (this.mode !== 'walk' || this.state.stage === 'hope' ||
+    if (this.mode !== 'walk' ||
         !Number.isInteger(index) || index < 0 || index > this.state.chapter) return false;
     this.enter(index);
     return true;
   }
   decide() {
     this.checkpoint('decision'); this.mode = 'decision';
-    this.cue = ''; this.effects.update();
+    Object.assign(this.player, { x: 277, y: 172, dir: 'up' });
+    this.line = this.room.decision;
+    this.cue = this.line[2]; this.effects.update();
   }
   hope() {
-    if (this.room.id !== 'church' || this.state.stage !== 'decision' && this.state.stage !== 'hope') return;
-    Object.assign(this.player, { x: 277, y: 172, dir: 'right' });
-    this.walk('hope');
+    if (this.mode === 'decision') this.arrest();
   }
   arrest() {
-    if (this.state.stage !== 'hope' || this.mode !== 'walk') return;
-    this.player.step = 0;
+    if (this.room.id !== 'church' || !['decision', 'hope', 'arrest'].includes(this.state.stage)) return;
+    // The officer interrupts him at the fence, before he takes another step.
+    Object.assign(this.player, { x: 277, y: 172, dir: 'up', step: 0 });
     this.checkpoint('arrest');
     this.talk(this.room.arrest, () => this.court());
   }

@@ -16,14 +16,14 @@ const content=`
       <p class="instruction" aria-live="polite"></p>
       <div><button class="btn primary turn">顺时针旋转 <kbd>R</kbd></button>
         <button class="btn hint-paper">提示 <kbd>H</kbd></button></div>
-      <p class="keys">1–3 选报纸　← → 选位置　空格 盖上</p>
+      <p class="keys">1–3 选报纸　← → 选位置　空格 放下</p>
     </section>
   </div>
   <section class="deck wind" hidden>
     <div class="row">
       <div><b></b><p class="msg"></p></div>
-      <button class="btn retry push">再拼一次</button>
-      <button class="btn primary onward">起身 <kbd>空格</kbd></button>
+      <button class="btn retry push">再试一次</button>
+      <button class="btn primary onward">继续 <kbd>空格</kbd></button>
     </div>
   </section>`;
 
@@ -52,7 +52,7 @@ const css=`
 .wind .msg {margin-top:.55cqw}`;
 
 export default function mount(host) {
-  const field=stage(host,'旋转三份报纸，按折角盖住苏比',content,css);
+  const field=stage(host,'昨夜，苏比用三份旧报纸御寒',content,css);
   const {find,canvas,on,run}=field;
   const fx=createFoley(host.sound,host.signal);
   const reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -68,13 +68,16 @@ export default function mount(host) {
     find('.paper-controls').hidden=false;
     find('.wind').hidden=true;
     find('.episode').focus({preventScroll:true});
-    note.textContent='拖到虚线内，也可点选后点位置';
+    note.textContent='旋转报纸，对准折角拖进虚线框';
   }
 
   function describe() {
     const id=g.selected,steps=(4-g.turns[id]%4)%4;
-    if(ui.hint) return `${sheets[id].zone} · ${steps?'再顺时针转 '+steps+' 次':'方向正确，可以盖上了'}`;
-    return steps?'看清折角，报头朝上':'报头已朝上，寻找相同的折角';
+    if(ui.hint) {
+      const placement=['塞进大衣','盖在膝上','裹住脚踝'][id];
+      return steps?`顺时针转 ${steps} 次，再${placement}`:`把这份报纸${placement}`;
+    }
+    return steps?'转动报纸，让报头朝上':'把报纸拖到折角相同的虚线框里';
   }
   function select(id) {
     if(g.placed[id]) return;
@@ -106,11 +109,11 @@ export default function mount(host) {
   function place(id) {
     if(phase!=='play' || id<0) return;
     const match=fit(g,id);
-    if(match==='blocked'){ note.textContent='这里已经盖好了。';return; }
+    if(match==='blocked'){ note.textContent='这里已经放过报纸了。';return; }
     if(match!=='ok') {
       g.misses++;
       ui.error=id;ui.errorAt=t;
-      note.textContent=match==='angle'?'位置找对了！转一转报纸。':'折角对不上，换个位置试试。';
+      note.textContent=match==='angle'?'位置对了，再把报头转到上方。':'折角对不上，换个位置试试。';
       fx('miss');
       return;
     }
@@ -126,7 +129,7 @@ export default function mount(host) {
       find('.hud p').hidden=true;
       find('.paper-controls').hidden=true;
       canvas.style.cursor='default';
-      caption('三份报纸，一床被子','苏比把最后一个角掖好。总算，有点儿暖和了。');
+      caption('昨夜的麦迪逊广场','苏比掖好报纸，闭上了眼。');
       return;
     }
     g.selected=next;
@@ -206,11 +209,11 @@ export default function mount(host) {
     const elapsed=t-finish;
     if(phase==='warm' && elapsed>=1.5) {
       phase='gust';fx('gust');
-      caption('风替他翻了一页','头版先走，体育版紧跟着也跑了。');
+      caption('昨夜的麦迪逊广场','一阵冷风掀起了报纸，直往大衣里钻。');
     }
     if(phase==='gust' && elapsed>=3.4) {
       phase='end';
-      caption('晚报又送了一回','三家报社，竟没有一家肯管他过夜。',true);
+      caption('昨夜的麦迪逊广场','苏比冻得一夜也没睡好。',true);
     }
     const gust=phase==='gust'?clamp((elapsed-1.5)/1.9,0,1):phase==='end'?1:0;
     const target=g.placed.filter(Boolean).length/3*Math.max(0,1-gust*2);

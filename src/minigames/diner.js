@@ -4,7 +4,7 @@ import { stage } from './stage.js';
 import { table, plate, course } from './diner/table.js';
 import { bitePose, drawSeatedSoapy, drawFork, pierce, swallow, duration } from './diner/fork.js';
 
-const menu=['牛排','煎饼','甜甜圈','苹果派'];
+const menu=['牛排','煎饼','甜甜圈','馅饼'];
 const serving=178, stack=319, height=175;
 const tolerance=18;
 export const aligned = x => Math.abs(x-stack)<=tolerance;
@@ -52,16 +52,17 @@ function target(c, y, ready) {
 
 
 export default function mount(host) {
-  const {find, canvas, on, run}=stage(host,'吃完四道菜，把空盘摞稳',controls,css);
+  const {find, canvas, on, run}=stage(host,'吃完四道菜，把空盘子摞在右边',controls,css);
   const action=find('.primary'), msg=find('.msg');
   let dish=0,bites=0,slips=0,retries=0;
   let phase='eat', age=0, x=serving, dropX=stack;
-  const first=['牛排得趁热。点画面或按空格，吃掉三口。','煎饼上还有一大块黄油。','留点儿肚子，还有一块派呢。','最后一块派，连酥皮也别落下。'];
+  const first=['点击画面或按空格，每次吃一口。','趁热把煎饼吃了吧。','吃完甜甜圈，就只剩馅饼了。','把这块馅饼也吃完吧。'];
+  const stackHint='等盘子上的十字移到两条金线之间，点击画面或按空格。';
   function show(text) {
     find('.meal b').textContent='第'+['一','二','三','四'][dish]+'道　'+menu[dish];
     find('.portion').innerHTML=[0,1,2].map(i=>`<i class="${i>=3-bites?'gone':''}"></i>`).join('');
     find('.count').textContent=dish+Number(phase==='landed');
-    find('.primary span').textContent=phase==='bite'?'进食中':phase==='eat'?'吃一口':'放盘子';
+    find('.primary span').textContent=phase==='bite'?'正在吃':phase==='eat'?'吃一口':'放下盘子';
     msg.textContent=text;
     action.disabled=phase!=='eat'&&phase!=='balance';
   }
@@ -74,7 +75,7 @@ export default function mount(host) {
       set('bite',msg.textContent);
     } else if(phase==='balance') {
       dropX=x;
-      set('drop',aligned(x)?'稳住……':'哎，手滑了！');
+      set('drop',aligned(x)?'对准了。':'放偏了。');
     }
   }
   canvas.style.cursor='pointer';
@@ -90,8 +91,8 @@ export default function mount(host) {
       if (previous<swallow && age>=swallow) host.sound.play('step');
       if (age>=duration) {
         bites++;
-        if(bites===3) set('lift','吃完了，把盘子摞到右边。');
-        else set('eat',bites===1?'再来一口。':'还剩最后一口！');
+        if(bites===3) set('lift','把空盘子放到右边。');
+        else set('eat',bites===1?'再吃一口。':'还剩一口。');
       }
     }
     let y=height;
@@ -100,7 +101,7 @@ export default function mount(host) {
       const f=Math.min(1,age/.58);
       x=Math.round(serving+(stack-64-serving)*f);
       y=Math.round(height-67*Math.sin(f*Math.PI/2));
-      if(f===1)set('balance','盘心对准两条金线之间时，放下盘子。');
+      if(f===1)set('balance',stackHint);
     } else if (phase==='balance') {
       const rate=(2+dish*.38)/(1+Math.min(3,retries)*.32);
       x=stack-Math.round(64*Math.cos(age*rate));
@@ -111,17 +112,17 @@ export default function mount(host) {
       if(f===1) {
         if(aligned(dropX)) {
           host.sound.play('coin');
-          set('landed',dish===3?'一粒渣也没剩。伙计，结账！':'稳稳当当！');
+          set('landed',dish===3?'伙计，结账！':'盘子放稳了。');
         } else {
           host.sound.play('fall');slips++;retries++;
-          set('catch','伙计接住了！这回慢些，等盘心对准金线。');
+          set('catch','没放稳，再试一次。');
         }
       }
     } else if(phase==='catch') {
       const f=Math.min(1,age/.8);
       x=Math.round(dropX+(stack-64-dropX)*f);
       y=Math.round(dest+(height-67-dest)*Math.sin(f*Math.PI/2));
-      if(f===1) set('balance','盘心对准两条金线之间时，放下盘子。');
+      if(f===1) set('balance',stackHint);
     } else if (phase==='landed') {
       x=Math.round(dropX+(stack-dropX)*Math.min(1,age*5));
       y=dest;

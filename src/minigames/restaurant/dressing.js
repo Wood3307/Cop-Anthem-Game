@@ -3,11 +3,11 @@ import { clamp } from '../stage.js';
 // The gesture targets are in the coordinate system of the reflection.
 // A keyboard action performs one stroke, or fastens one button.
 export const tasks=[
-  {name:'hat',title:'扶正礼帽',verb:'按住右边的帽檐，向上抬正',key:'↑',sound:'brim',x:222,y:85},
-  {name:'hair',title:'梳理头发',verb:'从太阳穴向右梳平乱发',key:'→',sound:'comb',x:203,y:96},
-  {name:'tie',title:'提起领带',verb:'捏住领结，往领口上提',key:'↑',sound:'slide',x:188,y:165},
-  {name:'dust',title:'掸掉灰尘',verb:'在左肩的灰尘上来回擦拭',key:'← →',sound:'brush',x:117,y:165},
-  {name:'buttons',title:'扣好纽扣',verb:'从上到下，依次点三颗纽扣',key:'空格',sound:'button',x:170,y:186}
+  {name:'hat',title:'扶正礼帽',verb:'向上拖动右侧帽檐',key:'↑',sound:'brim',x:222,y:85},
+  {name:'hair',title:'梳理头发',verb:'向右梳平鬓角的头发',key:'→',sound:'comb',x:203,y:96},
+  {name:'tie',title:'提起领带',verb:'把领带结往上提到领口',key:'↑',sound:'slide',x:188,y:165},
+  {name:'dust',title:'掸掉灰尘',verb:'在左肩来回滑动，掸去灰尘',key:'← →',sound:'brush',x:117,y:165},
+  {name:'buttons',title:'扣好纽扣',verb:'从上往下依次点击三颗纽扣',key:'空格',sound:'button',x:170,y:186}
 ];
 
 export function fresh() {

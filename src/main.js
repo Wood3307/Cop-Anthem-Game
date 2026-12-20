@@ -69,12 +69,11 @@ function render() {
   $('toast').hidden = true;
   mini.hidden = mode !== 'mini';
   if (mode === 'title') ui.innerHTML = view.title(saved);
-  else if (mode === 'talk') view.showLine(ui,game);
+  else if (mode === 'talk' || mode === 'decision') view.showLine(ui,game);
   else if (mode === 'walk') {
     ui.innerHTML = view.hud(game);
     lastNear = null; updateHint();
-  } else if (mode === 'decision') ui.innerHTML = view.decision();
-  else if (mode === 'end') {
+  } else if (mode === 'end') {
     ui.innerHTML = view.ending();
     // Finish the phrase after the verdict, only while the ending remains visible.
     const ending = ui.firstElementChild;
@@ -95,7 +94,7 @@ function openPanel(name) {
 function start(state) {
   openPanel(null);
   game.start(state);
-  if (noStorage) toast('无法写入本地存档，请保持本页打开。');
+  if (noStorage) toast('浏览器无法保存进度，关闭页面后需要重新开始。');
 }
 function toggleMute(change) {
   if (change) {
@@ -117,14 +116,10 @@ function act(action) {
     case 'close': openPanel(null); break;
     case 'help': case 'map': case 'journal': case 'bag': case 'pause': openPanel(action); break;
     case 'next': game.advance(); break;
-    case 'act': if (!game.interact()) toast('靠近标记，或直接点击标记。'); break;
+    case 'act': if (!game.interact()) toast('走到标记旁再按一次，或直接点击标记。'); break;
     case 'retry': game.launch(); break;
     case 'skip': game.after(true); break;
-    case 'hope':
-      if (game.mode === 'decision') {
-        sound.play('confirm'); game.hope(); toast('新任务　明天一早，去皮货行应聘车夫。');
-      }
-      break;
+    case 'hope': game.hope(); break;
   }
 }
 function go(id) {
@@ -150,10 +145,6 @@ function move(dt) {
     p.y=clamp(p.y+dy/dist*stride,164,233);
     p.step = 1+Math.floor(t*(speed/11))%2;
     sound.play('step');
-    if (game.state.stage === 'hope' && Math.hypot(p.x-277,p.y-172) > 34) {
-      p.y=Math.min(183,p.y);
-      game.arrest(); return;
-    }
   } else p.step=0;
   if (destination && dist <= stride+.01) {
     const id = destination.id;

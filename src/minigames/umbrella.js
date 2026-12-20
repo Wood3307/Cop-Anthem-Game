@@ -5,7 +5,7 @@ import { createFoley } from './foley.js';
 import { sparkle } from './touch.js';
 
 // Distances are measured in paving stones. Tapping always draws one step,
-// even when the owner was about to turn back or sprint.
+// even when the gentleman was about to stop or sprint.
 const pace = [0,0,2,1,2,0,2,1];
 const goal = 6;
 export const start = () => ({pos:0, gap:2, turn:0});
@@ -18,13 +18,13 @@ export function advance(state, stride) {
 }
 
 const controls=`
-  <aside class="forecast"><span>失主下一步</span><b></b><p></p></aside>
+  <aside class="forecast"><span>拿雪茄的先生</span><b></b><p></p></aside>
   <div class="deck chase">
     <div class="row"><b class="distance"></b><span class="msg push" role="status"></span></div>
     <div class="row actions">
       <button class="btn primary single"></button>
       <button class="btn double">快走两格　<kbd>2</kbd></button>
-      <button class="btn tap">敲伞等他　<kbd>3</kbd></button>
+      <button class="btn tap">用伞敲地　<kbd>3</kbd></button>
     </div>
   </div>`;
 const css=`
@@ -83,29 +83,29 @@ function draw(c,t,pos,gap,moving,phase,age,tapped) {
 }
 
 export default function mount(host) {
-  const {find,on,run}=stage(host,'拿伞走到红旗，让失主追上来',controls,css);
+  const {find,on,run}=stage(host,'拿走绸伞，把那位先生引到警察跟前',controls,css);
   const fx=createFoley(host.sound,host.signal);
   const single=find('.single'), double=find('.double'), tap=find('.tap');
   let state=start(), prev=state, phase='ready', age=0, tapped=false, tries=0;
 
   function update() {
     const walking=phase==='walk', failed=phase==='lost'||phase==='caught';
-    const paceText=['停在原地','走一格','追两格'][pace[state.turn%pace.length]];
+    const paceText=['会停在原地','会走一格','会追两格'][pace[state.turn%pace.length]];
     const remaining=goal-state.pos;
     find('.forecast b').textContent=walking?paceText:({
-      ready:'点雪茄',move:'追赶中',lost:'跟丢了',caught:'追得太快',win:'追上来了'
+      ready:'正在点雪茄',move:'盯着伞',lost:'跟丢了',caught:'拦住了你',win:'追上来了'
     })[phase];
-    find('.forecast p').textContent=walking?'敲伞可让他改走一格':'保持间距 1 至 3 格';
+    find('.forecast p').textContent=walking?'用伞敲地，他就走一格':'路上相隔 1 至 3 格';
     find('.distance').textContent='距红旗 '+remaining+' 格　相隔 '+Math.max(0,state.gap)+' 格';
     find('.msg').textContent=({
-      ready:'先拿起黑绸伞。别走太快，他得看见你！',
-      walk:remaining?'到红旗时，让他落后你一两格。':'已经到旗边了，敲伞让他靠近。',
-      move:tapped?'笃、笃！他循声走了一格。':'苏比回头瞥了一眼……',
-      lost:'离得太远，他回去抽雪茄了。下次试试敲伞。',
-      caught:'还没到警察跟前就被拦住了。试试快走。',
-      win:'脚步声就在背后。苏比慢慢收住了脚。'
+      ready:'拿起黑绸伞，走慢点儿，好让他跟上。',
+      walk:remaining?'路上相隔一到三格，走到红旗时只隔一两格。':'到了红旗边，用伞敲敲地，让他再走一格。',
+      move:tapped?'笃！他循声走了一格。':'苏比回头瞧了瞧。',
+      lost:'离得太远，他不追了。下回停下来，用伞敲敲地。',
+      caught:'还没走到警察跟前就被他拦住了。下回走快点儿。',
+      win:'苏比停下脚步。那位先生追了上来。'
     })[phase];
-    single.textContent=failed?'再试一次 (空格)':phase==='ready'?'拿起黑伞 (空格)':'走一格 (1)';
+    single.textContent=failed?'再试一次 (空格)':phase==='ready'?'拿起绸伞 (空格)':'走一格 (1)';
     single.disabled=(!walking&&!failed&&phase!=='ready')||remaining===0&&!failed;
     double.disabled=!walking||remaining<2;
     tap.disabled=!walking;

@@ -17,7 +17,7 @@ export const content=`
       <path class="hand" d="M16 20v-8"/></svg>
       <strong></strong><span></span>
     </div>
-    <div class="polish"><b>体面值</b><div>${'<i></i>'.repeat(5)}</div><strong>0</strong></div>
+    <div class="polish"><b>得分</b><div>${'<i></i>'.repeat(5)}</div><strong>0</strong></div>
     <div class="duties">${tasks.map(({title},i)=>`
       <button class="duty duty-${i}" aria-label="${i+1} ${title}">
         <small>${i+1}</small><svg viewBox="0 0 24 24"><path d="${icons[i]}"/></svg>

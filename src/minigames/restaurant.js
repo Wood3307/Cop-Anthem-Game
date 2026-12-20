@@ -9,7 +9,7 @@ export default function mount(host) {
   const field=stage({...host,skip:()=>{
     if(view.phase==='door') finish();
     else host.skip();
-  }},'照着玻璃整理仪表，每项加 20 分',content,css);
+  }},'对着玻璃整理仪表，每项 20 分',content,css);
   const {canvas,find,on,run}=field;
   const fx=createFoley(host.sound,host.signal);
   const clock=find('.clockface'),number=find('.clockface strong'),hand=find('.clockface .hand');
@@ -44,26 +44,26 @@ export default function mount(host) {
       find('.duty-'+i+' em').textContent=v===1?'✓':v>0?partial:selected===i?'◆':'';
     }
     clockText();
-    find('.clockface span').textContent=phase==='won'?(untimed?'准备就绪':'秒整理完毕'):phase==='timeout'?'餐厅开门了':
-      untimed?'不限时间':phase==='ready'?'动手后计时':'秒后开门';
+    find('.clockface span').textContent=phase==='won'?(untimed?'已完成':'秒完成'):phase==='timeout'?'时间到':
+      untimed?'不限时':phase==='ready'?'开始整理后计时':'秒后超时';
     practice.hidden=phase!=='timeout' && phase!=='ready' && phase!=='won';
     action.disabled=false;
     if(phase==='won') {
-      heading.textContent='体面值 100　·　衣冠楚楚';
-      detail.textContent='“这副模样，领班准会替我拉椅子。”';
+      heading.textContent='苏比';
+      detail.textContent='“好了，该进去吃饭了。”';
       practice.innerHTML='再来一次 <kbd>T</kbd>';
       action.innerHTML='推门入内 <kbd>空格</kbd>';
       action.disabled=t-view.wonAt<.85;
     } else if(phase==='timeout'){
-      heading.textContent='门开了。还有几处没收拾好。';
-      detail.textContent='可以留住进度慢慢整理，或加时重试。';
+      heading.textContent='苏比还没收拾妥当。';
+      detail.textContent='可以保留进度继续整理，也可以从头再来。';
       practice.innerHTML='不限时继续 <kbd>T</kbd>';
-      action.innerHTML=`${Math.min(limit+5,30)} 秒重试 <kbd>空格</kbd>`;
+      action.innerHTML=`重试（${Math.min(limit+5,30)} 秒）<kbd>空格</kbd>`;
     } else {
       const task=tasks[selected];
       heading.textContent=message||task.verb;
-      detail.textContent=`在倒影上操作　·　按 ${task.key} 或点击右侧按钮　·　1–5 选部位`;
-      practice.innerHTML=(untimed?'计时挑战':'不限时')+' <kbd>T</kbd>';
+      detail.textContent=`也可按 ${task.key} 或点右侧按钮。按 1–5 切换部位。`;
+      practice.innerHTML=(untimed?'开启计时':'不限时')+' <kbd>T</kbd>';
       action.innerHTML=task.title+' <kbd>'+task.key+'</kbd>';
     }
   }
@@ -106,7 +106,7 @@ export default function mount(host) {
     state[task.name]=full?1:value;
     if(value===old) {
       fx('miss');
-      refresh('试试这个动作 · '+task.verb);
+      refresh('再试一次，'+task.verb);
       return;
     }
     if(full || i===3 || i===4) {
@@ -170,7 +170,7 @@ export default function mount(host) {
       if(i<0) return false;
       choose(i);
       if(i===4 && Math.abs(pos.y-target(view.state,4).y)>9){
-        refresh('从亮起的那一颗开始，依次往下扣。');
+        refresh('先点金框里的那颗纽扣。');
         return false;
       }
       start();
@@ -201,7 +201,7 @@ export default function mount(host) {
     if(k==='t') switchMode();
     else if(ok) {
       if(!playing() || view.selected===4) confirm();
-      else refresh('请按 '+tasks[view.selected].key+'　·　'+tasks[view.selected].verb);
+      else refresh('按住金框里的位置，沿箭头方向拖动。');
     } else if(!playing()) return false;
     else if(['1','2','3','4','5'].includes(k)) choose(Number(k)-1);
     else if(stroke(view.selected,k)) oneStep();

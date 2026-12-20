@@ -5,49 +5,49 @@ import { stage } from './stage.js';
 // Each polite line opens a possible scene. These replies stay in Soapy's
 // imagination so the actual encounter still belongs to the main story.
 const directions = [
-  ['女子','您是要问路吧？麦迪逊广场就在那头。'],
-  ['警察','我正要去广场巡夜。来，我带您走。','警察走过来，热心地指了指来路。'],
-  ['苏比','折腾了半夜，倒请了位警察送我回长椅。','苏比仿佛又听见了喷泉的水声。'],
+  ['姑娘','您要问路吗？'],
+  ['警察','您往哪儿去？这几条街我都熟。','警察走过来给他指路。'],
+  ['苏比','谢谢您，我认得路。','苏比只好摘帽道谢。']
 ];
 const doorman = [
-  ['女子','晚上好！您是对面餐厅新来的领班吧？'],
-  ['警察','劳驾，领班先生。替这位小姐开个门。','警察看了一眼苏比那条笔挺的黑领带。'],
-  ['苏比','那家餐厅？我连自己那半扇门都没挤进去。','苏比低头看了看那双不争气的鞋。'],
+  ['姑娘','晚上好，先生。'],
+  ['警察','小姐，您认识这位先生？','警察看看姑娘，又看看苏比。'],
+  ['姑娘','不认识。他跟我打个招呼罢了。','警察点点头，没再过问。']
 ];
 const shavingCup = [
-  ['女子','您也喜欢？买两只还送一把剃须刷呢。'],
-  ['警察','我跟您合买，先生。刷子归谁？','巡警凑到橱窗前，认真盘算起来。'],
-  ['苏比','刷子归您。至于我的那份钱……也归您出吧。','苏比摸了摸两个空口袋。'],
+  ['姑娘','您说的是那只蓝边的？我也喜欢。'],
+  ['警察','我家里就有一只，倒是挺结实的。','警察也凑过来看橱窗。'],
+  ['苏比','是吗？那我再看看。','三个人并排站着，谁也没再说话。']
 ];
 const soup = [
-  ['女子','您自己倒冻得直哆嗦。警官，快来！'],
-  ['警察','跟我走，先生。街口的救济所有一大锅热汤。','苏比赶紧伸出双手，等来的却是一张汤票。'],
-  ['苏比','喝完那碗汤，他们大概就问到我祖父了。','一本厚厚的登记簿在苏比眼前翻开。'],
+  ['姑娘','是啊，瞧您冻得，手都在抖。'],
+  ['警察','拐角那家铺子还开着，进去喝碗热汤吧。','警察指了指街角。'],
+  ['苏比','多谢，我刚吃过晚饭。','想起刚才那顿饭，苏比摸了摸左耳。']
 ];
 const cab = [
-  ['女子','太好了！咱们顺路，一起坐吧。'],
-  ['警察','车夫！这位先生要雇你的车。','巡警吹了声口哨，车轮声由远及近。'],
-  ['苏比','劳驾，车钱能用三份旧报纸抵吗？','苏比想起了留在长椅上的全部家当。'],
+  ['姑娘','好啊，劳您费心了。'],
+  ['警察','车夫！这边有人要车！','警察挥了挥手，一辆马车靠了过来。'],
+  ['姑娘','谢谢您，先生。再见！','姑娘上了车，苏比还站在原地。']
 ];
 const goodnight = [
-  ['女子','晚安，先生。愿您今晚做个好梦。'],
-  ['警察','晚安！回家路上当心脚下。','警察也点了点头，转身继续巡街。'],
-  ['苏比','好梦倒有一个。梦见那位警官又走回来了。','脚步声渐渐远了，谁也没回头。'],
+  ['姑娘','没关系，先生。晚安。'],
+  ['警察','当心点儿，小姐。后头有车。','姑娘转身要过街。'],
+  ['姑娘','瞧我，光顾着看橱窗了。','警察护送姑娘过了马路，留下苏比一个人。']
 ];
 
 export const lines = [
   {
-    prompt:'怎么开口，才显得没规矩？',
-    options:[['劳驾，小姐。',directions],['哟，'],['晚上好。',doorman]],
+    prompt:'素不相识，苏比偏要装得跟她很熟。',
+    options:[['劳驾，小姐。',directions],['哟，贝蒂莉娅！'],['晚上好，小姐。',doorman]]
   },
   {
-    prompt:'她正看着橱窗。说句多管闲事的话。',
-    options:[['那只杯子真漂亮。',shavingCup],['天冷，您当心着凉。',soup],['一个人逛街多没意思。']],
+    prompt:'她没理会。苏比会怎么缠着她说话？',
+    options:[['这只杯子挺好看的。',shavingCup],['今儿晚上真冷啊。',soup],['一个人逛街有什么意思？']]
   },
   {
-    prompt:'再冒失一点，让她忍不住叫警察。',
-    options:[['要不要跟我去找点乐子？'],['要我替您叫辆马车吗？',cab],['打扰了，祝您晚安。',goodnight]],
-  },
+    prompt:'说句冒失的话，好让她叫警察。',
+    options:[['上我家玩玩去吧！'],['要我帮您叫辆马车吗？',cab],['打扰您了，晚安。',goodnight]]
+  }
 ];
 
 const content=`
@@ -91,7 +91,7 @@ function actor(c,name,x,y,scale,dir,t,step=0) {
 }
 
 export default function mount(host) {
-  const {find,on,run}=stage(host,'挑最冒失的话，让她叫警察',content,css);
+  const {find,on,run}=stage(host,'猜猜苏比打算怎么跟姑娘搭话',content,css);
   const bubble=find('.speech'), choices=find('.choices'), msg=find('.msg');
   let part=0,selected=0,spoken='',mistakes=0,age=0;
   let scene=null;
@@ -108,13 +108,13 @@ export default function mount(host) {
     bubble.classList.toggle('spoken',!round);
     bubble.classList.toggle('reply',false);
     bubble.classList.toggle('policeman',false);
-    bubble.textContent=spoken || '只要她一喊，警察就会过来。';
+    bubble.textContent=spoken || '她要是一招手，警察就得过来。';
     bubble.style.left=(17+Math.min(2,part)*3.5)+'%';
-    title.textContent=round?'心里排练　'+(part+1)+' / 3':'苏比';
+    title.textContent=round?'苏比心想　'+(part+1)+' / 3':'苏比';
     if(!round) {
-      msg.textContent='话一出口，苏比就竖起耳朵，等着听那声尖叫。';
+      msg.textContent='话一出口，苏比便拿眼角瞟着那位警察。';
       note.textContent='';
-      choices.innerHTML='<button class="final">看看她的反应　▸</button>';
+      choices.innerHTML='<button class="final">听听她怎么说　▸</button>';
       return;
     }
     note.textContent='↑ ↓ 选择　回车确认';
@@ -127,13 +127,13 @@ export default function mount(host) {
   function imagine() {
     age=0;
     const [who,text,action]=scene.script[scene.beat];
-    title.textContent='想象中　'+who;
-    msg.textContent=action || '苏比试着说：“'+scene.phrase+'”';
+    title.textContent='苏比的想象　'+who;
+    msg.textContent=action || '要是我说“'+scene.phrase+'”……';
     note.textContent='';
     bubble.textContent=text;
-    bubble.style.left=who==='女子'?'40%':who==='警察'?'44%':(17+part*3.5)+'%';
+    bubble.style.left=who==='姑娘'?'40%':who==='警察'?'44%':(17+part*3.5)+'%';
     bubble.classList.toggle('spoken',who!=='苏比');
-    bubble.classList.toggle('reply',who==='女子');
+    bubble.classList.toggle('reply',who==='姑娘');
     bubble.classList.toggle('policeman',who==='警察');
     const last=scene.beat===scene.script.length-1;
     choices.innerHTML='<button class="final">'+(last?'换个说法':'继续')+'　▸</button>';

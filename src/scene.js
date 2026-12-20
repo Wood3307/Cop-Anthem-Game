@@ -95,7 +95,7 @@ export function paint(ctx, game, t, age, destination) {
     add('cop',323+age*113,174,'right',walk);
   }
   if (id==='diner' && cue==='away') add('cop',323+age*80,174,'right',walk);
-  if (cue==='arrest') add('cop',p.x+13,p.y,'left');
+  if (cue==='arrest') add('cop',p.x+12,p.y,'left');
   if (cue==='take') {
     ctx.fillStyle='#131222';ctx.fillRect(284,154,2,17);
     ctx.fillRect(281,158,8,10);ctx.fillStyle='#b68044';ctx.fillRect(283,152,4,2);
@@ -110,7 +110,7 @@ export function paint(ctx, game, t, age, destination) {
     add('soapy',p.x,p.y-Math.abs(Math.sin(age*6))*9,['down','left','up','right'][Math.floor(age*4)%4],walk);
   } else if (cue==='turned') {
     add('soapy',p.x-10*Math.min(1,age*2),p.y,'left',age<.55?walk:0);
-  } else add('soapy',p.x,p.y,p.dir,p.step);
+  } else add('soapy',p.x,p.y,cue==='arrest'?'right':p.dir,p.step);
   people.sort((a,b)=>a.y-b.y);
   for(const a of people) drawActor(ctx,a.role,a.x,a.y,a.dir,a.step,t);
   if (cue==='wind') {
@@ -118,8 +118,5 @@ export function paint(ctx, game, t, age, destination) {
       ctx.fillStyle='#f0ddb3';
       ctx.fillRect(Math.floor(289+age*(35+i*15)),Math.floor(145-age*29+Math.sin(age*6+i)*6),12,5);
     }
-  }
-  if (id==='church' && game.state.stage==='hope') {
-    ctx.fillStyle='#ffd59127';ctx.fillRect(0,0,480,270);
   }
 }

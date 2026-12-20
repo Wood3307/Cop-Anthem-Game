@@ -4,18 +4,24 @@ import { stage, clamp } from './stage.js';
 import { sparkle } from './touch.js';
 import { createFoley } from './foley.js';
 
-const steps = ['左踢', '腾跃', '右踢', '转圈'];
+const steps = ['往左踢', '跳起来', '往右踢', '转一圈'];
 const arrows = ['←', '↑', '→', '↓'];
 const keys = ['arrowleft', 'arrowup', 'arrowright', 'arrowdown'];
 const dance = [0, 2, 1, 3, 2, 3, 1, 0];
+const commotion = [
+  '苏比踉踉跄跄地跳了起来，嘴里还大声嚷着醉话。',
+  '路人纷纷回头，警察却一点儿动静也没有。',
+  '苏比闹得嗓子都哑了，眼睛却一直瞟着警察。'
+];
+const instructions = '白线滑进金色区域时，按对应的方向键或空格。';
 // Two beats of the theater's 112 BPM score per move.
 const measure = 120 / 112;
 const target = .76;
 const controls = `
-  <div class="bill"><span>今夜加演</span><strong></strong><div class="upcoming"></div></div>
+  <div class="bill"><span>街头加演</span><strong></strong><div class="upcoming"></div></div>
   <div class="deck dance">
     <div class="row"><b class="count"></b><span class="msg" role="status"></span>
-      <button class="practice push">慢练 <kbd>T</kbd></button></div>
+      <button class="practice push">放慢节拍 <kbd>T</kbd></button></div>
     <div class="rail"><i></i><em></em></div>
     <div class="row">${steps.map((s,i)=>`<button class="btn move${i}">${arrows[i]}　${s}</button>`).join('')}</div>
   </div>`;
@@ -73,7 +79,7 @@ function show(c,t,move,age,count) {
 }
 
 export default function mount(host) {
-  const {find,on,run}=stage(host,'跟着灯牌跳舞，引来四位观众',controls,css);
+  const {find,on,run}=stage(host,'装醉闹一场，引起警察的注意',controls,css);
   const fx=createFoley(host.sound,host.signal);
   const buttons=steps.map((_,i)=>find('.move'+i));
   const message=find('.msg'), cursor=find('.rail em'), zone=find('.rail i');
@@ -84,10 +90,10 @@ export default function mount(host) {
     const next=dance[count];
     find('.count').textContent='舞步　'+count+' / '+dance.length;
     find('.bill strong').textContent=arrows[next]??'★';
-    find('.upcoming').textContent=count===dance.length?'满堂喝彩':count===dance.length-1?'最后一步':'下拍　'+arrows[dance[count+1]];
+    find('.upcoming').textContent=count===dance.length?'跳完了':count===dance.length-1?'最后一步':'下一拍　'+arrows[dance[count+1]];
     buttons.forEach((b,i)=>{b.classList.toggle('primary',i===next);b.disabled=next==null;});
     practice.disabled=next==null;
-    practice.textContent=slow?'恢复原速 (T)':'慢练 (T)';
+    practice.textContent=slow?'恢复原速 (T)':'放慢节拍 (T)';
     zone.style.left=(target-width())*100+'%';
     zone.style.width=Math.min(2*width(),1-target+width())*100+'%';
     cursor.style.left=phase*100+'%';
@@ -95,14 +101,14 @@ export default function mount(host) {
   function toggle() {
     if(count===dance.length)return;
     slow=!slow;phase=0;misses=0;hit=false;
-    message.textContent=slow?'白针会在金区等你。按亮起的方向。':'白针进入金区时按方向键或空格。';
+    message.textContent=slow?'白线会停在金色区域。按亮起的方向键或空格。':instructions;
     paintCue();
   }
   function step(i) {
     if(count===dance.length || hit || age<.2)return;
     if(i!==dance[count] || Math.abs(phase-target)>width()) {
       fx('miss');
-      message.textContent=i!==dance[count]?'方向反了，看灯牌上的箭头。':phase<target?'抢拍了，等白针走进金区。':'慢了一步，等下一拍。';
+      message.textContent=i!==dance[count]?'方向不对，照着灯牌上的箭头按。':phase<target?'抢拍了，等白线滑进金色区域再按。':'按晚了，等下一拍再试。';
       return;
     }
     const precise=Math.abs(phase-target)<.075;
@@ -112,15 +118,13 @@ export default function mount(host) {
     // Keep the regular tempo even if a move was a little early or late.
     if(slow)phase=0;
     else hit=true;
-    message.textContent=precise?'正中节拍！':'踩上了！';
-    if(count===dance.length) {
-      fx('win');message.textContent='四顶帽子都转过来了！　精准 '+perfect+' 拍';
-    }
+    message.textContent=commotion[count<4?0:count<8?1:2];
+    if(count===dance.length)fx('win');
     paintCue();
   }
   buttons.forEach((b,i)=>on(b,'click',()=>step(i)));
   on(practice,'click',toggle);
-  message.textContent='白针进入金区时按方向键或空格。';
+  message.textContent=instructions;
   paintCue();
   return run((c,t,dt)=>{
     age+=dt;
@@ -133,7 +137,7 @@ export default function mount(host) {
       if(prev<target-width() && phase>=target-width())fx('tick');
       if(phase>=1) {
         phase%=1;
-        if(!hit&&++misses>=2)message.textContent='按 T 慢练，白针会停下来等你。';
+        if(!hit&&++misses>=2)message.textContent='按 T 放慢节拍，白线会停在金色区域。';
         hit=false;
       }
       cursor.style.left=phase*100+'%';

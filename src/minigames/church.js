@@ -17,7 +17,7 @@ const controls=`
       <button class="hint">提示 <kbd>H</kbd></button>
     </div>
     <div class="row keyboard">
-      ${pitches.map((_,i)=>`<button class="organ key${i+1}" style="--glass:${colors[i]}" aria-label="琴键 ${i+1}">${i+1}</button>`).join('')}
+      ${pitches.map((_,i)=>`<button class="organ key${i+1}" style="--glass:${colors[i]}" aria-label="数字 ${i+1}">${i+1}</button>`).join('')}
     </div>
   </div>`;
 const css=`
@@ -62,14 +62,13 @@ function scene(c,t,active,age,round,progress,finished) {
 }
 
 export default function mount(host) {
-  const {find,on,run}=stage(host,'记住亮键的顺序，接上三句琴声',controls,css);
+  const {find,on,run}=stage(host,'跟着琴声，在心里哼这首赞美诗',controls,css);
   const fx=createFoley(host.sound,host.signal);
   const keys=pitches.map((_,i)=>find('.key'+(i+1)));
   const msg=find('.msg'), hint=find('.hint'), again=find('.again');
   let round=0, progress=0, phase='listen', timer=0, demo=0, age=1;
   let active=0, wrong=false, assist=false, selected=1, mistakes=0;
-  // Leave the master bus available for the player's organ, without the
-  // street score playing a second melody over the demonstration.
+  // Keep the street music from playing over the hymn.
   const track=host.sound.id;
   host.sound.scene?.('organ');
   host.signal.addEventListener('abort',()=>{
@@ -93,19 +92,19 @@ export default function mount(host) {
   }
   function listen() {
     phase='listen';timer=.48;demo=0;active=0;
-    msg.textContent='先听一遍，记住依次亮起的琴键。';
+    msg.textContent='先听一遍，记住数字亮起的顺序。';
     update();
   }
   function prompt() {
     phase='answer';
-    msg.textContent='轮到你了。点击琴键或按数字 1 至 5。';
+    msg.textContent=progress?'从第 '+(progress+1)+' 个音接着哼。':'按刚才的顺序点数字，或按数字键 1 至 5。';
     update();
   }
   function reveal() {
     if(phase!=='answer')return;
     assist=true;
     selected=phrases[round][progress];
-    msg.textContent='下一音是 '+selected+'。跟着金框弹奏。';
+    msg.textContent='下一个音选 '+selected+'。点金框里的数字，或按空格。';
     update();
   }
   function play(k) {
@@ -115,11 +114,11 @@ export default function mount(host) {
     note(k,miss);
     if(miss) {
       mistakes++;
-      msg.textContent='走音了，已弹对的音保留。可重听或按 H。';
+      msg.textContent='走音了，从这个音接着哼。按 H 看提示。';
     } else if(++progress===phrases[round].length) {
       phase=round===phrases.length-1?'finish':'pause';timer=phase==='finish'?1.8:1.1;
-      msg.textContent=phase==='finish'?'琴声接上了。窗里透出清晨的光。':'对了。再听下一句……';
-    } else msg.textContent='接着弹，还有 '+(phrases[round].length-progress)+' 个音。';
+      msg.textContent=phase==='finish'?'苏比听着听着，想起了母亲。':'再听下一句。';
+    } else msg.textContent='这一句还剩 '+(phrases[round].length-progress)+' 个音。';
     if(assist&&phase==='answer')reveal();
     else update();
   }
@@ -138,7 +137,7 @@ export default function mount(host) {
         if(demo<phrases[round].length) {
           const k=phrases[round][demo++];
           note(k);timer=.72;
-          msg.textContent='听琴　'+demo+' / '+phrases[round].length+'　　 第 '+k+' 键';
+          msg.textContent='记住数字亮起的顺序　'+k;
           update();
         } else if(assist) {phase='answer';reveal();}
         else prompt();

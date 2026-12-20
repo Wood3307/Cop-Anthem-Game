@@ -64,11 +64,16 @@ for (const outcome of ['onSkip', 'onComplete']) {
     assert.deepEqual(runs, route);
     assert.equal(game.mode, 'decision');
     assert.equal(game.interact(), false);
-    game.hope();
-    assert.match(game.goal, /皮货行/);
+    assert.equal(game.line, chapters[church].decision);
+    assert.match(game.line[1], /车夫/);
+    assert.match(chapters[church].resolve, /明天/);
+    const fence = [game.player.x, game.player.y];
     assert.equal(game.visit(0), false);
-    assert.deepEqual(game.targets.map(([id]) => id), ['exit']);
-    interact(game, 'exit');
+    game.hope();
+    assert.equal(game.mode, 'talk');
+    assert.deepEqual([game.player.x, game.player.y], fence);
+    assert.deepEqual(game.targets, []);
+    assert.equal(game.visit(0), false);
     assert.equal(game.state.stage, 'arrest');
     assert.deepEqual(dialogue(game), [...chapters[church].arrest, ...chapters.at(-1).intro]);
     assert.deepEqual(music.slice(-3), ['church', 'silent', 'court']);
@@ -84,7 +89,7 @@ for (const outcome of ['onSkip', 'onComplete']) {
 test('a checkpoint resumes the narrative without relaunching a finished activity', () => {
   const scenarios = [
     [0, 'entry', 'talk'], [3, 'task', 'walk'], [3, 'bridge', 'talk'], [3, 'after', 'talk'], [5, 'exit', 'walk'],
-    [church, 'decision', 'decision'], [church, 'hope', 'walk'], [church, 'arrest', 'talk'],
+    [church, 'decision', 'decision'], [church, 'hope', 'talk'], [church, 'arrest', 'talk'],
     [church + 1, 'entry', 'talk'], [church + 1, 'end', 'end'],
   ];
   for (const [chapter, stage, mode] of scenarios) {
@@ -92,11 +97,12 @@ test('a checkpoint resumes the narrative without relaunching a finished activity
     const state = { chapter, stage, heard: [0] };
     game.start(readCheckpoint(JSON.stringify(state)));
     assert.equal(game.mode, mode);
-    assert.deepEqual(game.state, state);
+    // A legacy 'hope' checkpoint now resumes the unfinished thought at the fence.
+    assert.deepEqual(game.state, stage === 'hope' ? { ...state, stage:'arrest' } : state);
     assert.equal(game.location, chapter);
     dialogue(game);
     if (stage === 'after' || stage === 'bridge') assert.equal(game.state.stage, 'exit');
-    if (stage === 'arrest' || chapter > church) assert.equal(game.mode, 'end');
+    if (stage === 'arrest' || stage === 'hope' || chapter > church) assert.equal(game.mode, 'end');
     assert.deepEqual(runs, []);
   }
 });

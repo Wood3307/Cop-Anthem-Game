@@ -20,11 +20,11 @@ export function hit({x,y}) {
 }
 
 function advice({x,y}) {
-  if (y > glass.bottom && x < glass.left) return '石头没飞到橱窗，再加把劲。';
-  if (y < glass.top && x > glass.right) return '用力过猛，放轻些。';
-  if (y > glass.bottom) return '扔低了，调高角度或加点力。';
-  if (y < glass.top) return '扔高了，调低角度或减点力。';
-  return x < glass.left ? '偏左了，把角度调低些。' : '偏右了，把角度调高些。';
+  if (y > glass.bottom && x < glass.left) return '还差一点儿才够得着橱窗，再用点力。';
+  if (y < glass.top && x > glass.right) return '扔过头了，减小一点力度。';
+  if (y > glass.bottom) return '扔低了，把角度调高些，或多用点力。';
+  if (y < glass.top) return '扔高了，把角度调低些，或少用点力。';
+  return x < glass.left ? '落点偏左，把角度调低些。' : '落点偏右，把角度调高些。';
 }
 
 const controls = `
@@ -88,9 +88,9 @@ function fragments(ctx, point, age) {
 }
 
 export default function mount(host) {
-  const {find, canvas, on, run} = stage(host, '击碎帽店的玻璃橱窗', controls, css);
+  const {find, canvas, on, run} = stage(host, '用石头砸碎商店的橱窗玻璃', controls, css);
   const message = find('.msg'), fire = find('.primary');
-  const hint = '在画面上向左下拖拽，松手投掷。也可用按钮微调。';
+  const hint = '向左下方拖动，瞄准后松手。也可用按钮微调。';
   const knobs = [...host.root.querySelectorAll('[data-step]'),fire];
   let angle=45, power=71, phase='aim', age=0, drag=null, shots=0;
   let impact;
@@ -98,7 +98,7 @@ export default function mount(host) {
   function update() {
     find('.angle').textContent = angle+'°';
     find('.power').textContent = power+'%';
-    message.textContent=drag?.ready?'把金色落点对准橱窗，松手投掷。':hint;
+    message.textContent=drag?.ready?'把金色方块对准橱窗，再松手。':hint;
   }
   update();
 
@@ -113,7 +113,7 @@ export default function mount(host) {
     age=0; phase='flight'; shots++;
     knobs.forEach(b=>b.disabled=true);
     host.sound.play('step');
-    message.textContent='苏比掷出了石头……';
+    message.textContent='石头朝橱窗飞去。';
   }
   for(const button of knobs) {
     on(button,'click',button===fire ? launch : () => adjust(button.dataset.step));
@@ -162,7 +162,7 @@ export default function mount(host) {
       if (age>=flight || impact.y>=186) {
         phase=hit(impact)?'broken':'miss'; age=0;
         host.sound.play(phase==='broken'?'glass':'fall');
-        message.textContent=phase==='broken'?'哗啦！这回，警察总该听见了。':advice(impact);
+        message.textContent=phase==='broken'?'玻璃碎了一地。':advice(impact);
       }
     } else if (phase==='miss' && age>.64) {
       phase='aim';
