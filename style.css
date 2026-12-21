@@ -125,6 +125,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .route button{display:grid;align-content:center;gap:.5cqw;padding:.98cqw;font-size:1.32cqw;background:#232a41;text-align:left;border:.1cqw solid #a691634a}
 .route small{font-size:.98cqw;color:var(--gold)}
 .route .here{border-color:var(--gold);background:#3b3843}
+.route.arcade{grid-template-columns:repeat(4,1fr);gap:1cqw;margin:1.8cqw 0}
+.arcade button{padding:1.55cqw 1.2cqw;gap:.9cqw;font:700 1.74cqw var(--serif);box-shadow:inset 0 -.25cqw #101323}
+.arcade small{font:1.1cqw "Microsoft YaHei",sans-serif;letter-spacing:.03em}
+.arcade button:is(:hover,:focus-visible){border-color:var(--gold);background:#403443}
+.credits .actions{justify-content:center}
+.credits .actions .btn{flex:none}
+.home:has([data-do=arcade]) .menu{margin-top:2.6cqw}
 .entries{max-height:28cqw;overflow-y:auto;scrollbar-color:#967149 #161829;padding-right:.6cqw}
 .entries article{padding:.85cqw 0;border-bottom:.1cqw solid #8473586e}
 .entries h3{font-size:1.37cqw;color:#ffcf84;margin-bottom:.36cqw}

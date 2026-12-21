@@ -74,17 +74,48 @@ function sight(ctx, t) {
   ctx.fillRect(299,107,2,10);ctx.fillRect(295,111,10,2);
 }
 
+// Solve the first ground contact from the height and launch velocity. Smaller
+// shards lose more speed on the first bounce and slide to a stop sooner.
+export function shard(point,i,age) {
+  const vx=Math.sin(i*5)*(20+i%11*9), vy=-(i*29%103);
+  const floor=155+i%5*3, speed=Math.sqrt(vy*vy+660*(floor-point.y));
+  const land=(speed-vy)/330, rebound=speed*(.18+i%4*.055);
+  const after=clamp(age-land,0,rebound/165);
+  return {
+    x:point.x+vx*(Math.min(age,land)+after*.48),
+    y:age<land?point.y+vy*age+165*age*age:floor-rebound*after+165*after*after,
+    settled:age>=land+rebound/165,
+  };
+}
+
 function fragments(ctx, point, age) {
   for (let i=0; i<35; i++) {
-    const vx = Math.sin(i*5)*(20+i%11*9), vy = -(i*29%103);
-    const start = point.y + vy*age+165*age*age;
-    const x = Math.round(point.x+vx*Math.min(age,.85));
-    const floor = 155 + i%5*3;
-    const y = Math.round(Math.min(start,floor));
-    ctx.fillStyle = ['#fbffff','#99dbed','#c3ebff'][i%3];
-    ctx.fillRect(x,y,2+i%3,y===floor?1:2);
-    if (y<floor) ctx.fillRect(x+1,y-1,1,4);
+    const p=shard(point,i,age),x=Math.round(p.x),y=Math.round(p.y);
+    const tilt=Math.round(Math.sin(i+age*18));
+    ctx.fillStyle = ['#fbffff','#99dbed','#c3ebff'][(i+Math.floor(age*9))%3];
+    ctx.fillRect(x,y,2+i%3,p.settled?1:2);
+    if (!p.settled) {
+      ctx.fillRect(x+1+tilt,y-2,1,2);
+      ctx.fillRect(x+1-tilt,y+2,1,1);
+    } else if(i%6===0 && Math.sin(age*16+i)>.72) {
+      ctx.fillRect(x-2,y,7,1);ctx.fillRect(x+1,y-3,1,7);
+    }
   }
+}
+
+function witness(ctx,t,age) {
+  const startle=clamp(age/.35,0,1), retreat=clamp((age-.35)/.6,0,1);
+  const jump=Math.sin(Math.PI*startle);
+  ctx.save();
+  ctx.translate(388+Math.round(12*startle+27*retreat),180-Math.round(jump*10));
+  ctx.scale(2,2);
+  drawActor(ctx,'gent',0,0,'left',retreat>0&&retreat<1?1+Math.floor(age*9)%2:0,t,false,
+    age>0?{hatLift:jump*4,hand:[5,-17]}:null);
+  if(age>.04 && age<.72) {
+    ctx.fillStyle='#ffe190';
+    ctx.fillRect(-12,-38,2,5);ctx.fillRect(-12,-32,2,2);
+  }
+  ctx.restore();
 }
 
 export default function mount(host) {
@@ -167,20 +198,17 @@ export default function mount(host) {
     } else if (phase==='miss' && age>.64) {
       phase='aim';
       knobs.forEach(b=>b.disabled=false);
-    } else if (phase==='broken' && age>1.3) {
+    } else if (phase==='broken' && age>1.42) {
       host.complete({shots}); return;
     }
     drawStreet(ctx,'window',t,{brokenWindow:phase==='broken'});
+    witness(ctx,t,phase==='broken'?age:0);
     if (phase!=='broken') sight(ctx,t);
     const throwing=phase==='flight' && age<.32;
     ctx.save();ctx.translate(throwing?89:84,181);ctx.scale(2,2);
-    drawActor(ctx,'soapy',0,0,'right',throwing?1:0,t);
+    const hand=throwing?[10+3*Math.sin(age*10),-13-6*Math.sin(age*10)]:[8,-13];
+    drawActor(ctx,'soapy',0,0,'right',throwing?1:0,t,false,throwing||phase==='aim'?{hand}:null);
     ctx.restore();
-    if (throwing || phase==='aim') {
-      ctx.fillStyle='#20223a';ctx.fillRect(87,155,throwing?22:12,7);
-      ctx.fillStyle='#596883';ctx.fillRect(87,155,throwing?22:12,2);
-      ctx.fillStyle='#f0ac73';ctx.fillRect(throwing?108:98,155,5,5);
-    }
     if (phase==='aim') {
       const end=trajectory(angle,power);
       for (let i=1;i<22;i++) {
@@ -205,6 +233,11 @@ export default function mount(host) {
         stone(ctx,drag.startX-drag.dx,drag.startY+drag.dy);
       }
     } else if (phase==='flight') {
+      for(let i=1;i<=4;i++) {
+        const p=trajectory(angle,power,Math.max(0,age-i*.018));
+        ctx.fillStyle=['','#ffe3aa99','#ffe3aa66','#ffe3aa44','#ffe3aa22'][i];
+        ctx.fillRect(Math.round(p.x),Math.round(p.y),5-i,5-i);
+      }
       stone(ctx,impact.x,impact.y);
     } else if (phase==='broken') {
       if (age<.08) {ctx.fillStyle='#f5ffffad';ctx.fillRect(259,89,83,47);}

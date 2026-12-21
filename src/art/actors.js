@@ -20,7 +20,7 @@ const costumes = {
 };
 
 /** @param {number} step 0 for idle, 1 and 2 for alternating strides. */
-export function drawActor(ctx, role, x, y, dir = 'down', step = 0, t = 0, cold = false) {
+export function drawActor(ctx, role, x, y, dir = 'down', step = 0, t = 0, cold = false, pose = null) {
   const [shade, coat, light, hair, hat, trim] = costumes[role] || costumes.gent;
   const side = dir === 'right' || dir === 'left';
   const back = dir === 'up';
@@ -107,7 +107,8 @@ export function drawActor(ctx, role, x, y, dir = 'down', step = 0, t = 0, cold =
       r(2,-15,1,7,actorInk);
     }
   }
-  const arms = cold ? [] : side ? [0] : [-1,1];
+  const gesture = side && pose?.hand;
+  const arms = cold || gesture ? [] : side ? [0] : [-1,1];
   if(cold) {
     const dy=Math.round(Math.sin(t*19));
     r(side?-2:-6,-14,side?8:12,5,actorInk);
@@ -183,6 +184,7 @@ export function drawActor(ctx, role, x, y, dir = 'down', step = 0, t = 0, cold =
     if (!side) r(3,-22,2,5,hair);
     r(-4,-19,1,1,actorGold);
   }
+  if (pose?.hatLift) ctx.translate(0,-Math.round(pose.hatLift));
   if (hat === 'hair' || hat === 'bun') {
     r(-4,-24,5,2,hair);
     r(-3,-25,4,1,role === 'judge' ? actorCream : '#bb7954');
@@ -218,6 +220,19 @@ export function drawActor(ctx, role, x, y, dir = 'down', step = 0, t = 0, cold =
       r(-6,-27,4,3,'#d86b56');
       r(-5,-28,2,4,actorGold);
     }
+  }
+  if (pose?.hatLift) ctx.translate(0,Math.round(pose.hatLift));
+  if (gesture) {
+    // Replace the side sleeve all the way from shoulder to cuff.
+    const [hx,hy]=gesture.map(Math.round);
+    const ex=Math.round(hx/2)-2, ey=Math.round((-14+hy)/2)+3;
+    for (const [w,color] of [[4,actorInk],[2,coat]]) {
+      for(const [a,b,u,v] of [[0,-14,ex,ey],[ex,ey,hx,hy]]) {
+        const n=Math.max(1,Math.abs(u-a),Math.abs(v-b));
+        for(let i=0;i<=n;i++)r(Math.round(a+(u-a)*i/n)-w/2,Math.round(b+(v-b)*i/n)-w/2,w,w,color);
+      }
+    }
+    r(hx-1,hy-1,2,2,skin);r(hx-1,hy,2,1,cheek);
   }
   ctx.restore();
 }

@@ -13,7 +13,7 @@ function ease(f) {
 
 // Keyframes follow the tips, not the handle. The hand pivots around the
 // contact point while the tines go into the food and turn towards the mouth.
-export function bitePose(t,dish,bite,plateX,plateY) {
+export function bitePose(t,dish,bite,plateX,plateY,finish=0) {
   const dx=[21,1,-19][bite];
   const dy=[-6,-12,-7,-9][dish];
   const x=plateX+dx, y=plateY+dy;
@@ -31,8 +31,11 @@ export function bitePose(t,dish,bite,plateX,plateY) {
   const u=ease((t-a[0])/(b[0]-a[0]));
   const interpolate=i=>a[i]+(b[i]-a[i])*u;
   const lean=ease((t-.14)/.37)*(1-ease((t-1.04)/.33));
-  const chew=t>swallow?Math.abs(Math.sin((t-swallow)*Math.PI*2/(duration-swallow))):0;
-  const shoulder=98+Math.round(12*lean);
+  const chew=Math.sin(2*Math.PI*ease((t-swallow)/.31))**2;
+  const gulp=Math.sin(Math.PI*ease((t-1.37)/.15));
+  const wipe=ease(finish/.31)*(1-ease((finish-.68)/.32));
+  const relax=ease((finish-.86)/.42);
+  const shoulder=98+Math.round(12*lean-11*relax);
   const tipX=interpolate(1), tipY=interpolate(2), angle=interpolate(3);
   // Rest on the tabletop, take the handle, then put the hand back in place.
   const reach=ease(t/.14)*(1-ease((t-1.39)/.13));
@@ -46,7 +49,10 @@ export function bitePose(t,dish,bite,plateX,plateY) {
     x:Math.round(tipX),y:Math.round(tipY),angle,dx,dy,reach,
     shoulder,shoulderY,handX,handY,
     elbowX:shoulder+ax/2-ay*bend,elbowY:shoulderY+ay/2+ax*bend,
-    nod:Math.round(chew*3),
+    nod:Math.round(chew*2-3*gulp-2*relax),
+    cheek:Math.round(3*chew),gulp:Math.round(3*gulp),relax,
+    farX:Math.round(140+wipe*(-19+5*Math.sin(finish*24))),
+    farY:Math.round(146-44*wipe),wipe,
     open:t>=.95&&t<swallow,
     lifted:t>lift,carrying:t>lift&&t<swallow,
     size:(1-.52*ease((t-lift)/.17))*(1-ease((t-1.02)/.065)),
@@ -65,14 +71,16 @@ function stroke(c,x,y,u,v,width,color) {
 // Reuse the street portrait above the scarf. Below it the seated coat and
 // both arms replace the standing sprite, so there is only one pair of hands.
 export function drawSeatedSoapy(c,pose,t) {
-  const {shoulder,nod,open}=pose;
+  const {shoulder,nod,open,farX,farY}=pose;
   const x=shoulder+8;
   const r=(u,v,w,h,color)=>{
     c.fillStyle=color;c.fillRect(x+u,v,w,h);
   };
   // Far sleeve, chest, lapel and brass buttons behind the table.
-  stroke(c,x+15,116,139,142,17,ink);
-  stroke(c,x+15,116,139,142,11,'#20223a');
+  for(const [w,color] of [[17,ink],[11,'#20223a']]) {
+    stroke(c,x+15,116,140,131,w,color);
+    stroke(c,140,131,farX,farY,w,color);
+  }
   r(-21,108,42,42,ink);r(-17,104,34,45,ink);
   r(-17,111,34,36,'#35425a');r(-14,113,9,31,'#596883');
   r(7,110,9,35,'#20223a');r(5,110,10,10,'#ffedc9');
@@ -86,7 +94,16 @@ export function drawSeatedSoapy(c,pose,t) {
   if(open) {
     r(9,93,8,7,'#4f2028');r(11,98,5,2,'#d36052');
   }
+  if(pose.cheek) {
+    r(9,94+nod,7+pose.cheek,6,'#f0ac73');
+    r(13,95+nod,4,2,'#853736');
+  }
+  if(pose.relax>.5) {
+    r(8,80+nod,4,8,'#f0ac73');r(7,84+nod,6,2,'#4b2729');
+    r(9,95+nod,6,2,'#913c3a');r(14,93+nod,2,3,'#913c3a');
+  }
   r(-21,102+nod,42,9,'#862d37');r(-21,102+nod,31,4,'#d04c39');
+  if(pose.gulp) r(8,102+nod+pose.gulp,10,3,'#e46542');
   r(-22,108+nod,8,21,'#a43737');r(-22,125+nod,8,4,'#e46542');
 }
 
@@ -101,7 +118,17 @@ function hand(c,x,y) {
 export function drawFork(c,pose,dish,bite) {
   const {x,y,angle,shoulder,handX,handY,elbowX,elbowY}=pose;
   const cos=Math.cos(angle), sin=Math.sin(angle);
-  hand(c,140,146);
+  const {farX,farY,wipe}=pose;
+  if(wipe) {
+    stroke(c,140,131,farX,farY,15,ink);
+    stroke(c,140,131,farX,farY,11,'#35425a');
+  }
+  // The folded napkin stays under the far hand until the plates are stacked.
+  c.fillStyle='#694235';c.fillRect(farX-12,farY-8,23,17);
+  c.fillStyle='#fff0cb';c.fillRect(farX-11,farY-7,21,15);
+  c.fillStyle='#ce926d';c.fillRect(farX-9,farY-7,2,15);
+  c.fillStyle='#cc6042';c.fillRect(farX-11,farY+4,21,2);
+  hand(c,farX+3,farY+2);
   for(const [width,color,offset] of [[16,ink,0],[12,'#35425a',0],[3,'#596883',-4]]) {
     stroke(c,shoulder,shoulderY+offset,elbowX,elbowY+offset,width,color);
     stroke(c,elbowX,elbowY+offset,handX,handY+offset,width,color);

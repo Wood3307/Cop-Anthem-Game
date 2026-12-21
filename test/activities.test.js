@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ctx, Element, play } from '../test-support/play.js';
-import { hit, trajectory } from '../src/minigames/window.js';
+import { hit, trajectory, shard } from '../src/minigames/window.js';
 import { aligned } from '../src/minigames/diner.js';
-import { lines } from '../src/minigames/lady.js';
+import { lines, departure } from '../src/minigames/lady.js';
 import { chapters } from '../src/story.js';
 import { paint } from '../src/scene.js';
 import { bitePose, pierce, swallow, duration } from '../src/minigames/diner/fork.js';
@@ -20,6 +20,17 @@ test('the initial throw misses, then the arrow keys put one shot through the gla
   assert.deepEqual(g.events,[{shots:2}]);
   assert.equal(g.sounds.filter(s=>s==='glass').length,1);
   assert.equal(g.running(),false);
+});
+
+test('glass bounces once and settles on the pavement',()=>{
+  const point={x:300,y:112};
+  const land=Math.sqrt(43/165);
+  assert.equal(shard(point,0,land).y,155);
+  assert.ok(shard(point,0,land+.06).y<155);
+  for(let i=0;i<35;i++) {
+    assert.deepEqual(shard(point,i,1.42),shard(point,i,5));
+    assert.ok(shard(point,i,1.42).settled);
+  }
 });
 
 test('a scaled drag throws once, a tap does not throw',t=>{
@@ -95,6 +106,25 @@ test('the seated pose keeps two visible hands and fixed arm lengths throughout a
     const end=bitePose(duration,dish,bite,178,175);
     assert.deepEqual([end.handX,end.handY],[rest.handX,rest.handY]);
   }
+});
+
+test('the far hand wipes the mouth and lowers before Soapy leans back',()=>{
+  const pose=finish=>bitePose(0,3,0,178,175,finish);
+  assert.equal(pose(0).farY,146);
+  assert.equal(pose(.5).farY,102);
+  assert.equal(pose(1.4).farY,146);
+  assert.ok(pose(1.4).shoulder<pose(0).shoulder);
+});
+
+test('the passenger boards before the cab departs, and the escort walks off with her',()=>{
+  const cab=lines[2].options[1][1],escort=lines[2].options[2][1];
+  assert.equal(departure(cab,.2).boarded,false);
+  const seated=departure(cab,.64);
+  assert.ok(seated.boarded);
+  assert.equal(seated.cabX,seated.ladyX);
+  assert.ok(departure(cab,2.6).cabX<-50);
+  const pair=departure(escort,2);
+  assert.ok(pair.copX>500 && pair.ladyX>505);
 });
 
 test('all six imagined exchanges can be explored and the final line is spoken only once',t=>{

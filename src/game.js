@@ -103,6 +103,15 @@ export class Game {
   }
   walk(stage) {
     if (stage) this.checkpoint(stage);
+    // The last clue may have been picked up on another street.
+    const {found=[],heard,secrets=[]}=this.state;
+    if(this.room.id==='umbrella' && heard.includes(this.location) && found.includes('tag') &&
+       found.includes('brass') && !secrets.includes('umbrella')) {
+      return this.talk(umbrellaClue,()=>{
+        this.award('umbrella');
+        this.walk(this.state.stage);
+      });
+    }
     this.mode = 'walk';
     this.line = null;
     this.cue = '';
@@ -143,7 +152,7 @@ export class Game {
         const found = this.state.found ??= [];
         if(!found.includes(spot[0]))found.push(spot[0]);
         if(spot[0]==='duck'&&this.done)this.award('duck');
-        this.finishVisit();
+        this.walk(this.state.stage);
       });
       return true;
     }
@@ -160,7 +169,7 @@ export class Game {
       this.player.dir = this.player.x < point.npc.x ? 'right' : 'left';
       this.talk(this.room.npc[2], () => {
         if (!this.state.heard.includes(this.location)) this.state.heard.push(this.location);
-        this.finishVisit();
+        this.walk(this.state.stage);
       });
     }
     if (target === 'main') {
@@ -172,14 +181,6 @@ export class Game {
   award(key) {
     const secrets = this.state.secrets ??= [];
     if(!secrets.includes(key))secrets.push(key);
-  }
-  finishVisit() {
-    const {found=[],heard,secrets=[]}=this.state;
-    const back=()=>{this.checkpoint(this.state.stage);this.walk();};
-    if(this.room.id==='umbrella'&&heard.includes(this.location)&&found.includes('tag')&&
-       found.includes('brass')&&!secrets.includes('umbrella')) {
-      this.talk(umbrellaClue,()=>{this.award('umbrella');back();});
-    } else back();
   }
   finishActivity(skipped,result) {
     if(this.mode!=='mini'&&this.mode!=='error')return;

@@ -62,7 +62,7 @@ export default function mount(host) {
     find('.meal b').textContent='第'+['一','二','三','四'][dish]+'道　'+menu[dish];
     find('.portion').innerHTML=[0,1,2].map(i=>`<i class="${i>=3-bites?'gone':''}"></i>`).join('');
     find('.count').textContent=dish+Number(phase==='landed');
-    find('.primary span').textContent=phase==='bite'?'正在吃':phase==='eat'?'吃一口':'放下盘子';
+    find('.primary span').textContent=phase==='bite'?'正在吃':phase==='eat'?'吃一口':phase==='landed'?'放稳了':'放下盘子';
     msg.textContent=text;
     action.disabled=phase!=='eat'&&phase!=='balance';
   }
@@ -88,7 +88,8 @@ export default function mount(host) {
     age+=dt;
     if (phase==='bite') {
       if (previous<pierce && age>=pierce) host.sound.play('click');
-      if (previous<swallow && age>=swallow) host.sound.play('step');
+      if (previous<swallow && age>=swallow) host.sound.play('bite');
+      if (previous<1.37 && age>=1.37) host.sound.play('gulp');
       if (age>=duration) {
         bites++;
         if(bites===3) set('lift','把空盘子放到右边。');
@@ -112,7 +113,7 @@ export default function mount(host) {
       if(f===1) {
         if(aligned(dropX)) {
           host.sound.play('coin');
-          set('landed',dish===3?'伙计，结账！':'盘子放稳了。');
+          set('landed',dish===3?'苏比拿起餐巾，擦了擦嘴。':'盘子放稳了。');
         } else {
           host.sound.play('fall');slips++;retries++;
           set('catch','没放稳，再试一次。');
@@ -124,9 +125,10 @@ export default function mount(host) {
       y=Math.round(dest+(height-67-dest)*Math.sin(f*Math.PI/2));
       if(f===1) set('balance',stackHint);
     } else if (phase==='landed') {
+      if(dish===3 && previous<.9 && age>=.9)msg.textContent='伙计，结账！';
       x=Math.round(dropX+(stack-dropX)*Math.min(1,age*5));
       y=dest;
-      if(age>(dish===3?1.32:.68)) {
+      if(age>(dish===3?1.58:.68)) {
         if (dish===3) {host.complete({slips});return;}
         dish++; bites=0; retries=0; x=serving; y=height;
         set('eat',first[dish]);
@@ -136,7 +138,8 @@ export default function mount(host) {
     drawDining(c,t,false);
     // Seat Soapy and the waiter behind the table, closer than in the cutscene.
     const eating=phase==='bite';
-    const pose=bitePose(eating?age:0,dish,eating?bites:0,serving,height);
+    const finish=dish===3 && phase==='landed'?age:0;
+    const pose=bitePose(eating?age:0,dish,eating?bites:0,serving,height,finish);
     drawSeatedSoapy(c,pose,t);
     c.save();c.translate(431,170);c.scale(3,3);
     drawActor(c,'waiter',0,0,'left',0,t);c.restore();
@@ -161,7 +164,7 @@ export default function mount(host) {
       c.fillRect(x-3,y-1,7,3);c.fillRect(x-1,y-4,3,9);
     }
     drawFork(c,pose,dish,bites);
-    if (phase==='landed') for (let i=0;i<6;i++) {
+    if (phase==='landed' && age<.51) for (let i=0;i<6;i++) {
       const sx=Math.round(stack+(i%2?1:-1)*(18+i*5+age*14)),sy=Math.round(y-10-i%3*6-age*20);
       c.fillStyle='#fff2a3';c.fillRect(sx-3,sy,7,1);c.fillRect(sx,sy-3,1,7);
     }

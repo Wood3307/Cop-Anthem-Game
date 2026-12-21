@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game, initial, readCheckpoint, point } from '../src/game.js';
 import { achievements, allDetails, inventory, newGoal, oldGoal, spotIds, yaleClue } from '../src/night.js';
-import { overlay, plan } from '../src/view.js';
+import { overlay, plan, ending, title, replayResult } from '../src/view.js';
+import { playable } from '../src/story.js';
 
-function run(state,skip=false) {
+function run(state,skip=false,result={mistakes:0}) {
   const saves=[];
   const game=new Game({music(){},sound(){},update(){},
     save:raw=>saves.push(raw),
-    play:(id,actions)=>skip?actions.onSkip():actions.onComplete({mistakes:0})
+    play:(id,actions)=>skip?actions.onSkip():actions.onComplete(result)
   });
   game.start(state);
   function read(){
@@ -60,17 +61,77 @@ test('the duck dances only after the rejection and the newspaper changes the the
   assert.ok(!run(initial(5)).use('main').includes(yaleClue));
 });
 
-test('the umbrella clue requires both streets and the shop assistant, in either order',()=>{
-  for(const order of [['npc','leftDetail'],['leftDetail','npc']]){
-    const {game,use}=run(initial(6));
-    game.visit(3);use('leftDetail');game.visit(6);
-    use(order[0]);assert.equal(game.state.secrets,undefined);
-    const last=use(order[1]);
-    assert.match(last.at(-1)[1],/这伞比我还忙/);
-    use('npc');
+test('all six clue orders unlock the umbrella scene once, including backtracking from church',()=>{
+  for(const chapter of [6,7])for(const order of ['ntb','nbt','btn','bnt','tnb','tbn']) {
+    const {game,use,read,saves}=run(initial(chapter));
+    const lines=[];
+    for(const clue of order) {
+      assert.equal(game.state.secrets,undefined);
+      game.visit(clue==='t'?3:6);
+      lines.push(...use(clue==='n'?'npc':'leftDetail'));
+    }
+    if(game.location===3) {
+      assert.equal(game.state.secrets,undefined);
+      game.visit(6);
+      lines.push(...read());
+    }
+    assert.match(lines.at(-1)[1],/这伞比我还忙/);
+    assert.deepEqual(readCheckpoint(saves.at(-1)).secrets,['umbrella']);
+    game.visit(3);game.visit(6);
+    assert.equal(game.mode,'walk');
+    assert.ok(!use('npc').some(([,text])=>text.includes('这伞比我还忙')));
     assert.deepEqual(game.state.secrets,['umbrella']);
     assert.match(JSON.stringify(inventory(game.state)),/三个认领/);
   }
+});
+
+for(const [chapter,field,score,name] of [
+  [2,'shots',1,'一石破窗'],
+  [3,'slips',0,'端得稳，付不起'],
+  [4,'mistakes',0,'无礼得恰到好处'],
+]) {
+  test(playable[chapter].id+' awards only a perfect story result, including on reload',()=>{
+    for(const [skip,result,expected] of [
+      [false,{[field]:score},[name]],
+      [false,{[field]:score+1},[]],
+      [false,{},[]],
+      [true,{[field]:score},[]],
+    ]) {
+      const {game,use,saves}=run(initial(chapter),skip,result);
+      assert.deepEqual(achievements(game.state),[]);
+      use('main');
+      const restored=readCheckpoint(saves.at(-1));
+      for(const state of [game.state,restored]) {
+        assert.deepEqual(achievements(state).map(([title])=>title),expected);
+      }
+    }
+  });
+}
+
+test('all nine achievements appear together in the notebook and review',()=>{
+  const {game}=run({chapter:8,stage:'end',heard:[],found:allDetails.map(([id])=>id),
+    secrets:['duck','yale','umbrella','tomorrow'],results:{window:1,diner:0,lady:0,church:0}});
+  assert.equal(new Set(achievements(game.state).map(([name])=>name)).size,9);
+  for(const page of ['awards','review'])assert.match(overlay(page,game),/9 \/ 9/);
+});
+
+test('the church reminder shows current progress and both ways out',()=>{
+  const {game,use}=run(initial(7));
+  use('leftDetail');
+  const page=overlay('finale',game);
+  assert.match(page,/1 \/ 16/);
+  assert.match(page,/0 \/ 9/);
+  assert.match(page,/再走走/);assert.match(page,/听听赞美诗/);
+  assert.equal(game.state.stage,'task');
+  assert.ok(game.visit(3));
+});
+
+test('replay menu lists all activities and can show a zero score',()=>{
+  for(const page of [title(true,false),ending(false)])assert.doesNotMatch(page,/小游戏选关/);
+  for(const page of [title(true,true),ending(true)])assert.match(page,/小游戏选关/);
+  const html=overlay('arcade');
+  assert.deepEqual([...html.matchAll(/data-play="(\w+)"/g)].map(m=>m[1]),playable.map(r=>r.id));
+  assert.match(replayResult(playable[4],{mistakes:0}),/0 次改口/);
 });
 
 test('reload after each stroke keeps the promise and never relaunches the hymn',()=>{

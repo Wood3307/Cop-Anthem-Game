@@ -47,6 +47,9 @@ export const metrics={
 };
 const badges = {
   duck:['逃过一劫的野鸭','被请出餐厅后，回到橱窗前向野鸭道别。'],
+  stone:['一石破窗','第一块石头就砸碎了帽店的橱窗。警察倒是看走了眼。'],
+  plates:['端得稳，付不起','四只空盘子一次也没放偏。至于账单，还是交给伙计吧。'],
+  impolite:['无礼得恰到好处','三句冒失话一气呵成，苏比一次也没改口。'],
   yale:['耶鲁荣誉学生','先听报童卖报，后在剧院门前被警察送进大学。'],
   umbrella:['这到底是谁的伞','把饭馆的招领单、伞架上的铜屑和店员的证词对上了。'],
   tomorrow:['明天一早','在铁栏杆旁，给明天留了一行字。'],
@@ -57,6 +60,9 @@ export const badgeCount=Object.keys(badges).length;
 
 export function achievements(state) {
   const keys=[...(state.secrets||[])];
+  if(state.results?.window===1)keys.push('stone');
+  if(state.results?.diner===0)keys.push('plates');
+  if(state.results?.lady===0)keys.push('impolite');
   if(state.found?.length===allDetails.length)keys.push('street');
   if(state.results?.church===0)keys.push('tune');
   return keys.map(k=>badges[k]);

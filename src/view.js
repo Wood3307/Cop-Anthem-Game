@@ -1,4 +1,4 @@
-import { chapters, cast } from './story.js';
+import { chapters, cast, playable } from './story.js';
 import { point } from './game.js';
 import { drawActor } from './art/actors.js';
 import { achievements, allDetails, badgeCount, corners, inventory, metrics, newGoal, oldGoal, spotIds } from './night.js';
@@ -9,7 +9,7 @@ const shortcut = (id,txt,key) => `<button data-do="${id}">${txt}<small>${key}</s
 const menuChoice = (id, label, right, primary) => btn(id,label+'<span>'+right+'</span>',primary);
 const names = ['序章','第一章','第二章','第三章','第四章','第五章','第六章','第七章','终章'];
 
-export function title(hasSave) {
+export function title(hasSave, unlocked=false) {
   return `<div class="splash">
     <div class="home">
       <div class="overline">THE COP AND THE ANTHEM</div>
@@ -17,6 +17,7 @@ export function title(hasSave) {
       <div class="sub">欧·亨利</div>
       <div class="menu">
         ${hasSave ? menuChoice('continue','继续游戏','ENTER',true) : ''}
+        ${unlocked ? menuChoice('arcade','小游戏选关','01 – 08') : ''}
         ${menuChoice('new','开始游戏',hasSave ? '＋' : 'ENTER',!hasSave)}
         ${menuChoice('help','操作说明','?')}
       </div>
@@ -96,21 +97,37 @@ function panel(title,body,layout='',close=true) {
   return `<article role="dialog" aria-label="${title}" class="panel ${layout}">${close?'<button class="close" aria-label="关闭" data-do="close">×</button>':''}
     <h2>${title}</h2>${body}</article>`;
 }
-export function ending() {
+export function ending(unlocked=true) {
   return `<div class="credits"><div><h2>警察与赞美诗</h2>
     <p>原著　欧·亨利</p>
-    <div class="actions">${btn('review','回看这一夜',true)}${btn('journal','翻看手记')}${btn('home','返回标题')}</div>
+    <div class="actions">${btn('review','回看这一夜',true)}${btn('journal','翻看手记')}${unlocked?btn('arcade','小游戏选关'):''}${btn('home','返回标题')}</div>
   </div></div>`;
 }
 export function failed() {
   return '<div class="veil">'+panel('小游戏未能启动',`<p>可以重新加载，也可以跳过这一关，继续看故事。</p><div class="actions">${btn('retry','重试')}${btn('skip','跳过这一关',true)}</div>`,'',false)+'</div>';
 }
+export function replayResult(room,result,error=false) {
+  const [field,unit]=metrics[room.id];
+  const score=result?.[field];
+  const line=error?'小游戏未能启动。':Number.isSafeInteger(score)?'本次成绩　'+score+' '+unit:'本次挑战完成。';
+  return panel(room.game,`<p>${line}</p><div class="actions">${btn('again',error?'重试':'再玩一次',true)}${btn('arcade','返回选关')}</div>`,'',false);
+}
 export function overlay(type,g,saveProblem=false) {
   switch(type) {
+    case 'arcade':
+      return panel('小游戏选关',`<p>任选一关重玩。这里的成绩不会改动主线手记和存档。</p>
+        <div class="route arcade">${playable.map((room,i)=>
+          `<button data-play="${room.id}"><small>0${i+1}　${room.place}</small>${room.game}</button>`).join('')}</div>
+        <p class="hint">按数字键 1 至 8 选关　 ·　 Esc 返回</p>`,'spread');
+    case 'finale':
+      return panel('夜已经深了',`<p>铁栏杆那边，教堂里传来了琴声。</p>
+        <p class="rule">街角见闻　${g.state.found?.length||0} / ${allDetails.length}　　 隐藏成就　${achievements(g.state).length} / ${badgeCount}</p>
+        <p>听完或跳过这首赞美诗，就会进入尾声，无法再回街区。还有想去的地方吗？</p>
+        <div class="actions">${btn('close','再走走')}${btn('listen','听听赞美诗',true)}</div>`);
     case 'help':
       return panel('操作说明',`<p class="rule">纽约的冬天就要到了。陪苏比在街上走走，帮他找个过冬的地方。</p>
       <p>用方向键或 WASD 移动，按住 Shift 可以快走。也可以点击地面，直接走到想去的地方。</p>
-      <p>走近金色感叹号，按 E、空格或回车继续。省略号可以和路人聊天。街角的两处闪光藏着小故事，主线结束后回头看，也许会有变化。</p>
+      <p>走近金色感叹号，按 E、空格或回车继续。省略号可以和路人聊天。街角的两处闪光藏着小故事，听赞美诗前可以回去看看。</p>
       <p>M 地图　 J 手记　 I 随身物品　 Esc 暂停或返回</p>
       <p class="hint">${saveProblem?'浏览器无法保存进度，请先别关闭这个页面。':'游戏会自动存档，下次可以接着玩。'}</p>
       <div class="actions">${btn('close','知道了',true)}</div>`);

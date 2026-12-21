@@ -1,6 +1,7 @@
 import { drawStreet } from '../art/street.js';
 import { drawActor } from '../art/actors.js';
-import { stage } from './stage.js';
+import { clamp, stage } from './stage.js';
+import { drawCab } from './cab.js';
 
 // Each polite line opens a possible scene. These replies stay in Soapy's
 // imagination so the actual encounter still belongs to the main story.
@@ -68,7 +69,7 @@ const css=`
 .episode .speech:before {width:1cqw;height:.8cqw;bottom:-1.4cqw;left:5.5cqw}
 .episode .speech:after {width:.49cqw;height:.49cqw;bottom:-2.3cqw;left:4.9cqw}
 .episode .speech.spoken:before {bottom:-1.23cqw;left:10cqw;width:1.4cqw;height:1.4cqw;transform:skewY(-36deg)}
-.episode .speech.spoken:after {display:none}
+.episode .speech.spoken:after,.episode .speech.recalled:before {display:none}
 .episode .dialogue .choices {margin-top:.8cqw;display:grid;gap:.52cqw}
 .episode .choices button {text-align:left;border:.12cqw solid #70594e;background:#23283c;padding:.48cqw 1.32cqw;
   font-size:1.53cqw;line-height:1.48;display:flex;align-items:center;gap:1.3cqw;min-height:3.55cqw}
@@ -84,10 +85,21 @@ const css=`
 .episode .dialogue .final:hover:not(:disabled) {background:#ffdb94;color:#291d29}
 `;
 
-function actor(c,name,x,y,scale,dir,t,step=0) {
-  c.save();c.translate(Math.round(x),y);c.scale(scale,scale);
-  drawActor(c,name,0,0,dir,step,t);
+function actor(c,name,x,y,scale,dir,t,step=0,pose=null) {
+  c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);
+  drawActor(c,name,0,0,dir,step,t,false,pose);
   c.restore();
+}
+
+export function departure(script,age) {
+  if(script===goodnight) {
+    const walk=clamp(age/1.75,0,1);
+    return {ladyX:267+255*walk,copX:330+234*walk,walking:walk<1};
+  }
+  // Walk from the kerb, step up, then appear in the carriage window.
+  const board=clamp(age/.56,0,1), roll=clamp((age-.76)/1.75,0,1);
+  return {ladyX:228+82*board,ladyY:163-17*board*board,walking:board<1,
+    boarded:board===1,cabX:310-380*roll**1.5,copX:398};
 }
 
 export default function mount(host) {
@@ -105,6 +117,7 @@ export default function mount(host) {
   }
   function render() {
     const round=lines[part];
+    bubble.classList.toggle('recalled',false);
     bubble.classList.toggle('spoken',!round);
     bubble.classList.toggle('reply',false);
     bubble.classList.toggle('policeman',false);
@@ -126,6 +139,7 @@ export default function mount(host) {
 
   function imagine() {
     age=0;
+    bubble.classList.toggle('recalled',false);
     const [who,text,action]=scene.script[scene.beat];
     title.textContent='苏比的想象　'+who;
     msg.textContent=action || '要是我说“'+scene.phrase+'”……';
@@ -176,29 +190,57 @@ export default function mount(host) {
     c.translate(-406,-152); c.scale(2,2);
     drawStreet(c,'lady',t);
     c.restore();
-    let copX=398, ladyX=225, face='left', copStep=0, ladyStep=0;
+    let copX=398, copY=161, ladyX=225, ladyY=163, face='left', copStep=0, ladyStep=0;
+    let cabX,boarded=false,copPose=null,soapyPose=null,soapyDir='right',ladyDir='left';
     const stride=1+Math.floor(age*8)%2, progress=Math.min(1,age/.65);
     if(scene) {
       c.fillStyle='#efac5426';c.fillRect(0,0,480,270);
-      if(scene.beat>0) {
-        const departing=scene.beat===2 && scene.script===goodnight;
-        copX=departing?330+progress*78:scene.beat===1?398-progress*68:330;
-        if(departing) face='right';
-        if((scene.beat===1||departing)&&progress<1)copStep=stride;
-        if(scene.script===shavingCup)face='up';
+      const {script,beat}=scene;
+      const leaving=script===goodnight || script===cab;
+      const pulse=Math.sin(Math.PI*progress);
+      if(beat>0 && script!==cab) {
+        copX=beat===1?398-progress*68:330;
+        if(beat===1 && progress<1)copStep=stride;
+        if(script===shavingCup)face='up';
+        if(beat===1 && progress>.55 && (script===directions || script===soup))copPose={hand:[10,-15]};
       }
-      if(scene.script===goodnight || scene.script===cab) {
-        ladyX+=42*(scene.beat===0?progress:1);
-        if(scene.beat===0&&progress<1)ladyStep=stride;
+      if(leaving) {
+        ladyX+=(script===cab?3:42)*(beat===0?progress:1);
+        if(beat===0 && progress<1 && script===goodnight)ladyStep=stride;
+        if(beat===1)ladyDir='right';
+        if(beat===1 && script===cab) {
+          cabX=310+340*(1-clamp(age/1.14,0,1))**2;
+          copPose={hand:[8,-22+3*Math.sin(age*14)]};
+        }
+        if(beat===2) {
+          const motion=departure(script,age);
+          ({ladyX,copX,cabX,boarded=false,ladyY=163}=motion);
+          if(motion.walking)ladyStep=stride;
+          ladyDir='right';
+          if(script===goodnight) {face='right';copStep=ladyStep;}
+          if(script===cab && age>1.91)soapyDir='left';
+          // Leave the reply readable after its speaker has moved away.
+          bubble.classList.toggle('recalled',age>.32);
+        }
+        if(cabX!==undefined && cabX!==310 && cabX>-54 &&
+           Math.floor(age*4)!==Math.floor((age-dt)*4))host.sound.play('hooves');
+        if(beat===2 && (script===goodnight || age<.56) &&
+           Math.floor(age*6)!==Math.floor((age-dt)*6) && ladyStep)host.sound.play('step');
+      }
+      if(beat===2) {
+        if(script===directions)soapyPose={hand:[6,-23-5*pulse],hatLift:5*pulse};
+        if(script===soup)soapyPose={hand:[-2,-19+Math.sin(age*16)]};
+        if(script===shavingCup)soapyDir=ladyDir='up';
+        if(script===doorman)copY+=3*pulse;
       }
     }
-    actor(c,'cop',copX,161,2,face,t,copStep);
+    if(copX<500)actor(c,'cop',copX,copY,2,face,t,copStep,copPose);
     const turned=part===lines.length||scene;
-    actor(c,'lady',ladyX,163,3,ladyStep?'right':turned?'left':'up',t,ladyStep);
     const walking=!scene&&part>0&&age<.46;
     const shift=walking?(1-age/.46)*17:0;
-    const lookingBack=scene?.beat===2 && scene.script===directions;
-    actor(c,'soapy',107+part*17-shift,164,3,lookingBack?'left':'right',t,walking?stride:0);
+    actor(c,'soapy',107+part*17-shift,164,3,soapyDir,t,walking?stride:0,soapyPose);
+    if(cabX!==undefined && cabX>-54)drawCab(c,cabX,boarded,t);
+    if(!boarded && ladyX<505)actor(c,'lady',ladyX,ladyY,3,ladyStep?'right':turned?ladyDir:'up',t,ladyStep);
     if(part===lines.length || (scene?.beat===0 && scene.script===soup)) {
       c.fillStyle='#20162b';c.fillRect(238,69,9,20);
       c.fillStyle='#ffdb80';c.fillRect(240,71,5,10);c.fillRect(240,83,5,4);

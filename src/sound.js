@@ -181,6 +181,9 @@ export class Sound {
       this.tone(f,now+offset,d,v,type,this.master,.005,end);
     switch (name) {
       case 'click': fx(750,.075,.055,0,500); break;
+      case 'bite': this.rustle(1350,.08,.046);fx(280,.055,.029,0,170);break;
+      case 'gulp': fx(168,.085,.043,0,90);fx(105,.07,.028,.06,142);break;
+      case 'hooves': fx(166,.075,.065,0,92,'triangle');fx(204,.067,.05,.09,121,'triangle');break;
       case 'step':
         if (now - this.lastStep < .115) return;
         this.lastStep=now;
