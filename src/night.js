@@ -1,0 +1,117 @@
+import { playable } from './story.js';
+
+export const oldGoal = '想办法被警察逮捕，去岛上度过三个月。';
+export const newGoal = '明天一早，去皮货行找一份工作。';
+
+// Left and right pockets of pavement are clear of gates, speakers and the main action.
+export const corners = {
+  park: [
+    ['leaf','一片枯叶','叶子背面有一道长椅的印子。苏比把它夹进手记里，算是签收了霜神的名片。'],
+    ['fountain','喷泉边的水','水面映着对街旅馆的窗子。苏比数了数，今晚他有整整十二扇窗。'],
+  ],
+  restaurant: [
+    ['duck','橱窗里的野鸭','菜单上画着一只肥野鸭。苏比隔着玻璃向它点了点头。'],
+    ['mat','门前的地毯','毯子上绣着“欢迎光临”。苏比擦了擦鞋，两个字母险些跟鞋底一块儿走了。'],
+  ],
+  window: [
+    ['ticket','半张车票','车票上打了两个洞，正好够苏比透过去，瞧瞧自己走不起的那段路。'],
+    ['clock','当铺的挂钟','一排金表，个个走得飞快。只有等警察的这几分钟，一点儿也不肯往前挪。'],
+  ],
+  diner: [
+    ['tag','遗失的伞牌','柜台下压着一张招领单。黑绸伞，铜柄有道月牙形的缺口。下头有两个人签了名。'],
+    ['soup','今日例汤','汤里浮着一颗豌豆。伙计端盘子时特地放轻了脚步，唯恐把它惊跑。'],
+  ],
+  lady: [
+    ['petal','卖花人的花篮','一片玫瑰花瓣落进了苏比的袖口。他舍不得掸掉。好些年前，家里也有这么一瓶。'],
+    ['mirror','剃须镜','镜子把街角的警察映成了两个。苏比往旁边挪了一步，两个都没瞧他。'],
+  ],
+  theater: [
+    ['bill','戏院的节目单','喜剧，三幕。苏比用指头在纸上添了一行。第四幕在人行道上演，免票。'],
+    ['scarf','蓝白围巾','一条蓝白围巾挂在灯柱上，针脚歪歪扭扭地缝了个大写的 Y。'],
+  ],
+  umbrella: [
+    ['brass','伞架旁的铜屑','伞架的钉子上卡着一弯薄薄的黄铜，像从什么把手上磕下来的。'],
+    ['pit','施工告示','木牌上写着“明早招工”。苏比在“明早”两个字前站了好一会儿。'],
+  ],
+  church: [
+    ['sparrow','屋檐下的麻雀','两只麻雀把脑袋埋进翅膀，挨得紧紧的。苏比放轻了脚步。'],
+    ['wheel','石板上的车辙','这车左后轮有点偏。苏比一眼就看出来了。他倒忘了自己还懂得这个。'],
+  ],
+};
+export const spotIds=['leftDetail','rightDetail'];
+export const allDetails=playable.flatMap(room=>corners[room.id]);
+export const metrics={
+  park:['misses','次放偏'],restaurant:['retries','次重试'],window:['shots','次投掷'],
+  diner:['slips','次失手'],lady:['mistakes','次改口'],theater:['perfect','拍精准'],
+  umbrella:['tries','次尝试'],church:['mistakes','次走音'],
+};
+const badges = {
+  duck:['逃过一劫的野鸭','被请出餐厅后，回到橱窗前向野鸭道别。'],
+  yale:['耶鲁荣誉学生','先听报童卖报，后在剧院门前被警察送进大学。'],
+  umbrella:['这到底是谁的伞','把饭馆的招领单、伞架上的铜屑和店员的证词对上了。'],
+  tomorrow:['明天一早','在铁栏杆旁，给明天留了一行字。'],
+  street:['纽约夜班记者','找齐八个街区的十六桩小事。'],
+  tune:['一音不差','在教堂一次也没唱走调。'],
+};
+export const badgeCount=Object.keys(badges).length;
+
+export function achievements(state) {
+  const keys=[...(state.secrets||[])];
+  if(state.found?.length===allDetails.length)keys.push('street');
+  if(state.results?.church===0)keys.push('tune');
+  return keys.map(k=>badges[k]);
+}
+
+// Old v1 saves do not have these optional fields. Never trust labels or HTML from storage.
+export function readNight(raw, chapter) {
+  const extra={};
+  const visible=playable.slice(0,chapter+1);
+  if(Array.isArray(raw.found)){
+    const allowed=visible.flatMap(c=>corners[c.id].map(([id])=>id));
+    extra.found=[...new Set(raw.found.filter(id=>allowed.includes(id)))];
+  }
+  if(Array.isArray(raw.secrets)){
+    const since={duck:1,yale:5,umbrella:6,tomorrow:7};
+    extra.secrets=[...new Set(raw.secrets.filter(k=>typeof k==='string'&&Object.hasOwn(since,k)&&chapter>=since[k]))];
+  }
+  if(raw.results&&typeof raw.results==='object'){
+    extra.results={};
+    for(const {id} of visible){
+      const n=raw.results[id];
+      if(n==='skip'||n==='done'||(Number.isSafeInteger(n)&&n>=0))extra.results[id]=n;
+    }
+  }
+  return extra;
+}
+
+export function inventory(state) {
+  const n=state.chapter+Number(state.stage==='exit');
+  const items=[
+    ['旧礼帽',n>5?'帽檐里还夹着一张剧院门票。奇怪，我分明是在外头演的。':'这顶旧礼帽，掸掸灰还能戴。'],
+    ['黑领带',n>4?'刚才为了搭话，我又把它扶正了一遍。送我领带的女传教士要是瞧见了……':'感恩节那天一位女传教士送的，连结都替我打好了。'],
+    ['旧皮鞋',n>3?'西餐厅嫌它破，小饭馆倒没意见。眼下，左鞋底又多了道缝。':n>1?'从背心往上都过了关，偏偏这双鞋替我作了自我介绍。':'鞋底有些松。只要别有人往下瞧就行。'],
+    ['星期日报纸',n>0?'只剩大衣里那页。棕榈滩的广告倒印得暖和。':'昨夜的三份报纸，一份护胸，一份裹脚，另一份盖膝头。'],
+  ];
+  if(state.found?.includes('leaf'))items.push(['压平的枯叶','霜神的名片。背面还压着一道木纹。']);
+  if(state.found?.includes('tag'))items.push(['招领单抄件',state.secrets?.includes('umbrella')?'三个认领的人，一把谁也不肯认的伞。':'黑绸伞，铜柄上缺了一弯月牙。要去雪茄店问问。']);
+  if(state.found?.includes('petal'))items.push(['玫瑰花瓣',n>=7?'颜色已经淡了，袖口还留着一点香气。':'藏在袖口里，别让风吹跑了。']);
+  if(n>=7)items.push(['一截黑线','绸伞早丢进坑里了，线头却还想跟我回家。']);
+  return items;
+}
+
+export function detailLines(game, spot) {
+  const [key,,text]=spot;
+  if(key==='duck'&&game.done)return [
+    ['', '橱窗里那只野鸭忽然活了。它朝领班鞠了一躬，拍着翅膀跳起了舞。','duck'],
+    ['苏比心想','今晚有位绅士保住了性命。他该请我吃顿饭。']
+  ];
+  if(key==='ticket'&&game.done)return [['苏比心想','赶电车的那一位，后来到底赶上了没有？']];
+  if(key==='pit'&&game.done)return [['','坑底露出一截伞柄。再看那张招工告示，明早的头一件活儿大约就是把它捞出来。']];
+  return [['',text]];
+}
+
+export const umbrellaClue=[
+  ['店员','那铜缺口？早上就有了。午后还有位太太来问，说她丈夫把伞落在饭馆里了。'],
+  ['苏比心想','写名字的有两位，来问的有一位，举着伞走的又是一位。这伞比我还忙。'],
+];
+export const yaleClue=['苏比心想','早知如此，刚才真该买一份晚报。花一分钱，就能知道自己念的是哪所大学。'];

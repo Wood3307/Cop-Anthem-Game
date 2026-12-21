@@ -69,6 +69,12 @@ for (const outcome of ['onSkip', 'onComplete']) {
     assert.match(chapters[church].resolve, /明天/);
     const fence = [game.player.x, game.player.y];
     assert.equal(game.visit(0), false);
+    for(const stage of ['crossed','written']){
+      game.hope();
+      assert.equal(game.state.stage,stage);
+      assert.equal(game.mode,'decision');
+      assert.deepEqual([game.player.x,game.player.y],fence);
+    }
     game.hope();
     assert.equal(game.mode, 'talk');
     assert.deepEqual([game.player.x, game.player.y], fence);
@@ -89,7 +95,8 @@ for (const outcome of ['onSkip', 'onComplete']) {
 test('a checkpoint resumes the narrative without relaunching a finished activity', () => {
   const scenarios = [
     [0, 'entry', 'talk'], [3, 'task', 'walk'], [3, 'bridge', 'talk'], [3, 'after', 'talk'], [5, 'exit', 'walk'],
-    [church, 'decision', 'decision'], [church, 'hope', 'talk'], [church, 'arrest', 'talk'],
+    [church, 'decision', 'decision'], [church,'crossed','decision'], [church,'written','decision'],
+    [church, 'hope', 'talk'], [church, 'arrest', 'talk'],
     [church + 1, 'entry', 'talk'], [church + 1, 'end', 'end'],
   ];
   for (const [chapter, stage, mode] of scenarios) {

@@ -3,6 +3,7 @@ import { drawPlace } from './art/places.js';
 import { drawStreet } from './art/street.js';
 import { drawMemory } from './art/memories.js';
 import { drawDining } from './art/dining.js';
+import { breath, duck, twilight } from './art/evening.js';
 
 function person(ctx, role, x, y, scale, dir, t) {
   ctx.save();
@@ -12,7 +13,7 @@ function person(ctx, role, x, y, scale, dir, t) {
   ctx.restore();
 }
 
-function flashback(ctx, cue, t) {
+export function flashback(ctx, cue, t) {
   drawMemory(ctx,cue,t);
   if (cue === 'merchant') {
     person(ctx,'merchant',286,179,2,'right',t);
@@ -43,14 +44,7 @@ export function paint(ctx, game, t, age, destination) {
   const taken = game.done || ['take','away','discard'].includes(cue);
   const walk = 1 + Math.floor(t * 9)%2;
   if (['park','church','court'].includes(id)) drawPlace(ctx,id,t);
-  else {
-    drawStreet(ctx,id,t,{ brokenWindow: broken, umbrellaTaken: taken });
-    for(let i=0;i<7;i++){
-      const x = Math.floor((i*137+t*11+Math.cos(i+t*2)*4)%480);
-      const y = Math.floor((i*57+t*14)%260);
-      ctx.fillStyle = '#d78a51'; ctx.fillRect(x,y,2,1);
-    }
-  }
+  else drawStreet(ctx,id,t,{ brokenWindow: broken, umbrellaTaken: taken });
   if (title) {
     person(ctx,'soapy',304,173,2,'left',t);
     return;
@@ -64,6 +58,9 @@ export function paint(ctx, game, t, age, destination) {
     drawActor(ctx,'cop',285,180,'left',0,t);
     return;
   }
+  const night=game.state.chapter||0;
+  twilight(ctx,night,t);
+  if(cue==='duck')duck(ctx,age);
   if (destination) {
     ctx.fillStyle='#fcdc95';
     ctx.fillRect(destination.x-3,destination.y,7,1);
@@ -112,7 +109,18 @@ export function paint(ctx, game, t, age, destination) {
     add('soapy',p.x-10*Math.min(1,age*2),p.y,'left',age<.55?walk:0);
   } else add('soapy',p.x,p.y,cue==='arrest'?'right':p.dir,p.step);
   people.sort((a,b)=>a.y-b.y);
-  for(const a of people) drawActor(ctx,a.role,a.x,a.y,a.dir,a.step,t);
+  const cold=night>=2 && mode==='walk' && !p.step && p.dir!=='up' && t%4<1+night*.17;
+  for(const a of people) {
+    const shiver=cold&&a.role==='soapy';
+    const shake=shiver&&night>=4?Math.round(Math.sin(t*31)):0;
+    drawActor(ctx,a.role,a.x+shake,a.y,a.dir,a.step,t,shiver);
+    if(a.role==='soapy'&&mode==='walk')breath(ctx,p,t,night);
+  }
+  if(cue==='arrest') {
+    const reach=Math.min(1,age*4);
+    ctx.fillStyle='#14203a';ctx.fillRect(p.x+10-7*reach,p.y-15,8*reach,4);
+    ctx.fillStyle='#d99a6c';ctx.fillRect(p.x+9-6*reach,p.y-14,3,2);
+  }
   if (cue==='wind') {
     for(let i=0;i<3;i++){
       ctx.fillStyle='#f0ddb3';

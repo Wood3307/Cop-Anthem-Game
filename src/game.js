@@ -1,8 +1,10 @@
 import { chapters, attempts } from './story.js';
+import { corners, detailLines, metrics, readNight, spotIds, umbrellaClue, yaleClue } from './night.js';
 
 export const SAVE_KEY = 'cop-anthem.story.v1';
 export const point = {
   main: { x: 300, y: 173 }, npc: { x: 132, y: 185 },
+  leftDetail: { x: 203, y: 204 }, rightDetail: { x: 379, y: 202 },
   exit: { x: 451, y: 196 }, back: { x: 27, y: 196 }
 };
 export const initial = (chapter = 0) => ({ chapter, stage: 'entry', heard: [] });
@@ -10,13 +12,15 @@ export const initial = (chapter = 0) => ({ chapter, stage: 'entry', heard: [] })
 // Checkpoints are narrative boundaries, never raw DOM state or minigame internals.
 export function readCheckpoint(raw) {
   try {
-    const { chapter, stage, heard } = JSON.parse(raw);
+    const data = JSON.parse(raw);
+    const { chapter, stage, heard } = data;
     if (!Number.isInteger(chapter) || !chapters[chapter] || !Array.isArray(heard)) return null;
     const id = chapters[chapter].id;
     const stages = id === 'court' ? ['entry', 'end'] :
-      ['entry', 'task', 'bridge', 'after', ...(id === 'church' ? ['decision','hope','arrest'] : ['exit'])];
+      ['entry', 'task', 'bridge', 'after', ...(id === 'church' ? ['decision','crossed','written','hope','arrest'] : ['exit'])];
     if (!stages.includes(stage)) return null;
-    return { chapter, stage, heard: heard.filter(i => Number.isInteger(i) && i >= 0 && i <= chapter) };
+    return { chapter, stage, heard: [...new Set(heard.filter(i => Number.isInteger(i) && i >= 0 && i <= chapter))],
+      ...readNight(data, chapter) };
   } catch { return null; }
 }
 
@@ -46,12 +50,13 @@ export class Game {
     else t.push(['main', this.room.action]);
     if (this.location) t.push(['back', '返回' + chapters[this.location-1].place]);
     if (this.room.npc && !(this.done && this.room.id === 'window')) t.push(['npc', this.room.npc[1]]);
+    for(const [i,[,name]] of corners[this.room.id].entries()) t.push([spotIds[i], '细看'+name]);
     return t;
   }
   get nearest() {
     const { x, y } = this.player;
     return this.targets.find(([id]) => id === 'exit' || id === 'back' ?
-      Math.abs(x - point[id].x) <= 29 : Math.hypot(x-point[id].x, y-point[id].y) < 37);
+      Math.abs(x - point[id].x) <= 29 : Math.hypot(x-point[id].x, y-point[id].y) < (spotIds.includes(id)?25:37));
   }
   title() {
     this.location = 0;
@@ -65,7 +70,7 @@ export class Game {
     this.effects.save(JSON.stringify(this.state));
   }
   start(state = initial()) {
-    this.state = { ...state, heard: [...state.heard] };
+    this.state = { ...state, heard: [...state.heard], ...readNight(state,state.chapter) };
     this.checkpoint(state.stage);
     this.enter(state.chapter);
   }
@@ -76,7 +81,7 @@ export class Game {
     this.line = null;
     const { id, intro } = this.room;
     this.player = { x: index < from ? 403 : 68, y: 190, dir: index < from ? 'left' : 'right', step: 0 };
-    this.effects.music(id);
+    this.effects.music(!this.visiting&&this.state.stage==='exit'&&['theater','umbrella'].includes(id)?'homeward':id);
     if (this.visiting) return this.walk();
     switch (this.state.stage) {
       case 'entry':
@@ -89,7 +94,7 @@ export class Game {
       case 'after':
         Object.assign(this.player, { x: 277, y: 174 });
         return this.after(this.state.stage === 'bridge');
-      case 'decision': return this.decide();
+      case 'decision': case 'crossed': case 'written': return this.decide(this.state.stage);
       case 'hope': // Old saves made after the choice, before the walk away.
       case 'arrest': return this.arrest();
       case 'end': return this.end();
@@ -132,6 +137,16 @@ export class Game {
     const target = this.nearest?.[0];
     if (!target) return false;
     this.player.step = 0;
+    if(spotIds.includes(target)) {
+      const spot=corners[this.room.id][spotIds.indexOf(target)];
+      this.talk(detailLines(this,spot),()=>{
+        const found = this.state.found ??= [];
+        if(!found.includes(spot[0]))found.push(spot[0]);
+        if(spot[0]==='duck'&&this.done)this.award('duck');
+        this.finishVisit();
+      });
+      return true;
+    }
     if (target === 'back') this.enter(this.location - 1);
     if (target === 'exit') {
       if (this.visiting) this.enter(this.location + 1);
@@ -145,8 +160,7 @@ export class Game {
       this.player.dir = this.player.x < point.npc.x ? 'right' : 'left';
       this.talk(this.room.npc[2], () => {
         if (!this.state.heard.includes(this.location)) this.state.heard.push(this.location);
-        this.checkpoint(this.state.stage);
-        this.walk();
+        this.finishVisit();
       });
     }
     if (target === 'main') {
@@ -155,11 +169,31 @@ export class Game {
     }
     return true;
   }
+  award(key) {
+    const secrets = this.state.secrets ??= [];
+    if(!secrets.includes(key))secrets.push(key);
+  }
+  finishVisit() {
+    const {found=[],heard,secrets=[]}=this.state;
+    const back=()=>{this.checkpoint(this.state.stage);this.walk();};
+    if(this.room.id==='umbrella'&&heard.includes(this.location)&&found.includes('tag')&&
+       found.includes('brass')&&!secrets.includes('umbrella')) {
+      this.talk(umbrellaClue,()=>{this.award('umbrella');back();});
+    } else back();
+  }
+  finishActivity(skipped,result) {
+    if(this.mode!=='mini'&&this.mode!=='error')return;
+    const id=this.room.id;
+    const metric=result?.[metrics[id][0]];
+    const results = this.state.results ??= {};
+    results[id]=skipped?'skip':Number.isSafeInteger(metric)&&metric>=0?metric:'done';
+    this.after(skipped);
+  }
   launch() {
     this.mode = 'mini';
     this.effects.update();
     this.effects.play(this.room.id, {
-      onComplete: () => this.after(false), onSkip: () => this.after(true),
+      onComplete: result => this.finishActivity(false,result), onSkip: () => this.finishActivity(true),
       onCancel: () => this.walk(), onError: () => { this.mode = 'error'; this.effects.update(); }
     });
   }
@@ -167,8 +201,11 @@ export class Game {
     this.checkpoint(bridge ? 'bridge' : 'after');
     const { after, id } = this.room;
     if (bridge) return this.talk(this.room.bridge, () => this.after(false));
-    this.talk(after, () => {
+    const yale=id==='theater'&&this.state.heard.includes(0);
+    this.talk(yale?[...after,yaleClue]:after, () => {
+      if(yale)this.award('yale');
       if (id === 'church') return this.decide();
+      if (id === 'theater'||id==='umbrella') this.effects.music('homeward');
       this.effects.sound('confirm');
       this.walk('exit');
     });
@@ -179,17 +216,27 @@ export class Game {
     this.enter(index);
     return true;
   }
-  decide() {
-    this.checkpoint('decision'); this.mode = 'decision';
+  decide(stage='decision') {
+    this.checkpoint(stage); this.mode = 'decision';
     Object.assign(this.player, { x: 277, y: 172, dir: 'up' });
     this.line = this.room.decision;
     this.cue = this.line[2]; this.effects.update();
   }
   hope() {
-    if (this.mode === 'decision') this.arrest();
+    if (this.mode !== 'decision') return;
+    if(this.state.stage==='decision') {
+      this.effects.sound('pencil');
+      return this.decide('crossed');
+    }
+    if(this.state.stage==='crossed') {
+      this.award('tomorrow');
+      this.effects.sound('pencil');
+      return this.decide('written');
+    }
+    if(this.state.stage==='written')this.arrest();
   }
   arrest() {
-    if (this.room.id !== 'church' || !['decision', 'hope', 'arrest'].includes(this.state.stage)) return;
+    if (this.room.id !== 'church' || !['written', 'hope', 'arrest'].includes(this.state.stage)) return;
     // The officer interrupts him at the fence, before he takes another step.
     Object.assign(this.player, { x: 277, y: 172, dir: 'up', step: 0 });
     this.checkpoint('arrest');

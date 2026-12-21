@@ -34,6 +34,7 @@ const scores = {
   lady:       ['street', 90,  0, .61],
   theater:    ['street',112,  5, .65],
   umbrella:   ['dusk',   77, -4, .60],
+  homeward:   ['dusk',   62, -5, .35],
   church:     ['hymn',   63,  2, .72],
 };
 const hz = midi => 440 * 2 ** ((midi - 69) / 12);
@@ -193,6 +194,10 @@ export class Sound {
         fx(990,.52,.04,.09); fx(1488,.45,.12/3,.115); break;
       case 'coin': fx(1319,.1,.06); fx(1760,.29,.055,.085); break;
       case 'fall': this.rustle(420,.42,.29); fx(207,.35,.16,0,46,'triangle'); break;
+      case 'pencil':
+        this.rustle(2600,.32,.09);
+        this.rustle(1250,.23,.045);
+        break;
       case 'bell':
         [1,2.01,3.04,4.17].forEach((h,i)=>fx(330*h,2.6/(i+1),.124/(i+1))); break;
       case 'note':

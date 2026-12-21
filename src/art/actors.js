@@ -20,7 +20,7 @@ const costumes = {
 };
 
 /** @param {number} step 0 for idle, 1 and 2 for alternating strides. */
-export function drawActor(ctx, role, x, y, dir = 'down', step = 0, t = 0) {
+export function drawActor(ctx, role, x, y, dir = 'down', step = 0, t = 0, cold = false) {
   const [shade, coat, light, hair, hat, trim] = costumes[role] || costumes.gent;
   const side = dir === 'right' || dir === 'left';
   const back = dir === 'up';
@@ -107,7 +107,14 @@ export function drawActor(ctx, role, x, y, dir = 'down', step = 0, t = 0) {
       r(2,-15,1,7,actorInk);
     }
   }
-  const arms = side ? [0] : [-1,1];
+  const arms = cold ? [] : side ? [0] : [-1,1];
+  if(cold) {
+    const dy=Math.round(Math.sin(t*19));
+    r(side?-2:-6,-14,side?8:12,5,actorInk);
+    r(side?-1:-5,-13,side?7:10,3,coat);
+    r(side?4:-2,-14+dy,3,3,skin);
+    r(side?5:0,-13-dy,3,2,cheek);
+  }
   for (const a of arms) {
     const swing = walking ? (step === 1 ? 1 : -1) : 0;
     const ax = a ? (a < 0 ? -7 : 3) : -2;

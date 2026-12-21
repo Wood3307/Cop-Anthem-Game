@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chapters, attempts, cast } from '../src/story.js';
-import { ending, overlay } from '../src/view.js';
+import { ending, overlay, receipt } from '../src/view.js';
+import { oldGoal,newGoal } from '../src/night.js';
 
 test('the rehearsal script follows a continuous playthrough through the verdict',()=>{
   const printed=readFileSync(new URL('../剧本.md',import.meta.url),'utf8').trim();
@@ -25,6 +26,11 @@ test('the rehearsal script follows a continuous playthrough through the verdict'
   const last=chapters.at(-1).intro.at(-1);
   assert.equal(last[0],'法官');
   assert.equal(pos,printed.length);
+  // The verdict is still the last spoken line. Only the silent intertitle
+  // should announce completion, and it must refer to the discarded goal.
+  assert.ok(receipt().includes(oldGoal));
+  assert.ok(!receipt().includes(newGoal));
+  assert.match(receipt(),/任务完成/);
   assert.doesNotMatch(ending(),/任务成功|任务完成|任务失败|失去自由/);
 });
 

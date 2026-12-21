@@ -4,6 +4,7 @@ import { paint } from './scene.js';
 import { Sound } from './sound.js';
 import { startMinigame } from './minigames/index.js';
 import * as view from './view.js';
+import { achievements } from './night.js';
 
 const $ = id => document.getElementById(id);
 const world = $('world'), ctx = world.getContext('2d', {alpha:false});
@@ -13,6 +14,7 @@ const sound = new Sound();
 const demo = chapters.findIndex(s => s.id === new URLSearchParams(location.search).get('scene'));
 let destination, popup, toastTimer, dispose, saved, lastNear;
 let renderedRoom, lastCue, age = 0, t = 0, previous = 0, noStorage = false;
+let closing=false, lastBadges=0, inkReady=0;
 try {
   saved = readCheckpoint(localStorage.getItem(SAVE_KEY));
   sound.mute(localStorage.getItem('cop-anthem.muted') === '1');
@@ -69,17 +71,23 @@ function render() {
   $('toast').hidden = true;
   mini.hidden = mode !== 'mini';
   if (mode === 'title') ui.innerHTML = view.title(saved);
-  else if (mode === 'talk' || mode === 'decision') view.showLine(ui,game);
+  else if (mode === 'talk') view.showLine(ui,game);
+  else if (mode === 'decision') {
+    ui.innerHTML=view.plan(game);
+    if(game.state.stage!=='written')bindDraft(ui.querySelector('.draft'));
+    inkReady=t+({decision:.24,crossed:.55,written:1.15})[game.state.stage];
+  }
   else if (mode === 'walk') {
     ui.innerHTML = view.hud(game);
     lastNear = null; updateHint();
+    const earned=achievements(game.state);
+    if(earned.length>lastBadges)toast('解锁成就　'+earned.at(-1)[0]);
+    lastBadges=earned.length;
   } else if (mode === 'end') {
-    ui.innerHTML = view.ending();
-    // Finish the phrase after the verdict, only while the ending remains visible.
-    const ending = ui.firstElementChild;
-    [67,69,65,62,60].forEach((midi,i) => setTimeout(() => {
-      if (ending.isConnected && !document.hidden) sound.coda(midi);
-    },4300 + i * 440));
+    age=0;
+    closing=true;
+    $('utilities').hidden=true;
+    ui.innerHTML=view.receipt();
   }
   else if (mode === 'error') ui.innerHTML = view.failed();
   else ui.replaceChildren();
@@ -93,8 +101,36 @@ function openPanel(name) {
 }
 function start(state) {
   openPanel(null);
+  lastBadges=achievements(state||{}).length;
   game.start(state);
   if (noStorage) toast('浏览器无法保存进度，关闭页面后需要重新开始。');
+}
+// The pencil follows a horizontal stroke. A tap, Space or Enter works as well.
+function bindDraft(button) {
+  let pointer=null, startX=0, width=0, distance=0;
+  button.onpointerdown=e=>{
+    if(e.button!==0||pointer!==null||t<inkReady)return;
+    pointer=e.pointerId;startX=e.clientX;width=button.getBoundingClientRect().width;
+    button.setPointerCapture(pointer);
+  };
+  button.onpointermove=e=>{
+    if(e.pointerId!==pointer)return;
+    distance=(e.clientX-startX)/width;
+    button.classList.toggle('tracing',distance>0);
+    button.style.setProperty('--unwritten',100-clamp(distance*125,0,100)+'%');
+  };
+  button.onlostpointercapture=e=>{
+    if(e.pointerId!==pointer)return;
+    pointer=null;
+    button.classList.remove('tracing');
+    button.style.removeProperty('--unwritten');
+    distance=0;
+  };
+  button.onpointerup=e=>{
+    if(e.pointerId!==pointer)return;
+    if((e.clientX-startX)/width>.48)act('hope');
+    else if(Math.abs(e.clientX-startX)>8)inkReady=t+.12;
+  };
 }
 function toggleMute(change) {
   if (change) {
@@ -108,18 +144,22 @@ function toggleMute(change) {
   $('mute').setAttribute('aria-label',label);
 }
 function act(action) {
+  if(closing)return;
   switch(action) {
     case 'continue': if (saved) start(saved); break;
     case 'new': if (saved) openPanel('restart'); else start(); break;
     case 'restart': start(); break;
     case 'home': openPanel(null); game.title(); render(); break;
     case 'close': openPanel(null); break;
+    case 'details': case 'awards': case 'review':
     case 'help': case 'map': case 'journal': case 'bag': case 'pause': openPanel(action); break;
-    case 'next': game.advance(); break;
+    case 'next':
+      if(game.cue==='sentence'&&age<1.65 || game.cue==='arrest'&&age<.42)return;
+      game.advance();break;
     case 'act': if (!game.interact()) toast('走到标记旁再按一次，或直接点击标记。'); break;
     case 'retry': game.launch(); break;
-    case 'skip': game.after(true); break;
-    case 'hope': game.hope(); break;
+    case 'skip': game.finishActivity(true); break;
+    case 'hope': if(t>=inkReady)game.hope(); break;
   }
 }
 function go(id) {
@@ -161,10 +201,24 @@ function move(dt) {
 function frame(ms) {
   const dt=previous?Math.min(.05,(ms-previous)/1000):0;
   previous=ms;
-  if (!popup && game.mode!=='mini') {
+  if (!popup && game.mode!=='mini'&&!document.hidden) {
     age+=dt; t+=dt;
     if(game.mode==='walk') move(dt);
     paint(ctx,game,t,age,destination);
+    if(closing) {
+      // Keep the court, wish, and silent punchline separate even with animations disabled.
+      if(age>=7.4) {
+        closing=false;
+        $('utilities').hidden=false;
+        ui.innerHTML=view.ending();
+      } else {
+        const curtain=ui.firstElementChild;
+        curtain.style.opacity=clamp(age/.75,0,1);
+        curtain.querySelector('.wish').style.opacity=clamp((age-1.05)/.95,0,1);
+        curtain.querySelector('.fulfilled').style.opacity=clamp((age-3.15)/1.05,0,1);
+        curtain.style.color='rgba(255,234,197,'+clamp((7.2-age)/1.15,0,1)+')';
+      }
+    }
   }
   requestAnimationFrame(frame);
 }
@@ -206,6 +260,7 @@ window.addEventListener('keydown',e=>{
   if(e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
   sound.unlock();
   const k=e.key.toLowerCase();
+  if(closing){e.preventDefault();return;}
   if(game.mode==='mini') {
     if(k==='escape') { e.preventDefault(); dispose?.(); game.walk(); }
     return;
@@ -233,10 +288,10 @@ window.addEventListener('keydown',e=>{
     else if(['j','i','m'].includes(k)) act({j:'journal',i:'bag',m:'map'}[k]);
   } else if(confirm) {
     if(game.mode==='title') act(saved?'continue':'new');
-    else if(game.mode==='talk') game.advance();
+    else if(game.mode==='talk') act('next');
     else if(game.mode==='decision') act('hope');
     else if(game.mode==='error') act('skip');
-    else if(game.mode==='end' && age>3) act('journal');
+    else if(game.mode==='end') act('review');
   }
 });
 window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));

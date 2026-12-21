@@ -40,7 +40,9 @@ for(const [i,room] of chapters.entries()){
   if(room.id==='lady') lines(room.bridge);
   lines(room.after);
   if(room.decision) {
-    lines([room.decision,['苏比心想',room.resolve]]);
+    lines([room.decision]);
+    cue('苏比翻开手记，划去上岛过冬的打算，写下明天一早去皮货行找工作的计划。');
+    lines([['苏比心想',room.resolve]]);
     lines(room.arrest);
   }
 }

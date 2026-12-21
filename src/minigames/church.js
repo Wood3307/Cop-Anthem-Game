@@ -3,6 +3,7 @@ import { drawActor } from '../art/actors.js';
 import { stage } from './stage.js';
 import { sparkle } from './touch.js';
 import { createFoley } from './foley.js';
+import { flashback } from '../scene.js';
 
 // Scale degrees 1, 2, 3, 5, 7 in D major, from the game's church theme.
 // The numbers on the keyboard refer to physical keys, not scale degrees.
@@ -117,7 +118,7 @@ export default function mount(host) {
       msg.textContent='走音了，从这个音接着哼。按 H 看提示。';
     } else if(++progress===phrases[round].length) {
       phase=round===phrases.length-1?'finish':'pause';timer=phase==='finish'?1.8:1.1;
-      msg.textContent=phase==='finish'?'苏比听着听着，想起了母亲。':'再听下一句。';
+      msg.textContent=['窗台上，母亲刚换了一瓶玫瑰。','窗外有人吹着口哨，催他快点下楼。','马车停在门前。那份差事，他还记得。'][round];
     } else msg.textContent='这一句还剩 '+(phrases[round].length-progress)+' 个音。';
     if(assist&&phase==='answer')reveal();
     else update();
@@ -144,6 +145,12 @@ export default function mount(host) {
       }
     }
     scene(c,t,active,age,round,progress,phase==='finish');
+    if(phase==='pause'||phase==='finish'){
+      c.save();
+      c.globalAlpha=Math.min(1,age*4,Math.max(0,timer*3));
+      flashback(c,['memory','friends','merchant'][round],t);
+      c.restore();
+    }
   },(key,confirm,repeat)=>{
     if(repeat||phase!=='answer')return false;
     if(confirm)play(selected);
