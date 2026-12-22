@@ -1,5 +1,5 @@
 import { drawStreet } from '../art/street.js';
-import { drawActor } from '../art/actors.js';
+import { drawActor, carryUmbrella } from '../art/actors.js';
 import { stage, clamp } from './stage.js';
 import { createFoley } from './foley.js';
 import { sparkle } from './touch.js';
@@ -8,6 +8,7 @@ import { sparkle } from './touch.js';
 // even when the gentleman was about to stop or sprint.
 const pace = [0,0,2,1,2,0,2,1];
 const goal = 6;
+const tapImpact=.3;
 export const start = () => ({pos:0, gap:2, turn:0});
 export function advance(state, stride) {
   const pos=Math.min(goal,state.pos+stride);
@@ -63,19 +64,12 @@ function draw(c,t,pos,gap,moving,phase,age,tapped) {
     c.fillStyle='#f3b35e';
     for(let i=x+13;i<man-10;i+=6)c.fillRect(i,157,3,1);
   }
-  drawActor(c,'soapy',x,181,held?'left':'right',moving.player?stride:0,t);
   if(held) {
-    const tip=x-10, y=182-(tapped?Math.round(Math.abs(Math.sin(age*12))*4):0);
-    c.fillStyle='#121428';c.fillRect(tip-1,y-26,3,26);
-    c.fillRect(tip,y-27,6,2);c.fillRect(tip+4,y-26,2,4);
-    for(let j=0;j<17;j++) {
-      const w=Math.floor((17-j)/4);
-      c.fillRect(tip-w,y-19+j,2*w+1,1);
-    }
-    c.fillStyle='#96768a';c.fillRect(tip-2,y-18,1,10);c.fillRect(tip-4,y-16,9,1);
-    c.fillStyle='#eab458';c.fillRect(tip-1,y-1,3,2);c.fillRect(tip+1,y-27,4,1);
-    if(tapped)sparkle(c,tip,y,age,16);
+    const lift=tapped?4*Math.sin(Math.PI*Math.min(1,age/tapImpact)):0;
+    const [tip,y]=carryUmbrella(c,x,181,'left',moving.player?stride:0,t,lift);
+    if(tapped&&age>=tapImpact)sparkle(c,tip,y,age-tapImpact,16);
   } else {
+    drawActor(c,'soapy',x,181,'right',0,t);
     const y=108+Math.round(Math.sin(t*4)*2);
     c.fillStyle='#ffdb72';
     for(let i=0;i<6;i++)c.fillRect(322+i,y+i,11-i*2,1);
@@ -120,14 +114,16 @@ export default function mount(host) {
       if(stride>goal-state.pos)return;
       prev=state;state=advance(prev,stride);
       phase='move';tapped=stride===0;
-      if(tapped)fx('button',-7);else host.sound.play('step');
+      if(!tapped)host.sound.play('step');
     } else return;
     age=0;update();
   }
   for(const [i,b] of [tap,single,double].entries())on(b,'click',()=>act(i));
   update();
   return run((c,t,dt)=>{
+    const previous=age;
     age+=dt;
+    if(tapped&&previous<tapImpact&&age>=tapImpact)fx('button',-7);
     if(phase==='move'&&age>=.62) {
       phase=state.result;age=0;tapped=false;
       if(phase==='win')fx('doorbell');

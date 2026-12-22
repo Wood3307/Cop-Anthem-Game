@@ -290,19 +290,29 @@ function trousers({poly,path,box}) {
   }
 }
 
-function support({poly,path,box},lift) {
-  // The lower arm bears his weight. Uncurl the hand and plant it on the
-  // seat while the other hand still clutches the lapel.
-  const x=Math.round(95-32*lift), reach=Math.round(19*lift), y=Math.round(129-19*lift);
-  poly(rust,[x+10,141,x-1,142,x-6,147,x-reach,149,x-reach,153,x+8,152,x+17,147],ink);
-  poly(face,[x+10,142,x-1,143,x-5,148,x-reach+1,150,x-reach+2,152,x+6,150,x+13,146]);
-  path(sun,[x-6,148,x,143,x+6,143]);
-  if(reach>4) box(cheek,x-reach+3,151,reach-4);
-  poly('#e5c598',[x+9,141,x+14,139,x+18,150,x+12,151],ink);
-  poly(shadow,[x+12,139,93,133,111,y,132,y-3,162,140,167,148,132,153,x+16,152],ink);
-  poly(wool,[x+14,139,97,134,113,y+2,124,y+3,133,145,104,150,x+18,147]);
-  path(seam,[x+17,140,98,136,113,y+3,125,y+5],2);
-  path(ink,[x+21,140,x+25,150]);
+function support({poly,path,box,oval},project) {
+  // The palm and elbow stay on the slat. Only the shoulder pivots with
+  // the coat. The far sleeve runs behind the lapel but over the loose scarf.
+  const [x,y]=project(119,120);
+  oval('#23152999',93,153,36,2);
+  poly(shadow,[x-10,y,x+9,y-3,126,140,120,151,111,153,99,144],ink);
+  poly(wool,[x-8,y+1,x+3,y+2,112,136,102,141],ink);
+  path(seam,[x-7,y+4,105,134],2);
+  // Fingers lie flat, clear of the iron armrest.
+  poly(rust,[83,141,71,139,66,140,63,143,58,146,56,149,56,152,60,152,
+    61,153,70,153,74,150,80,149],ink);
+  poly(face,[80,142,71,140,66,141,63,144,59,146,57,150,62,151,71,150,76,147,80,147]);
+  path(sun,[59,146,66,142,71,141,76,142]);
+  path(cheek,[61,151,64,147,67,146]);path(cheek,[65,152,68,148,70,148]);
+  poly(cheek,[79,146,72,145,67,149,68,152,73,151,75,149,80,148],rust);
+  path(sun,[68,150,72,147,75,147]);
+  poly('#f3d5a1',[77,139,85,137,89,150,80,151],ink);
+  poly(shadow,[81,137,100,132,112,131,120,138,121,148,115,153,85,153],ink);
+  poly(wool,[83,138,100,134,112,133,119,139,117,146,87,149]);
+  poly(seam,[84,138,102,134,111,134,102,137,88,141]);
+  path(ink,[88,136,92,151]);path(seam,[89,137,92,147]);
+  path(shadow,[106,136,113,144,110,145,115,149]);
+  for(const u of [95,100])box(gold,u,145,2,2);
 }
 
 function coat({poly,path,oval,box}) {
@@ -470,7 +480,7 @@ function prepare() {
   return {
     background:layer(p=>{park(p);bench(p);trousers(p);}),
     railing:layer(arms),
-    chest:layer(()=>{}), face:layer(()=>{}),
+    support:layer(()=>{}), chest:layer(()=>{}), face:layer(()=>{}),
   };
 }
 
@@ -486,9 +496,12 @@ function pose(rise) {
   const a=layers.chest.getContext('2d'), b=layers.face.getContext('2d');
   a.clearRect(0,0,W,H);b.clearRect(0,0,W,H);
   const p=brushes(a), cosine=Math.cos(lift*.18), sine=Math.sin(lift*.18);
-  support(p,lift);scarfEnd(p,lift);
+  const rear=layers.support.getContext('2d');
+  rear.clearRect(0,0,W,H);
   const project=(x,y)=>[Math.round(215+(x-215)*cosine-(y-131)*sine),
     Math.round(131+(x-215)*sine+(y-131)*cosine)];
+  scarfEnd(brushes(rear),lift);
+  support(brushes(rear),project);
   const points=pts=>{
     const out=[];
     for(let i=0;i<pts.length;i+=2) out.push(...project(pts[i],pts[i+1]));
@@ -524,6 +537,7 @@ export function drawBench(ctx,t,{warmth=0,gust=0,rise=0}={}) {
     path('#543851',[x-3,y+beat,x,y+1,x+3,y+beat]);
   }
   for(const x of [43,431])glow('#ffdf7444',x,56,18+Math.sin(t*5+x)*3);
+  ctx.drawImage(layers.support,0,0);
   ctx.drawImage(layers.chest,shake,inhale);
   ctx.drawImage(layers.face,shake,Math.round(inhale*.42));
   ctx.drawImage(layers.railing,0,0);

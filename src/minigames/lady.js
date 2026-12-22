@@ -240,7 +240,8 @@ export default function mount(host) {
     const shift=walking?(1-age/.46)*17:0;
     actor(c,'soapy',107+part*17-shift,164,3,soapyDir,t,walking?stride:0,soapyPose);
     if(cabX!==undefined && cabX>-54)drawCab(c,cabX,boarded,t);
-    if(!boarded && ladyX<505)actor(c,'lady',ladyX,ladyY,3,ladyStep?'right':turned?ladyDir:'up',t,ladyStep);
+    if(!boarded && ladyX<505)actor(c,'lady',ladyX,ladyY,3,ladyStep?'right':turned?ladyDir:'up',t,ladyStep,
+      ladyY<163?{noShadow:true}:null);
     if(part===lines.length || (scene?.beat===0 && scene.script===soup)) {
       c.fillStyle='#20162b';c.fillRect(238,69,9,20);
       c.fillStyle='#ffdb80';c.fillRect(240,71,5,10);c.fillRect(240,83,5,4);

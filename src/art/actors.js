@@ -41,11 +41,21 @@ export function drawActor(ctx, role, x, y, dir = 'down', step = 0, t = 0, cold =
   ctx.save();
   ctx.translate(Math.round(x),Math.round(y));
   if (dir === 'left') ctx.scale(-1,1);
-  r(-8,-1,16,2,'#0c0a1c69');
-  r(-6,-2,12,4,'#0c0a1c48');
+  if (!pose?.noShadow) {
+    r(-8,-1,16,2,'#0c0a1c69');
+    r(-6,-2,12,4,'#0c0a1c48');
+  }
   kid = role === 'boy';
   // Feet and worn trouser cuffs. The far foot is lifted in a side stride.
   for (const leg of [-1,1]) {
+    // Rotate only the kicking boot and trouser leg, around the hip.
+    const kick=leg>0 && pose?.kick;
+    if(kick) {
+      ctx.save();
+      ctx.translate(2,-7);
+      ctx.rotate(-kick);
+      ctx.translate(-2,7);
+    }
     const high = walking && (step === 1 ? leg < 0 : leg > 0);
     const dx = side ? (walking && step === 1 ? (high ? -5 : 1) : leg-2) : leg*2-2;
     const dy = high ? -1 : 0;
@@ -55,6 +65,7 @@ export function drawActor(ctx, role, x, y, dir = 'down', step = 0, t = 0, cold =
     const shoe = dx + (side || leg > 0 ? 0 : -1);
     r(shoe,-2+dy,5,2,actorInk);
     r(shoe+1,-2+dy,2,1,role === 'soapy' ? '#9b6652' : '#4c4857');
+    if(kick)ctx.restore();
   }
   if (step === 2) ctx.translate(0,1);
   // Body silhouette, lapels and hem.
@@ -224,8 +235,12 @@ export function drawActor(ctx, role, x, y, dir = 'down', step = 0, t = 0, cold =
   if (pose?.hatLift) ctx.translate(0,Math.round(pose.hatLift));
   if (gesture) {
     // Replace the side sleeve all the way from shoulder to cuff.
-    const [hx,hy]=gesture.map(Math.round);
-    const ex=Math.round(hx/2)-2, ey=Math.round((-14+hy)/2)+3;
+    // A prop or another sleeve stays at the requested position even on
+    // the walking frame where the torso bobs down by one pixel.
+    const hx=Math.round(gesture[0]),hy=Math.round(gesture[1])-(step===2?1:0);
+    // A raised arm bends outwards, clear of the eyes and the hat brim.
+    const ex=hy<=-20?Math.max(7,hx-1):Math.round(hx/2)-2;
+    const ey=Math.round((-14+hy)/2)+3;
     for (const [w,color] of [[4,actorInk],[2,coat]]) {
       for(const [a,b,u,v] of [[0,-14,ex,ey],[ex,ey,hx,hy]]) {
         const n=Math.max(1,Math.abs(u-a),Math.abs(v-b));
@@ -235,4 +250,26 @@ export function drawActor(ctx, role, x, y, dir = 'down', step = 0, t = 0, cold =
     r(hx-1,hy-1,2,2,skin);r(hx-1,hy,2,1,cheek);
   }
   ctx.restore();
+}
+
+// The cane, fist and tapping spark share one tip, in either direction.
+export function carryUmbrella(c,x,y,dir,step,t,lift=0) {
+  const sign=dir==='left'?-1:1;
+  const tipX=x+sign*10,tipY=y-Math.round(lift);
+  c.save();
+  c.translate(tipX,tipY);
+  c.scale(sign,1);
+  const r=(x,y,w,h,ink)=>{c.fillStyle=ink;c.fillRect(x,y,w,h);};
+  r(-1,-21,3,21,actorInk);
+  r(-1,-22,6,2,'#d19656');r(3,-21,2,4,'#d19656');
+  r(0,-22,4,1,actorGold);
+  for(let i=0;i<11;i++){
+    const w=Math.floor((12-i)/3);
+    r(-w,-12+i,2*w+1,1,'#161329');
+  }
+  r(1,-11,1,7,'#837491');r(-3,-9,7,1,'#997983');
+  r(-1,-1,3,2,actorGold);
+  c.restore();
+  drawActor(c,'soapy',x,y,dir,step,t,false,{hand:[10,tipY-y-15]});
+  return [tipX,tipY];
 }

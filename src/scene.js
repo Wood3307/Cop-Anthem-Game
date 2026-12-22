@@ -1,4 +1,4 @@
-import { drawActor } from './art/actors.js';
+import { drawActor, carryUmbrella } from './art/actors.js';
 import { drawPlace } from './art/places.js';
 import { drawStreet } from './art/street.js';
 import { drawMemory } from './art/memories.js';
@@ -83,6 +83,9 @@ function drawScene(ctx,game,t,age,destination,zoom,still,lineAge) {
       ctx.save();ctx.translate(295,119);ctx.rotate(.98*lift);
       ctx.fillStyle='#582e23';ctx.fillRect(-8,-1,9,2);ctx.fillRect(-10,-3,5,6);
       ctx.fillStyle='#d98f52';ctx.fillRect(-9,-3,3,1);ctx.restore();
+      ctx.fillStyle='#171729';ctx.fillRect(293,116,5,5);
+      ctx.fillStyle='#efa570';ctx.fillRect(294,117,3,3);
+      ctx.fillStyle='#ffe2a6';ctx.fillRect(294,117,2,1);
     }
     drawActor(ctx,'soapy',259,181,'up',0,t);
     drawActor(ctx,'cop',285,180,'left',0,t);
@@ -99,7 +102,7 @@ function drawScene(ctx,game,t,age,destination,zoom,still,lineAge) {
     ctx.fillRect(destination.x,destination.y-2,1,5);
   }
   const people=[];
-  const add=(role,x,y,dir='down',step=0)=>people.push({role,x,y,dir,step});
+  const add=(role,x,y,dir='down',step=0,pose=null)=>people.push({role,x,y,dir,step,pose});
   if (room.npc && !(id==='window' && (game.done || cue === 'run' || cue === 'chase'))) {
     add(room.npc[0],132,185,p.x>132?'right':'left');
   }
@@ -115,9 +118,12 @@ function drawScene(ctx,game,t,age,destination,zoom,still,lineAge) {
     ctx.fillStyle='#f2e0af';ctx.fillRect(293,145,14,5);
     ctx.fillStyle='#796455';ctx.fillRect(295,146,10,1);ctx.fillRect(295,148,6,1);
   }
-  if (room.actor && !(['umbrella','lady'].includes(id) && (cue==='away'||cue==='discard'||game.done))) {
-    const x=cue==='arm'?289:cue==='take'?311:306;
-    add(room.actor,x, cue==='arm'?172:165,p.x<x?'left':'right');
+  const shove=still?1:Math.min(1,age*2);
+  const pushedX=p.x-Math.round(10*shove);
+  if (room.actor && !['arm','turned'].includes(cue) &&
+      !(['umbrella','lady'].includes(id) && (cue==='away'||cue==='discard'||game.done))) {
+    const x=cue==='take'?311:306;
+    add(room.actor,x,165,p.x<x?'left':'right');
   }
   if (id==='lady'||id==='umbrella') add('cop',382,163,'left');
   if (['cop','run'].includes(cue)) add('cop',323,174,'left');
@@ -131,31 +137,35 @@ function drawScene(ctx,game,t,age,destination,zoom,still,lineAge) {
     const approach=still?1:Math.min(1,lineAge/1.05);
     add('cop',p.x+12+Math.round((1-approach)*49),p.y,'left',approach<1?walk:0);
   }
-  if (cue==='take') {
-    ctx.fillStyle='#131222';ctx.fillRect(284,154,2,17);
-    ctx.fillRect(281,158,8,10);ctx.fillStyle='#b68044';ctx.fillRect(283,152,4,2);
-  }
   if (cue==='fall') {
     ctx.save();
-    ctx.translate(p.x-9,177);
-    ctx.rotate(-Math.min(1,age*4)*Math.PI/2);
-    drawActor(ctx,'soapy',0,0,'left',0,t);
+    const angle=still?1:Math.min(1,age*4);
+    ctx.fillStyle='#0c0a1c80';
+    ctx.fillRect(p.x-16-Math.round(23*angle),182,15+Math.round(17*angle),3);
+    ctx.translate(p.x-9,182-Math.round(5*angle));
+    ctx.rotate(-angle*Math.PI/2);
+    drawActor(ctx,'soapy',0,0,'left',0,t,false,{noShadow:true});
     ctx.restore();
   } else if (cue==='dance') {
-    add('soapy',p.x,p.y-Math.abs(Math.sin(age*6))*9,['down','left','up','right'][Math.floor(age*4)%4],walk);
+    ctx.fillStyle='#0c0a1c80';ctx.fillRect(p.x-7,p.y-1,14,2);
+    add('soapy',p.x,p.y-Math.abs(Math.sin(age*6))*9,['down','left','up','right'][Math.floor(age*4)%4],walk,{noShadow:true});
   } else if (cue==='turned') {
-    add('soapy',p.x-10*Math.min(1,age*2),p.y,'left',age<.55?walk:0);
+    add('soapy',pushedX,p.y,'left',shove<1?walk:0);
+    const release=still?1:Math.max(0,Math.min(1,(age-.52)*3));
+    add(room.actor,pushedX+13,p.y,'left',shove<1?walk:0,
+      release===1?null:{hand:[12-10*release,-14+6*release]});
   } else add('soapy',p.x,p.y,cue==='arrest'?'right':p.dir,p.step);
-  // Draw the officer last on the same baseline so the hand rests over the sleeve.
-  if (cue==='arrest') add('cop',p.x+12,p.y,'left');
+  // Equal-depth gestures go last, so the reaching hand covers the sleeve.
+  const reach=still?1:Math.min(1,age/.32);
+  if (cue==='arm') add('lady',p.x+13,p.y,'left',0,{hand:[2+10*reach,-8-3*reach]});
+  if (cue==='arrest') add('cop',p.x+12,p.y,'left',0,{hand:[2+10*reach,-8-7*reach]});
   people.sort((a,b)=>a.y-b.y);
   const cold=night>=2 && mode==='walk' && !p.step && p.dir!=='up' && t%4<1+night*.17;
   for(const a of people) {
     const shiver=cold&&a.role==='soapy';
     const shake=shiver&&night>=4?Math.round(Math.sin(t*31)):0;
-    const reach=still?1:Math.min(1,age/.32);
-    const pose=cue==='arrest'&&a.role==='cop'?{hand:[2+10*reach,-8-7*reach]}:null;
-    drawActor(ctx,a.role,a.x+shake,a.y,a.dir,a.step,t,shiver,pose);
+    if(a.role==='soapy'&&cue==='take')carryUmbrella(ctx,a.x,a.y,'right',0,t);
+    else drawActor(ctx,a.role,a.x+shake,a.y,a.dir,a.step,t,shiver,a.pose);
     if(a.role==='soapy'&&mode==='walk')breath(ctx,p,t,night);
   }
   if (cue==='wind') {

@@ -62,18 +62,14 @@ function show(c,t,move,age,count) {
   const v=clamp(age/.54,0,count===dance.length ? .5 : 1), lift=Math.sin(Math.PI*v);
   const kick=move===0||move===2, sign=move===0?-1:1;
   const dir=move===3?['down','left','up','right','down'][Math.floor(v*4)]:'down';
+  const height=move===1?Math.round(23*lift):0;
+  const half=16-Math.round(height*.2);
+  c.fillStyle='#0c0a1c80';c.fillRect(300-half,179,half*2,4);
   c.save();
-  c.translate(300+Math.round((kick?sign*7:0)*lift),181-Math.round((move===1?23:5)*lift));
-  c.scale(2,2);
-  if(kick && lift>.08) {
-    // Keep the supporting foot planted and replace the other trouser cuff.
-    c.scale(sign,1);
-    c.save();c.beginPath();c.rect(-10,-34,20,28);c.rect(-10,-6,10,9);c.clip();
-    drawActor(c,'soapy',0,0,dir,0,t);c.restore();
-    c.translate(2,-7);c.rotate(-lift*1.87);
-    c.fillStyle='#121627';c.fillRect(-2,0,4,7);c.fillRect(-2,6,6,2);
-    c.fillStyle='#825d53';c.fillRect(-1,0,2,6);
-  } else drawActor(c,'soapy',0,0,dir,lift>.1?1:0,t);
+  c.translate(300,181-height);
+  c.scale(kick?sign*2:2,2);
+  drawActor(c,'soapy',0,0,dir,move===1&&lift>.1?1:0,t,false,
+    {noShadow:true,kick:kick?lift*1.87:0});
   c.restore();
   sparkle(c,300+(kick?sign*21:0),move===1?101:162,age,28);
 }

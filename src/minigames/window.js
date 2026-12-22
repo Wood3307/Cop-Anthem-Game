@@ -107,10 +107,12 @@ function witness(ctx,t,age) {
   const startle=clamp(age/.35,0,1), retreat=clamp((age-.35)/.6,0,1);
   const jump=Math.sin(Math.PI*startle);
   ctx.save();
-  ctx.translate(388+Math.round(12*startle+27*retreat),180-Math.round(jump*10));
+  ctx.translate(388+Math.round(12*startle+27*retreat),180);
+  ctx.fillStyle='#0c0a1c80';ctx.fillRect(-14,-2,28,4);
+  ctx.translate(0,-Math.round(jump*10));
   ctx.scale(2,2);
   drawActor(ctx,'gent',0,0,'left',retreat>0&&retreat<1?1+Math.floor(age*9)%2:0,t,false,
-    age>0?{hatLift:jump*4,hand:[5,-17]}:null);
+    age>0?{noShadow:true,hatLift:jump*4,hand:[5,-17]}:{noShadow:true});
   if(age>.04 && age<.72) {
     ctx.fillStyle='#ffe190';
     ctx.fillRect(-12,-38,2,5);ctx.fillRect(-12,-32,2,2);
