@@ -1,4 +1,4 @@
-import { kindEnding, peaceful } from '../routes.js';
+import { mainEnding, peaceful } from '../routes.js';
 
 // Scene changes own the music. Dialogue only changes the mix unless the story
 // crosses one of these cues. Keep short endings through the walk to the exit.
@@ -26,14 +26,22 @@ function detour(side,cue) {
   }
 }
 
+// In both story and free play, leave the two listening games to their own notes.
+export function activityScore(id,variant) {
+  if (id==='church'||variant==='listen') return null;
+  if (variant==='wash') return 'wash';
+  return variant ? 'courtesy' : id;
+}
+
 export function scoreFor(game,spring=false) {
   const {mode,room:{id},state:{stage},cue}=game;
   if (mode==='title') return spring ? 'spring' : 'menu';
-  if (mode==='end') return kindEnding(game.state) ? 'morning' : 'coda';
+  if (mode==='end') return mainEnding(game.state)==='original' ? 'coda' : 'morning';
+  if (mode==='mini') return activityScore(id,game.variant);
   if (game.state.side) return detour(game.state.side,cue);
   if (id==='court' || cue==='arrest') return null;
   if (game.visiting) return id;
-  if (id==='diner' && (cue==='kitchen' || mode==='mini' && game.variant==='wash')) return 'wash';
+  if (id==='diner' && cue==='kitchen') return 'wash';
   if (['after','exit'].includes(stage) && peaceful(game.state,id)) {
     if (id==='theater') return 'busker';
     if (id==='umbrella' && (stage==='exit'||game.state.results[id]==='pass')) return 'home';
@@ -42,10 +50,10 @@ export function scoreFor(game,spring=false) {
   }
   if (stage==='exit') return exits[id];
   if (id==='church') {
-    if (mode==='mini' || stage==='bridge') return null;
+    if (stage==='bridge') return null;
     if (cue==='offer') return null;
     if (cue==='answer') return 'church';
-    if (cue==='morning') return 'morning';
+    if (cue==='morning' || cue==='dawn') return 'morning';
     if (['decision','crossed','written','hope','arrest'].includes(stage) || cue==='merchant') return 'hope';
     if (cue==='memory' || cue==='friends') return 'memory';
     return cue==='present' ? 'present' : 'church';

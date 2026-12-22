@@ -172,6 +172,7 @@ export default function mount(host) {
     }
     spoken+=phrase;
     part++; age=0; selected=0;
+    if(part===lines.length)host.impact(mistakes);
     host.sound.play(part===lines.length?'confirm':'coin');
     render();
   }

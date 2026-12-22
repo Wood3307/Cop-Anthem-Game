@@ -10,6 +10,7 @@ import { drawCart, drawDetour } from './art/detour.js';
 import { canRepair } from './detour.js';
 import { kind, peaceful } from './routes.js';
 import { drawMeal, violin } from './art/kindness.js';
+import { drawDawn } from './art/prints.js';
 import { stone } from './minigames/window.js';
 
 function person(ctx, role, x, y, scale, dir, t) {
@@ -57,6 +58,7 @@ function drawScene(ctx,game,t,age,destination,zoom,still,lineAge) {
   const { room, cue, mode, player: p } = game;
   if (['memory','friends','merchant'].includes(cue)) return flashback(ctx,cue,t);
   const id = room.id;
+  if(cue==='dawn')return drawDawn(ctx,age,still);
   if(['morning','kitchen','supper'].includes(cue))return drawMeal(ctx,still?0:t,cue,mode==='end');
   if(id==='restaurant' && mode==='talk' && game.lines===room.after && !game.index)
     return drawReveal(ctx,t,still?1:.94+.06*Math.min(1,lineAge/1.3));

@@ -113,6 +113,7 @@ export default function mount(host) {
       if(f===1) {
         if(aligned(dropX)) {
           host.sound.play('coin');
+          if(dish===3)host.impact(slips);
           set('landed',dish===3?'苏比拿起餐巾，擦了擦嘴。':'盘子放稳了。');
         } else {
           host.sound.play('fall');slips++;retries++;
@@ -125,7 +126,7 @@ export default function mount(host) {
       y=Math.round(dest+(height-67-dest)*Math.sin(f*Math.PI/2));
       if(f===1) set('balance',stackHint);
     } else if (phase==='landed') {
-      if(dish===3 && previous<.9 && age>=.9)msg.textContent='伙计，结账！';
+      if(dish===3 && previous<.9 && age>=.9)msg.textContent='伙计，这顿饭我付不起。';
       x=Math.round(dropX+(stack-dropX)*Math.min(1,age*5));
       y=dest;
       if(age>(dish===3?1.58:.68)) {

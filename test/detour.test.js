@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game, point, readCheckpoint } from '../src/game.js';
 import { charges, choose, enterSide, leaveSide, readSide } from '../src/detour.js';
+import { overlay } from '../src/view.js';
 
 const atWindow={chapter:2,stage:'task',heard:[],found:['mat','fountain']};
 function play(state=atWindow){
@@ -49,6 +50,39 @@ test('a pair of clues unlocks the shop in either order, even on a return visit',
     assert.equal(game.state.side,undefined);
     assert.equal(game.room.id,'window');
   }
+});
+
+test('only Sixth Avenue has the shop, including when returning from later streets',()=>{
+  for(let chapter=2;chapter<=7;chapter++){
+    const {game}=play({...atWindow,chapter});
+    for(let street=0;street<=chapter;street++){
+      assert.ok(game.visit(street));
+      assert.equal(game.targets.some(([id])=>id==='lottery'),street===2);
+      assert.equal(game.state.chapter,chapter);
+    }
+    const map=overlay('map',game);
+    assert.match(map,/第六大道 · 彩票店/);
+    assert.equal(map.match(/ · 彩票店/g).length,1);
+  }
+});
+
+test('late clue collection and a shop reload preserve the church task and return to Sixth Avenue',()=>{
+  const run=play({...atWindow,chapter:7,found:['mat','pit','wheel']});
+  run.game.visit(2);
+  assert.ok(!run.game.targets.some(([id])=>id==='lottery'));
+  run.game.visit(0);
+  assert.match(run.use('rightDetail'),/第六大道/);
+  run.game.visit(2);
+  run.use('lottery');
+  const reload=run.restore();
+  reload.use('back');
+  assert.equal(reload.game.room.id,'window');
+  assert.equal(reload.game.state.chapter,7);
+  assert.equal(reload.game.state.stage,'task');
+  assert.ok(!reload.game.targets.some(([id])=>id==='main'));
+  reload.game.visit(7);
+  assert.ok(reload.game.targets.some(([id])=>id==='cart'));
+  assert.ok(!reload.game.targets.some(([id])=>id==='lottery'));
 });
 
 test('the child leads to the steady job even after a wrong door and a reload',()=>{
@@ -103,8 +137,14 @@ test('leaving during the glass animation or reloading cannot evade the consequen
 test('charges follow the completed story, never the location being revisited',()=>{
   const run=play({...atWindow,chapter:3,stage:'exit'});
   run.game.visit(0);assert.equal(charges(run.game.state).length,2);
-  run.game.visit(3);assert.match(run.buy(),/砸坏帽店橱窗、吃饭拒付账款/);
+  run.game.visit(2);assert.match(run.buy(),/砸坏帽店橱窗、吃饭拒付账款/);
   assert.equal(run.game.state.side,'seized');
+  const restored=run.restore().game;
+  enterSide(restored,'shop');leaveSide(restored);
+  assert.equal(restored.location,2);
+  assert.equal(restored.state.chapter,3);
+  assert.equal(restored.state.stage,'exit');
+  assert.equal(charges(restored.state).length,2);
 });
 
 test('the cart repair needs both clues and leaves the original ending available',()=>{

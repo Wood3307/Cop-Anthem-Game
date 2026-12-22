@@ -1,14 +1,16 @@
 import { Game, initial, point, readCheckpoint, SAVE_KEY } from './game.js';
 import { chapters, arcadeRooms } from './story.js';
-import { kindEnding, routes } from './routes.js';
+import { mainEnding } from './routes.js';
 import { choose, endings, enterSide, leaveSide, sidePlace } from './detour.js';
 import { paint } from './scene.js';
 import { Sound } from './sound.js';
-import { scoreFor } from './music/direction.js';
+import { activityScore, scoreFor } from './music/direction.js';
 import { startMinigame } from './minigames/index.js';
 import * as view from './view.js';
+import { pages, notebook, drawIllustration } from './notebook.js';
 import { achievements } from './night.js';
 import { Reading } from './reading.js';
+import { replayStart } from './replay.js';
 import { drawSpring } from './art/spring.js';
 import { collection, mountAlbum } from './album.js';
 import { credits, drawOpening, duration, effects } from './art/opening.js';
@@ -19,7 +21,7 @@ const ui = $('ui'), panel = $('overlay'), mini = $('mini');
 const held = new Set();
 const sound = new Sound();
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const reading=new Reading(still);
+let reading=new Reading(still), watching=null;
 let classroom=false, spring=false, reel=[], lineAt=0;
 let musicRoom;
 const demo = chapters.findIndex(s => s.id === new URLSearchParams(location.search).get('scene'));
@@ -29,6 +31,8 @@ let closing=false, lastBadges=[], inkReady=0;
 let film=null, albumKey=null;
 const unlockKey='cop-anthem.arcade';
 const endingKey='cop-anthem.endings.v1', seen=new Set();
+const springKey='cop-anthem.last-ending', seizedKey='cop-anthem.seized';
+let lastEnding, seizedSave, previewEnding;
 let unlocked=false, replay=null;
 try {
   saved = readCheckpoint(localStorage.getItem(SAVE_KEY));
@@ -40,16 +44,29 @@ try {
   const ids=JSON.parse(localStorage.getItem(endingKey)||'[]');
   if(Array.isArray(ids))for(const id of Object.keys(endings))if(ids.includes(id))seen.add(id);
 } catch { /* Invalid album data never invalidates the story. */ }
-if(saved?.stage==='end')seen.add(kindEnding(saved)?'grace':'original');
-if(unlocked&&!seen.has('grace'))seen.add('original');
+if(saved?.stage==='end')seen.add(mainEnding(saved));
+if(unlocked&&!seen.has('grace')&&!seen.has('dawn'))seen.add('original');
 if(saved?.side&&Object.hasOwn(endings,saved.side))seen.add(saved.side);
+try {
+  lastEnding=localStorage.getItem(springKey);
+  seizedSave=localStorage.getItem(seizedKey);
+} catch { /* use the active session */ }
+if(saved?.stage==='end')lastEnding=mainEnding(saved);
+else if(!lastEnding)lastEnding=['dawn','grace','original'].find(id=>seen.has(id));
+const sunny=()=> (previewEnding||lastEnding)==='grace';
 function remember(id) {
-  if(classroom||demo!==-1)return;
+  if(watching||classroom||demo!==-1)return;
   seen.add(id);
-  try {localStorage.setItem(endingKey,JSON.stringify([...seen]));}catch {noStorage=true;}
+  if(game.mode==='end')lastEnding=id;
+  if(id==='seized')seizedSave=JSON.stringify(game.state);
+  try {
+    localStorage.setItem(endingKey,JSON.stringify([...seen]));
+    if(id===lastEnding)localStorage.setItem(springKey,id);
+    if(id==='seized')localStorage.setItem(seizedKey,seizedSave);
+  }catch {noStorage=true;}
 }
 
-const game = new Game({
+let game = new Game({
   save(raw) {
     if (demo !== -1 || classroom) return;
     saved = readCheckpoint(raw);
@@ -97,11 +114,11 @@ function render() {
   const { mode, cue, room } = game;
   const level = ['talk','decision','choice','route'].includes(mode) ? .76 : 1;
   // The original ending holds its silence through the receipt before the coda.
-  const music = mode==='end' && !kindEnding(game.state) ? null : scoreFor(game,spring||unlocked);
+  const music = mode==='end' && mainEnding(game.state)==='original' ? null : scoreFor(game,spring||unlocked);
   sound.scene(mode==='epilogue' ? game.state.side : musicRoom, music, level);
   const place=mode==='title'?room.place:sidePlace(game);
   if (renderedRoom !== place || lastCue !== cue) {
-    if (mode !== 'title' && (renderedRoom !== place || ['memory','merchant','present'].includes(cue))) fade();
+    if (mode !== 'title' && (renderedRoom !== place || ['memory','merchant','present','dawn'].includes(cue))) fade();
     renderedRoom = place; lastCue = cue; age = 0;
   }
   $('game').dataset.mode = mode;
@@ -117,11 +134,15 @@ function render() {
   else if(mode==='route')ui.innerHTML=view.routeChoice(game);
   else if(mode==='epilogue'){
     remember(game.state.side);
-    ui.innerHTML=view.epilogue(game);
+    ui.innerHTML=watching?view.replayEnd(watching.id):view.epilogue(game);
   }
   else if (mode === 'talk') {
     lineAt=t;
     view.showLine(ui,game);
+    if(watching){
+      ui.querySelector('[data-do=pause]').remove();
+      ui.insertAdjacentHTML('beforeend','<button class="demo-tag" data-do="stopWatch">返回图鉴 · Esc</button>');
+    }
     reading.begin(ui,game,t);
     if(room.id==='church' && game.lines===room.before && !game.index)sound.play('chime');
   }
@@ -138,12 +159,12 @@ function render() {
     if(added.length)toast('解锁成就　'+added.join('、'));
     lastBadges=earned;
   } else if (mode === 'end') {
-    if(kindEnding(game.state)){
-      remember('grace');
-      ui.innerHTML=view.graceEnding(unlocked);
+    const ending=mainEnding(game.state);
+    remember(ending);
+    if(ending!=='original'){
+      ui.innerHTML=watching?view.replayEnd(watching.id):view.churchEnding(ending,unlocked);
       return;
     }
-    remember('original');
     age=0;
     closing=true;
     $('utilities').hidden=true;
@@ -151,10 +172,53 @@ function render() {
   }
   else if (mode === 'error') ui.innerHTML = view.failed();
   else ui.replaceChildren();
-  if(classroom && ['talk','walk','decision'].includes(mode))
+  if(!watching && classroom && ['talk','walk','decision'].includes(mode))
     ui.insertAdjacentHTML('beforeend','<button class="demo-tag" data-do="classroom">演示 · P</button>');
 }
+// Keep the live session (including its branch and buttons) intact behind a film.
+function watch(id) {
+  if(watching||(!seen.has(id)&&!(game.mode==='epilogue'&&game.state.side===id)))return;
+  const source=game.mode==='epilogue'&&game.state.side===id?JSON.stringify(game.state):seizedSave;
+  openPanel(null);
+  watching={id,game,reading,age,musicRoom,audio:[sound.id,sound.track,sound.level],nodes:[...ui.childNodes]};
+  reading=new Reading(still);
+  reading.speed=watching.reading.speed;
+  reading.auto=true;
+  game=new Game({...game.effects,save(){}});
+  lastCue=null;
+  game.start(replayStart(id,source));
+}
+function stopWatching() {
+  if(!watching)return;
+  const {id}=watching;
+  closing=false;
+  $('utilities').hidden=false;
+  ({game,reading,age,musicRoom}=watching);
+  sound.scene(...watching.audio);
+  ui.replaceChildren(...watching.nodes);
+  watching=null;
+  $('game').dataset.mode=game.mode;
+  $('game').dataset.room=game.room.id;
+  renderedRoom=game.mode==='title'?game.room.place:sidePlace(game);
+  lastCue=game.cue;
+  if(game.mode==='title' && (spring||unlocked))drawSpring(ctx,age,still,sunny());
+  else paint(ctx,game,t,age,null,still);
+  showAlbum(id);
+}
+function showAlbum(preferred) {
+  openPanel('collection',collection(seen));
+  albumKey=mountAlbum(panel,seen,preferred);
+}
+let notesPage=0;
+function showNotes(index) {
+  if(!pages[index])return;
+  notesPage=index;
+  openPanel('notes',notebook(index));
+  drawIllustration(panel.querySelector('canvas'),index);
+  sound.play('pencil');
+}
 function openPanel(name,content) {
+  const leavingNotes=popup==='notes'&&!name;
   stop(); popup = name;
   albumKey=null;
   $('utilities').inert=name==='collection';
@@ -166,7 +230,9 @@ function openPanel(name,content) {
     log.scrollTop=log.scrollHeight;
   }
   $('toast').hidden = true;
-  $('game').focus({preventScroll:true});
+  const focus=name==='notes'?panel.querySelector('.notes-copy'):
+    leavingNotes?ui.querySelector('[data-do=notes]'):$('game');
+  focus.focus({preventScroll:true});
 }
 // A replay owns the minigame mount only. The story and its checkpoint stay put.
 function leaveReplay(result,error=false) {
@@ -181,7 +247,7 @@ function playAgain(room) {
   replay=room;
   ui.inert=true;
   mini.hidden=false;
-  sound.scene(room.id,room.variant==='wash'?'wash':room.id==='church'?null:room.id);
+  sound.scene(room.id,activityScore(room.id,room.variant));
   dispose=startMinigame(room.id,{
     root:mini,sound,variant:room.variant,onComplete:result=>leaveReplay(result??{}),
     onSkip:()=>leaveReplay(),onCancel:()=>leaveReplay(),
@@ -198,6 +264,7 @@ function interact() {
 }
 function start(state,preview=false) {
   openPanel(null);
+  previewEnding=null;
   classroom=preview;
   spring=false;
   reel=[];
@@ -209,6 +276,8 @@ function start(state,preview=false) {
 }
 
 function home(showSpring=false) {
+  if(showSpring && game.mode==='end' && (classroom||demo!==-1))
+    previewEnding=mainEnding(game.state);
   spring=showSpring;
   classroom=false;
   reel=[];
@@ -302,6 +371,11 @@ function playOpening(dt) {
 }
 
 function act(action) {
+  if(watching && (action==='stopWatch'||action==='pause'))return stopWatching();
+  if(watching && action==='rewatch'){
+    const {id}=watching;
+    stopWatching();watch(id);return;
+  }
   if(closing)return;
   if(film) {
     if(action==='skipOpening')finishOpening();
@@ -311,14 +385,10 @@ function act(action) {
     case 'route0':case 'route1':case 'route2':game.chooseRoute(Number(action.at(-1)));break;
     case 'rethink':if(game.mode==='route')game.walk();break;
     case 'choose0':case 'choose1':case 'choose2':choose(game,Number(action.at(-1)));break;
-    case 'collection': {
-      const preferred=game.mode==='end'?(kindEnding(game.state)?'grace':'original'):game.state?.side;
-      openPanel('collection',collection(seen));
-      albumKey=mountAlbum(panel,seen,preferred);
-      break;
-    }
+    case 'notes':showNotes(0);break;
+    case 'collection':showAlbum(game.mode==='end'?mainEnding(game.state):game.state?.side);break;
     case 'retell':
-      if(game.mode==='epilogue')enterSide(game,({job:'late',trade:'fix'})[game.state.side]||'purchase');
+      if(game.mode==='epilogue')watch(game.state.side);
       break;
     case 'street':if(game.state.side==='shop')leaveSide(game);break;
     case 'fork':
@@ -333,8 +403,8 @@ function act(action) {
       enterSide(game,'shop',true);
       break;
     case 'final': start({...initial(7),stage:'decision'},true);break;
-    case 'graceDemo':
-      start({...initial(7),stage:'decision',results:Object.fromEntries(Object.keys(routes).map(id=>[id,'peace']))},true);
+    case 'graceDemo':case 'dawnDemo':
+      start({...initial(7),stage:'decision',results:replayStart(action==='graceDemo'?'grace':'dawn').results},true);
       break;
     case 'reel':
       start({...initial(0),stage:'after'},true);
@@ -342,7 +412,7 @@ function act(action) {
       reading.toggle(t);
       break;
     case 'preview': home(true);break;
-    case 'spring': if(spring||unlocked){sound.play('pencil');openPanel('spring');}break;
+    case 'spring': if(spring||unlocked){sound.play('pencil');openPanel('spring',view.springNote(previewEnding||lastEnding));}break;
     case 'history': openPanel('history',view.history(reading.log));break;
     case 'auto': reading.toggle(t);break;
     case 'speed': reading.faster(t);break;
@@ -422,14 +492,14 @@ function frame(ms) {
       }
       if(reading.update(t))advance();
     }
-    if(game.mode==='title' && (spring||unlocked))drawSpring(ctx,age,still);
+    if(game.mode==='title' && (spring||unlocked))drawSpring(ctx,age,still,sunny());
     else paint(ctx,game,t,age,destination,still,t-lineAt);
     if(closing) {
       // Keep the court, wish, and silent punchline separate even with animations disabled.
       if(age>=7.4) {
         closing=false;
         $('utilities').hidden=false;
-        ui.innerHTML=view.ending(unlocked);
+        ui.innerHTML=watching?view.replayEnd(watching.id):view.ending(unlocked);
         sound.cue(scoreFor(game));
       } else {
         const curtain=ui.firstElementChild;
@@ -467,9 +537,11 @@ $('screen').onclick=async()=>{
 };
 $('game').addEventListener('click',e=>{
   if (mini.contains(e.target)) return;
-  const b=e.target.closest('[data-do],[data-go],[data-visit],[data-play],[data-scene]');
+  const b=e.target.closest('[data-do],[data-go],[data-visit],[data-play],[data-scene],[data-watch],.notebook [data-page]');
   if (!b || (popup && !panel.contains(b))) return;
-  if(b.dataset.scene!==undefined)start(initial(Number(b.dataset.scene)),true);
+  if(b.dataset.page!==undefined)showNotes(Number(b.dataset.page));
+  else if(b.dataset.watch)watch(b.dataset.watch);
+  else if(b.dataset.scene!==undefined)start(initial(Number(b.dataset.scene)),true);
   else if (b.dataset.play) playAgain(arcadeRooms.find(room=>(room.variant||room.id)===b.dataset.play));
   else if (b.dataset.go) go(b.dataset.go);
   else if (b.dataset.visit!==undefined) {
@@ -482,6 +554,7 @@ window.addEventListener('keydown',e=>{
   if(e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
   sound.unlock();
   const k=e.key.toLowerCase();
+  if(watching&&!popup&&k==='escape'){e.preventDefault();stopWatching();return;}
   if(closing){e.preventDefault();return;}
   if(!mini.hidden) {
     if(k==='escape') {
@@ -505,6 +578,16 @@ window.addEventListener('keydown',e=>{
   }
   if(popup) {
     if(albumKey?.(k))return;
+    if(popup==='notes'){
+      if(k==='escape')openPanel(null);
+      else if(k==='arrowleft')showNotes(notesPage-1);
+      else if(k==='arrowright'||confirm)showNotes(notesPage+1);
+      else if(k==='arrowdown'||k==='arrowup'){
+        const copy=panel.querySelector('.notes-copy');
+        copy.scrollTop+=copy.clientHeight*(k==='arrowdown' ? .6 : -.6);
+      }
+      return;
+    }
     if(popup==='classroom'&&/^[1-9]$/.test(k)){start(initial(Number(k)-1),true);return;}
     if((popup==='classroom'&&k==='p')||(popup==='history'&&k==='l')){openPanel(null);return;}
     if(popup==='arcade' && /^[1-9]$/.test(k)) {playAgain(arcadeRooms[Number(k)-1]);return;}
@@ -513,7 +596,8 @@ window.addEventListener('keydown',e=>{
     if(k==='escape'||(['m','j','i'].includes(k))||confirm) openPanel(null);
     return;
   }
-  if(k==='p'){act('classroom');return;}
+  if(watching && game.mode!=='talk'){if(confirm)stopWatching();return;}
+  if(k==='p'&&!watching){act('classroom');return;}
   if(game.mode==='route'){
     if(/^[1-3]$/.test(k))game.chooseRoute(Number(k)-1);
     if(k==='escape')game.walk();

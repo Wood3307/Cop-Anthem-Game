@@ -108,6 +108,7 @@ export default function mount(host) {
   function act(stride) {
     if(phase==='ready'||phase==='lost'||phase==='caught') {
       if(stride!==1)return;
+      if(!tries)host.impact();
       state=prev=start();tries++;phase='walk';tapped=false;
       fx('doorbell');
     } else if(phase==='walk') {

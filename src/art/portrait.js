@@ -15,7 +15,7 @@ export function portraitFor({line:[speaker],cue,room,lines,index}) {
     else if (lines===room.before || lines===room.after || cue==='take') mood='proud';
     else if (['away','stop'].includes(cue)) mood='awkward';
   } else if(speaker==='小男孩'&&!['parents','door'].includes(cue))mood='hurt';
-  else if(role==='judge'||role==='cop') mood=cue==='salute'||cue==='offer'?'happy':cue==='stop'?'proud':'stern';
+  else if(role==='judge'||role==='cop') mood=['salute','offer','answer'].includes(cue)?'happy':cue==='stop'?'proud':'stern';
   else if(role==='gent'&&cue==='take') mood=index?'awkward':'angry';
   else if(role==='lady'||role==='boy') mood='happy';
   else if(role==='waiter'&&lines===room.after) mood='angry';

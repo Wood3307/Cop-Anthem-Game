@@ -186,7 +186,7 @@ export class Sound {
     source.stop(at+duration);
   }
 
-  play(name) {
+  play(name,pitch) {
     if (!this.ctx || this.muted || this.id === 'silent' || globalThis.document?.hidden) return;
     const now = this.ctx.currentTime;
     const fx = (f,d,v,offset=0,end=0,type='sine') =>
@@ -228,7 +228,7 @@ export class Sound {
       case 'bell':
         [1,2.01,3.04,4.17].forEach((h,i)=>fx(330*h,2.6/(i+1),.124/(i+1))); break;
       case 'note':
-        fx(hz(hymn[0][0]),.94,.113); break;
+        fx(hz(pitch ?? hymn[0][0]),pitch == null ? .94 : .42,.113); break;
       case 'confirm':
         // Don't play a victory jingle over the punchline of a failed attempt.
         if (this.id==='lady' && this.track==='lady') fx(698,.19,.045);

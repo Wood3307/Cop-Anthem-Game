@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Game, initial, point } from '../src/game.js';
 import { playable } from '../src/story.js';
 import { routes } from '../src/routes.js';
+import { replayStart } from '../src/replay.js';
 import { enterSide } from '../src/detour.js';
 import { duration } from '../src/art/opening.js';
 import { Sound } from '../src/sound.js';
@@ -229,16 +230,31 @@ test('peaceful choices never cue the rejection, chase, scuffle or theft',()=>{
     Object.assign(game.player,point.main);
     game.interact();
     game.chooseRoute(1);
-    if (game.room.id==='diner') {
-      assert.equal(scoreFor(game),'wash');
-      finish();
-      assert.equal(game.mode,'mini');
-      assert.equal(scoreFor(game),'wash');
-      mini.onSkip();
-    }
+    if (game.room.id==='diner') assert.equal(scoreFor(game),'wash');
+    finish();
+    assert.equal(game.mode,'mini');
+    assert.equal(scoreFor(game),['courtesy','courtesy','wash','courtesy',null,'courtesy'][i]);
+    mini.onSkip();
     assert.equal(scoreFor(game),track);
     finish();
     assert.equal(scoreFor(game),i===5?'home':track);
+  }
+});
+
+test('replaying either peaceful ending carries the morning music through the last card',()=>{
+  for (const id of ['dawn','grace']) {
+    const game=new Game({save(){}, music(){}, sound(){}, update(){}});
+    game.start(replayStart(id));
+    const cues=new Map();
+    while (game.mode==='talk') {
+      cues.set(game.cue,scoreFor(game));
+      game.advance();
+    }
+    assert.equal(cues.get('arrest'),null);
+    assert.equal(cues.get('answer'),'church');
+    assert.equal(cues.get(id==='dawn'?'dawn':'morning'),'morning');
+    assert.equal(game.mode,'end');
+    assert.equal(scoreFor(game),'morning');
   }
 });
 

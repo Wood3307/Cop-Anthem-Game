@@ -10,10 +10,11 @@ export const endings={
   seized:['落网结局','差一个签名','奖金栏里，五万元整。领取人一栏，空白。倒是警察的登记簿上，苏比的名字写得清清楚楚。'],
   trade:['手艺人结局','直了的车辙','第二天早晨，雪地上多了两道笔直的车辙。苏比坐在车夫旁边，手里提着自己的工具箱。'],
   grace:['善意结局','从未走远','这回，苏比有了一个非得早起的理由。小饭馆的门，清晨六点开。'],
+  dawn:['守法结局','明天见','昨晚，苏比在街上等人来敲他的肩膀。今天一早，轮到他自己去敲门了。'],
 };
 
 export const sidePoints={
-  lottery:{x:237,y:165},cart:{x:78,y:166},
+  lottery:{x:176,y:165},cart:{x:78,y:166},
   child:{x:139,y:176},queue:{x:269,y:199},
   redDoor:{x:126,y:169},greenDoor:{x:248,y:169},blueDoor:{x:370,y:169}
 };
@@ -25,8 +26,11 @@ export function sidePlace(g) {
   return '金星彩票店';
 }
 
+// The shop stays on Sixth Avenue. The chapter tracks how late it is,
+// even when the player returns to an earlier street.
+export const shopStreet=2;
 export function openShop(s) {
-  return s.chapter>=2 && s.chapter<=7 && ['task','exit'].includes(s.stage) &&
+  return s.chapter>=shopStreet && s.chapter<=7 && ['task','exit'].includes(s.stage) &&
     s.found?.includes('fountain') && s.found.includes('mat');
 }
 export function canRepair(s) {
@@ -42,11 +46,11 @@ export function readSide(s,key) {
 export function lead(s={}) {
   const coin=s.found?.includes('fountain'), news=s.found?.includes('mat');
   if(s.chapter>7 || !['task','exit'].includes(s.stage))return '';
-  if(openShop(s))return '五分硬币和晚报都在。去当前街区的「彩票店」，九点停售。';
+  if(openShop(s))return '五分硬币和晚报都在。金星彩票店在第六大道拐角，九点停售。';
   if(coin&&news)return '五分硬币和晚报都在。到了第六大道，先找金星彩票店。';
   if(news)return '彩票五分一张。麦迪逊广场的喷泉边好像有什么在发亮。';
   if(coin)return '五分能买什么？百老汇西餐厅门口，地毯下露出一角晚报。';
-  if(s.chapter===2)return '广场的喷泉和西餐厅的地毯，也许值得回去看看。';
+  if(s.chapter===shopStreet)return '广场的喷泉和西餐厅的地毯，也许值得回去看看。';
   return '';
 }
 
@@ -128,6 +132,8 @@ export function enterSide(g,key,arriving=false) {
   scene(g,key);
   const p=g.player;
   const work=['repair','fix','trade'].includes(key);
+  // A saved lottery visit can be resumed from any later chapter.
+  if(!work)g.location=shopStreet;
   g.effects.music(work?'church':key==='seized'?'silent':key==='job'?'church':'restaurant');
   Object.assign(p,{x:work?105:key==='escort'?57:201,y:184,step:0,dir:work?'left':'right'});
   if(Object.hasOwn(endings,key)) {
@@ -144,7 +150,7 @@ export function enterSide(g,key,arriving=false) {
 }
 export function leaveSide(g) {
   scene(g,null);
-  g.enter(g.state.chapter);
+  g.enter(g.location);
 }
 export function useSide(g,id) {
   if(id==='lottery')return enterSide(g,'shop',true);

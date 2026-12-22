@@ -1,7 +1,7 @@
 import { chapters, arcadeRooms } from './story.js';
 import { point } from './game.js';
 import { routes, peaceful, kind, noteFor } from './routes.js';
-import { endings, sidePlace, sidePoints, lead, choices, openShop } from './detour.js';
+import { endings, sidePlace, sidePoints, lead, choices, openShop, shopStreet } from './detour.js';
 import { portraitFor } from './art/portrait.js';
 import { benchArea } from './art/spring.js';
 import { achievements, allDetails, badgeCount, corners, inventory, lockedHints, metrics, newGoal, oldGoal, spotIds } from './night.js';
@@ -15,7 +15,9 @@ const names = ['序章','第一章','第二章','第三章','第四章','第五�
 export function title(hasSave, unlocked=false, spring=unlocked, count=0) {
   const {x,y,w,h}=benchArea;
   return `<div class="splash">
-    <nav class="hudnav"><button data-do="collection" class="album-link">
+    <nav class="hudnav">
+      <button data-do="notes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L5 15L17 3L21 7L9 19ZM14 6L18 10M5 15L9 19M13 20H21"/></svg>创作手记</button>
+      <button data-do="collection" class="album-link">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4Q8 3 12 6Q16 3 22 4V19Q16 18 12 21Q8 18 2 19ZM12 6V21M5 9L9 10M15 10L19 9M5 13L9 14M15 14L19 13"/></svg>
       结局图鉴<small>${count} / ${Object.keys(endings).length}</small>
     </button>${shortcut('opening','重看片头','▶')}${shortcut('classroom','课堂演示','P')}</nav>
@@ -26,7 +28,7 @@ export function title(hasSave, unlocked=false, spring=unlocked, count=0) {
       <div class="sub">欧·亨利</div>
       <div class="menu">
         ${hasSave ? menuChoice('continue','继续游戏','ENTER',true) : ''}
-        ${unlocked ? menuChoice('arcade','小游戏选关','01 – 09') : ''}
+        ${unlocked ? menuChoice('arcade','小游戏选关','01 – '+String(arcadeRooms.length).padStart(2,'0')) : ''}
         ${menuChoice('new','开始游戏',hasSave ? '＋' : 'ENTER',!hasSave)}
         ${menuChoice('help','操作说明','?')}
       </div>
@@ -68,13 +70,13 @@ export function hud(game) {
   const thoughts=['这张长椅，今晚上可真不肯留客。','坐下以后，谁还看得见我的鞋呢？','这块石头，倒是正合手。','也许我有别的办法付账。','该怎么开口呢？','这阵琴声，倒有几分耳熟。','这把伞到底是谁的？','这句琴声，我会哼。'];
   if(side)return `<section class="hud"><b>${sidePlace(game)}</b><time>支线</time>
     <p>${side==='shop'?'五分一张，九点停售':'送男孩回家，找两盏灯下的蓝门'}</p></section>
-    <nav class="hudnav">${side==='shop'?shortcut('street','返回街区',''):''}${shortcut('pause','菜单','Esc')}</nav>
+    <nav class="hudnav">${side==='shop'?shortcut('street','返回第六大道',''):''}${shortcut('pause','菜单','Esc')}</nav>
     ${icons}<div id="hint"></div>`;
   return `<section class="hud"><b>${game.room.place}</b><time>${game.chapter.time}</time><p>${game.goal}</p>
     ${planned?`<div class="purpose">${changed(game.state)?'天越来越冷了，得找个地方过冬。':oldGoal}</div>`:''}</section>
     <nav class="hudnav">${shortcut('map','地图','M')}${shortcut('journal','手记','J')}${shortcut('bag','随身物品','I')}${shortcut('pause','菜单','Esc')}</nav>
     ${icons}
-    ${!game.done?`<aside class="murmur">${game.location===2&&lead(game.state)||thoughts[game.location]}</aside>`:''}
+    ${!game.done?`<aside class="murmur">${game.location===shopStreet&&lead(game.state)||thoughts[game.location]}</aside>`:''}
     <div id="hint"></div>`;
 }
 export function hint(game) {
@@ -87,8 +89,9 @@ export function showLine(host, game) {
   const [speaker]=game.line;
   const who=portraitFor(game);
   const memory=['memory','merchant','friends'].includes(game.cue);
-  const name=speaker || (memory?'往事':game.cue==='morning'?'街角小饭馆':sidePlace(game));
-  const where=game.cue==='morning'?'第二天清晨':game.room.id==='court'?game.room.time+'，'+game.room.place:
+  const nextDay=game.cue==='dawn'?'皮货行门前':game.cue==='morning'?'街角小饭馆':null;
+  const name=speaker || nextDay || (memory?'往事':sidePlace(game));
+  const where=nextDay?'第二天清晨':game.room.id==='court'?game.room.time+'，'+game.room.place:
     memory?'回忆':speaker?sidePlace(game):game.room.time;
   host.innerHTML=`<div class="talk-area" data-do="next" role="button" tabindex="0" aria-label="继续">
     <article class="talk" aria-live="polite">
@@ -150,12 +153,12 @@ export function routeChoice(g){
     <div class="actions">${[r.original,r.peaceful,r.pass].filter(Boolean).map((label,i)=>
       btn('route'+i,'<kbd>'+(i+1)+'</kbd> '+label)).join('')}</div>
     <button class="rethink" data-do="rethink">再想想　Esc</button>
-    <small>选择后继续剧情　·　小游戏里的「仅跳过操作」仍会执行所选行动</small>
+    <small>「仅跳过操作」仍会执行所选行动${r.charge?'　·　行动发生后，退出也会留下记录':''}</small>
   </section>`;
 }
 
-export function graceEnding(unlocked){
-  const [kind,title,copy]=endings.grace;
+export function churchEnding(id,unlocked){
+  const [kind,title,copy]=endings[id];
   return `<section class="branch-end"><article><small>✦　${kind}　✦</small><h2>${title}</h2>
     <p>${copy}</p><div class="actions">${btn('review','回看这一夜',true)}${btn('collection','结局图鉴')}
     ${unlocked?btn('arcade','小游戏选关'):''}${btn('home','返回标题')}</div></article></section>`;
@@ -173,9 +176,18 @@ export function epilogue(g){
     ${btn('collection','结局图鉴')}${btn('retell','回看结局')}${btn('home','返回标题')}</div></article></section>`;
 }
 
-
+export function springNote(ending){
+  const note=ending==='dawn'?'今早路过教堂，又遇见那位警察。<br>这一回，是我先说的“明天见”。':
+    ending==='grace'?'餐巾里裹着两张热煎饼。<br>小饭馆六点开门。今天，我又是第一个到的。':newGoal;
+  return `<button class="spring-note" data-do="close">${note}</button>`;
+}
+export function replayEnd(id){
+  const [kind,title,copy]=endings[id];
+  return `<section class="branch-end"><article><small>回看　·　${kind}</small><h2>${title}</h2>
+    <p>${copy}</p><div class="actions">${btn('stopWatch','返回图鉴',true)}${btn('rewatch','再看一次')}</div></article></section>`;
+}
 export function replayResult(room,result,error=false) {
-  const [field,unit]=room.variant==='wash'?['washed','只盘子洗净']:metrics[room.id];
+  const [field,unit]=room.metric||(room.variant?['mistakes','次重试']:metrics[room.id]);
   const score=result?.[field];
   const line=error?'小游戏未能启动。':Number.isSafeInteger(score)?'本次成绩　'+score+' '+unit:'本次挑战完成。';
   return panel(room.game,`<p>${line}</p><div class="actions">${btn('again',error?'重试':'再玩一次',true)}${btn('arcade','返回选关')}</div>`,'',false);
@@ -183,19 +195,19 @@ export function replayResult(room,result,error=false) {
 export function overlay(type,g,saveProblem=false,preview=false) {
   switch(type) {
     case 'spring':
-      return `<button class="spring-note" data-do="close">${newGoal}</button>`;
+      return springNote();
     case 'classroom':
       return panel('课堂演示',`<p>按 1–9 选场，P 切换场景。演示不会写入存档，返回标题即可退出。</p>
         <div class="route">${chapters.map((room,i)=>`<button data-scene="${i}"><small>${names[i]}</small>${room.place}</button>`).join('')}</div>
-        <div class="actions">${btn('reel','片段连播')}${btn('sideDemo','彩票店支线')}${btn('final','原著结局',true)}${btn('graceDemo','善意结局')}${btn('preview','第二年春天')}</div>`,'spread');
+        <div class="actions">${btn('reel','片段连播')}${btn('sideDemo','彩票店支线')}${btn('final','原著结局',true)}${btn('dawnDemo','守法结局')}${btn('graceDemo','善意结局')}${btn('preview','第二年春天')}</div>`,'spread');
     case 'arcade':
       return panel('小游戏选关',`<p>任选一关重玩。这里的成绩不会改动主线手记和存档。</p>
         <div class="route arcade">${arcadeRooms.map((room,i)=>
-          `<button data-play="${room.variant||room.id}"><small>0${i+1}　${room.place}</small>${room.game}</button>`).join('')}</div>
-        <p class="hint">按数字键 1 至 9 选关　 ·　 Esc 返回</p>`,'spread');
+          `<button data-play="${room.variant||room.id}"><small>${String(i+1).padStart(2,'0')}　${room.place}</small>${room.game}</button>`).join('')}</div>
+        <p class="hint">点击任一关卡　 ·　 前九关也可按 1 至 9　 ·　 Esc 返回</p>`,'spread');
     case 'finale':
       return panel('夜已经深了',`<p>铁栏杆那边，教堂里传来了琴声。</p>
-        ${openShop(g.state)?'<p>九点的钟声一响，金星彩票店也要关窗了。</p>':''}
+        ${openShop(g.state)?'<p>第六大道的金星彩票店九点停售。想买票，可以选「再走走」，从地图回去。</p>':''}
         <p class="rule">街角见闻　${g.state.found?.length||0} / ${allDetails.length}　　 隐藏成就　${achievements(g.state).length} / ${badgeCount}</p>
         <p>听完或跳过这首赞美诗，就会进入尾声，无法再回街区。还有想去的地方吗？</p>
         <div class="actions">${btn('close','再走走')}${btn('listen','听听赞美诗',true)}</div>`);
@@ -218,7 +230,8 @@ export function overlay(type,g,saveProblem=false,preview=false) {
         const future=i>g.state.chapter;
         const state=future?'还没去过':i===g.location?'你在这里':i===g.state.chapter?'回到这里继续':'去过了';
         const found=corners[v.id]?.filter(([k])=>g.state.found?.includes(k)).length;
-        return `<button class="${i===g.location?'here':''}" data-visit="${i}" ${future?'disabled':''}><small>${names[i]}　${state}${!future?'　'+found+'/2':''}</small>${future?'？':v.place}</button>`;
+        const shop=i===shopStreet&&openShop(g.state)?' · 彩票店':'';
+        return `<button class="${i===g.location?'here':''}" data-visit="${i}" ${future?'disabled':''}><small>${names[i]}　${state}${!future?'　'+found+'/2':''}</small>${future?'？':v.place}${shop}</button>`;
       }).join('');
       return panel('纽约街区',`<p>${g.goal}</p><div class="route">${cells}</div><p class="hint">${lead(g.state)||'点击去过的地方，就能回去看看。'}</p>`);
     }

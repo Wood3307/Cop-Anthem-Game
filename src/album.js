@@ -3,17 +3,17 @@ import { drawPrint } from './art/prints.js';
 
 const ids=Object.keys(endings);
 const ticket='在广场喷泉边拾五分硬币，在西餐厅地毯下找到晚报。';
-const shop='到达第六大道后，听赞美诗前，去金星彩票店。';
+const shop='听赞美诗前，到第六大道的金星彩票店。走过了可以从地图返回。';
 const notes={
   original:{
     place:'布莱克韦尔岛', time:'入冬的第一场雪', alt:'铁窗外的夜航船，窗台上的旧帽子和红围巾',
     hint:'教堂里漏出几声琴音。苏比想要的那间暖屋子，谁会替他安排？',
-    steps:['在街上留下违法记录，或错过洗碗换餐、帮忙还伞中的任意一件事。','沿主线走到老教堂，听完赞美诗。','写完手记，跟随警察走进治安法庭。']
+    steps:['砸窗、逃单、纠缠路人、闹事或偷伞，任意一项都会留下违法记录。','沿主线走到老教堂，听完赞美诗。','写完手记，跟随警察走进治安法庭。']
   },
   job:{
     place:'市政厅', time:'来年冬天，下午五点', alt:'夕阳下，小男孩在市政厅的台阶前等信差苏比下班',
     hint:'金星彩票店前，人人都踮起脚尖望着窗口。只有一个人低着头。',
-    steps:[ticket,'到第六大道后，听琴前去彩票店。先「问问男孩」，选「送他回家」。','在榆树街，敲两盏灯下的蓝门。']
+    steps:[ticket,'听琴前去第六大道的金星彩票店。先「问问男孩」，选「送他回家」。','在榆树街，敲两盏灯下的蓝门。']
   },
   rich:{
     place:'苏比的旅馆', time:'深夜，仍有空房', alt:'旅馆前台的黄铜钥匙和一只金色的铃',
@@ -34,6 +34,11 @@ const notes={
     place:'街角小饭馆', time:'清晨六点，开门营业', alt:'窗前新煎的松饼和热气腾腾的杯子',
     hint:'有人记得是谁洗净了那摞盘子。也有人记得，那把黑伞是怎么回到主人手里的。',
     steps:['整晚守法。在小饭馆选「洗碗换一顿晚餐」。','到雪茄店，选「帮忙寻找失主」。','在老教堂听完赞美诗，写完手记。']
+  },
+  dawn:{
+    place:'皮货行门前',time:'次日清晨',alt:'晨光里的皮货行，苏比站在店门口敲门',
+    hint:'没有人替苏比安排明天。他还记得，从前有位老板问过他，会不会赶车。',
+    steps:['整晚不留下违法记录。','在饭馆选「不进饭馆，沿街走」，或在雪茄店选「不碰伞，继续走」。选一处或两处都行。','到老教堂听完赞美诗，写下明早的打算。']
   }
 };
 const number=i=>String(i+1).padStart(2,'0');
@@ -67,6 +72,12 @@ export function storyPage(id,unlocked){
       `<h4>街角线索</h4><p>${hint}</p><footer>走到这个结局后，照片和关键选择会留在这里。</footer>`}`;
 }
 
+export function caption(id,unlocked){
+  if(!unlocked)return `${lock}　未寄出的明信片`;
+  const {place,time}=notes[id];
+  return `${place}<span>${time}</span><button data-watch="${id}" aria-label="回看${endings[id][1]}">▶ 回看剧情</button>`;
+}
+
 export function mountAlbum(panel,seen,preferred){
   const root=panel.querySelector('.album'), photo=root.querySelector('.photograph');
   const pages=[...root.querySelectorAll('[data-page]')];
@@ -86,7 +97,7 @@ export function mountAlbum(panel,seen,preferred){
     picture.drawImage(pages[current].querySelector('canvas'),0,0);
     photo.disabled=!unlocked;
     photo.setAttribute('aria-label',unlocked?'放大查看，'+note.alt:'照片尚未解锁');
-    root.querySelector('figcaption').innerHTML=unlocked?`${note.place}<span>${note.time}</span>`:`${lock}　未寄出的明信片`;
+    root.querySelector('figcaption').innerHTML=caption(id,unlocked);
     root.querySelector('article').innerHTML=storyPage(id,unlocked);
   }
   function zoom(){
@@ -106,7 +117,7 @@ export function mountAlbum(panel,seen,preferred){
   return key=>{
     if(root.classList.contains('enlarged')){
       if(['escape','enter',' ','e'].includes(key))zoom();
-    }else if(key==='arrowleft'||key==='arrowright'||/^[1-6]$/.test(key)){
+    }else if(key==='arrowleft'||key==='arrowright'||(/^[1-9]$/.test(key)&&Number(key)<=ids.length)){
       show(key==='arrowleft'?current-1:key==='arrowright'?current+1:Number(key)-1);
       root.closest('#game').focus({preventScroll:true});
     }

@@ -3,6 +3,7 @@ import restaurant from './restaurant.js';
 import windowGame from './window.js';
 import diner from './diner.js';
 import wash from './diner/wash.js';
+import { door, pave, ask, listen, claim } from './kind.js';
 import lady from './lady.js';
 import theater from './theater.js';
 import umbrella from './umbrella.js';
@@ -10,6 +11,7 @@ import church from './church.js';
 
 export const registry = { park, restaurant, window: windowGame, diner, lady, theater, umbrella, church };
 const active = new WeakMap();
+const alternate={wash,door,pave,ask,listen,claim};
 
 // Cleanup belongs to an already finished session. Never route late failures
 // to the story, where a different chapter may now be running.
@@ -61,7 +63,7 @@ export function startMinigame(id, { root, sound, onComplete, onSkip, onCancel, o
     fail(new Error(`未注册的小游戏：${id}`));
     return dispose;
   }
-  const mount = id==='diner'&&variant==='wash'?wash:registry[id];
+  const mount = variant?alternate[variant]:registry[id];
   if (mount === null) {
     finish(onSkip);
     return dispose;
@@ -77,7 +79,12 @@ export function startMinigame(id, { root, sound, onComplete, onSkip, onCancel, o
     active.set(root, dispose);
     result = mount({
       id, sound, root: container, signal: controller.signal,
-      impact: shots => {if(!finished && id==='window')onImpact?.(shots);},
+      impact: score => {
+        if(finished||variant||!onImpact)return;
+        onImpact(score);
+        const leave=container.querySelector('.leave');
+        if(leave)leave.innerHTML='结束操作<small>Esc</small>';
+      },
       complete: result => finish(onComplete, result),
       skip: () => finish(onSkip),
       cancel: () => finish(onCancel),

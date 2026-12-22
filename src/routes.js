@@ -5,21 +5,19 @@ import { playable } from './story.js';
 export const routes={
   restaurant:{
     title:'门口的菜单', prompt:'一只烤野鸭，抵得上好几晚的房钱。苏比把领带扶正了。', action:'看看菜单',
-    original:'整理衣着，试着入座', peaceful:'不进餐厅，主动离开',
+    original:'整理衣着，试着入座', peaceful:'帮客人扶门，随后离开',
     lines:[
-      ['苏比心想','要是我现在转身，他们可就没法把我撵出来了。','polite'],
-      ['', '苏比替一位太太扶住了旋转门。领班在玻璃后面向他欠了欠身。'],
+      ['', '最后一位客人走进餐厅。苏比松开旋转门，领班在玻璃后面向他欠了欠身。','polite'],
       ['苏比心想','瞧，一口没吃，倒像位常客。']
     ],
     record:'我没进去。领班倒向我行了个礼。', reply:['客人','那位领班居然记得您。您常来吗？']
   },
   window:{
     title:'一块铺路石', prompt:'橱窗里亮着三盏灯。石头就在脚边，警察就在街角。', action:'看看脚边的石头',
-    original:'举起石头，砸碎橱窗', peaceful:'放下石头，继续赶路', charge:'砸坏帽店橱窗',
+    original:'举起石头，砸碎橱窗', peaceful:'把石头铺回路面', charge:'砸坏帽店橱窗',
     lines:[
-      ['', '苏比掂了掂石头。玻璃里，那位戴旧礼帽的先生也正举着手。','reflection'],
-      ['苏比心想','这么冷的天，掌柜的拿什么挡风呢？'],
-      ['', '他把石头按回松动的路面。一个赶电车的人从上头跑过，连步子也没绊一下。','bell']
+      ['', '苏比用鞋跟踩了踩刚铺好的石头。身后的橱窗里，那位戴旧礼帽的先生也跟着跺了跺脚。'],
+      ['', '一个赶电车的人从上头跑过，连步子也没绊一下。','bell']
     ],
     record:'我把石头按回了原处。玻璃里还照得出我的帽子。',reply:['赶车人','多谢！昨天我就在那块松动的石头上绊了一跤。']
   },
@@ -46,20 +44,19 @@ export const routes={
     title:'橱窗前的姑娘',prompt:'姑娘正看着橱窗里的货品。她身后两步远，就是一名警察。',action:'走近橱窗',
     original:'故意纠缠她',peaceful:'礼貌地问路',charge:'在街头纠缠路人',
     lines:[
-      ['苏比','劳驾，去大剧院该怎么走？','polite'],
-      ['姑娘','沿着这条街。听见有人拉琴，就到了。'],
-      ['', '苏比脱帽道谢。姑娘又转身去看那只剃须杯。警察替他们让出了路。']
+      ['', '姑娘替苏比指了去剧院的路，转身又去看那只剃须杯。警察往旁边让了让。','polite'],
+      ['苏比心想','奇怪。好好问一句，人家倒肯告诉我该往哪儿走。']
     ],
     record:'她告诉我，听见琴声就到剧院了。',reply:['卖花童','先生，走这边。您听，琴响了！']
   },
   theater:{
     title:'剧院门口的空地',prompt:'一位街头艺人刚把琴弓搁上琴弦。旁边的警察正呵着手。',action:'走近街头艺人',
-    original:'装醉，闹一场',peaceful:'安静听完一曲',charge:'在剧院门口闹事',
+    original:'装醉，闹一场',peaceful:'听完一曲，带头鼓掌',charge:'在剧院门口闹事',
     lines:[
-      ['', '街头艺人拉起一段轻快的调子。苏比在大衣口袋里，用两根手指替他打拍子。','busker'],
+      ['', '掌声渐渐稀了。街头艺人把琴弓搁在臂弯里，向苏比鞠了一躬。','busker'],
       ['警察','这曲子叫什么？'],
       ['苏比','我只记得最后一句。小时候听母亲唱过。'],
-      ['', '曲终，苏比第一个鼓起掌来。警察把手套夹在腋下，也跟着拍了两下。']
+      ['警察','我也是。刚才您一拍手，我也跟着拍了。']
     ],
     record:'在剧院外，警察和我一起给一位琴师鼓了掌。',reply:['观众','多亏您带头鼓掌，他又拉了一支曲子。']
   },
@@ -67,9 +64,7 @@ export const routes={
     title:'伞柄上的缺口',prompt:'那把黑绸伞斜靠在门边。铜柄上有一道月牙形的小缺口。',action:'看看那把黑绸伞',
     original:'拿走黑绸伞',peaceful:'帮忙寻找失主',charge:'拿走黑绸伞',
     lines:[
-      ['苏比','先生，这把伞是您的吗？','polite'],
-      ['男人','说来也怪，我今早在小饭馆捡的，一路撑到这儿，竟快当成自己的了。'],
-      ['店员','有位太太找过它！她说伞柄上磕掉了一小块，像个月牙。'],
+      ['男人','说来也怪，我今早在小饭馆捡的，一路撑到这儿，竟快当成自己的了。','polite'],
       ['', '店员朝街对面招了招手。那位太太赶过来，一眼认出了柄上的缺口。','returned'],
       ['太太','可算找着了。劳驾，您叫什么名字？'],
       ['苏比','我叫苏比。您慢走，前头那段路正在翻修。']
@@ -84,7 +79,18 @@ export const kind=(s,id)=>s.results?.[id]==='peace';
 export const peaceful=(s,id)=>kind(s,id)||s.results?.[id]==='pass';
 export function noteFor(s,room){
   const route=routes[room.id];
+  if(room.id==='diner'&&!peaceful(s,'diner')&&s.found?.includes('fountain'))
+    return '五分钱抵不了一顿晚饭。我请伙计叫警察，他叫来另一个伙计，把我扔到了街上。';
   return peaceful(s,room.id)?(kind(s,room.id)?route.record:route.passing):room.record;
+}
+export function originalLines(s,room){
+  if(room.id==='church')return churchLines(s,room.after);
+  if(room.id==='diner'&&s.found?.includes('fountain'))return [
+    ['','苏比隔着衣袋捏了捏那枚五分硬币。这连半块馅饼也买不来。'],
+    ['苏比','先生，我只有五分钱。这顿饭的账，我可付不起。'],
+    ...room.after.slice(1)
+  ];
+  return room.after;
 }
 export function charges(s){
   // Scenes before the current one are complete, including on a map revisit.
@@ -94,8 +100,12 @@ export function charges(s){
     return charge&&!peaceful(s,id)?[charge]:[];
   });
 }
-export function kindEnding(s){
-  return s.chapter===7 && !charges(s).length && kind(s,'diner') && kind(s,'umbrella');
+// Once a save has reached court, preserve the ending it actually played.
+export function mainEnding(s){
+  if(s.chapter===8)return 'original';
+  if(s.chapter!==7)return null;
+  if(charges(s).length)return 'original';
+  return kind(s,'diner') && kind(s,'umbrella')?'grace':'dawn';
 }
 
 export function routeLines(s,room){
@@ -115,6 +125,17 @@ export function churchLines(s,lines){
     ['苏比心想','原来从广场走到这儿，每过一个街口，我都能换个主意。'],
     ...lines.slice(5)];
 }
+
+export const farewell=[
+  ['警察','那就早点回去吧。明天还得干活呢。','offer'],
+  ['', '苏比愣了一下。'],
+  ['苏比','是啊，先生。明天还得干活呢。','answer'],
+  ['', '这是整个晚上，头一回有人把他当成一个明天还有事要做的人。'],
+  ['警察','明天见。'],
+  ['苏比','明天见，先生。'],
+  ['', '第二天清早，皮货行刚开门，苏比就到了。他扶正旧礼帽，敲了敲门框。','dawn'],
+  ['苏比','早安，先生。您上回说缺个车夫……还缺吗？']
+];
 
 export const offer=[
   ['警察','那正好。街角那家饭馆的老板托我找你。','offer'],
