@@ -144,7 +144,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .route button{display:grid;align-content:center;gap:.5cqw;padding:.98cqw;font-size:1.32cqw;background:#232a41;text-align:left;border:.1cqw solid #a691634a}
 .route small{font-size:.98cqw;color:var(--gold)}
 .route .here{border-color:var(--gold);background:#3b3843}
-.route.arcade{grid-template-columns:repeat(4,1fr);gap:1cqw;margin:1.8cqw 0}
+.route.arcade{grid-template-columns:repeat(3,1fr);gap:1cqw;margin:1.8cqw 0}
 .arcade button{padding:1.55cqw 1.2cqw;gap:.9cqw;font:700 1.74cqw var(--serif);box-shadow:inset 0 -.25cqw #101323}
 .arcade small{font:1.1cqw "Microsoft YaHei",sans-serif;letter-spacing:.03em}
 .arcade button:is(:hover,:focus-visible){border-color:var(--gold);background:#403443}
@@ -169,6 +169,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .crossroads .actions,.branch-end .actions{margin-top:1cqw;justify-content:center}
 .crossroads .btn,.branch-end .btn{flex:none}
 .crossroads kbd{color:inherit;background:#1b142414;border-color:currentColor}
+.paths{bottom:3%;padding:1.1cqw 2cqw}
+.paths .btn{border-color:#dfb57c;background:#30263a;font-size:1.52cqw}
+.paths .btn:hover,.paths .btn:focus-visible{background:#ffd38b;color:#241b27}
+.paths small{display:block;font-size:1.22cqw;margin-top:1cqw;color:#dcc7ac}
+.paths .rethink{position:absolute;right:2cqw;top:1.55cqw;color:#f2d6a8;font-size:1.3cqw}
+.paths p{margin:.35cqw auto}
+.paths .actions{margin-top:.7cqw}
 .branch-end{position:absolute;inset:0;background:linear-gradient(transparent 33%,#07091ccc);animation:show-ending .48s ease-out both}
 @keyframes show-ending{from{opacity:0}to{opacity:1}}
 .branch-end article{bottom:3%;width:74%;left:13%}
@@ -508,6 +515,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
   ];
   var cast = {
+    太太: "mother",
     小男孩: "boy",
     母亲: "mother",
     市政局长: "gent",
@@ -530,6 +538,158 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   };
   var attempts = chapters.filter((c) => c.record);
   var playable = chapters.filter((c) => c.game);
+  var arcadeRooms = [...playable, { id: "diner", place: "小饭馆后厨", game: "热汤的价钱", variant: "wash" }];
+
+  // src/routes.js
+  var routes = {
+    restaurant: {
+      title: "门口的菜单",
+      prompt: "一只烤野鸭，抵得上好几晚的房钱。苏比把领带扶正了。",
+      action: "看看菜单",
+      original: "整理衣着，试着入座",
+      peaceful: "不进餐厅，主动离开",
+      lines: [
+        ["苏比心想", "要是我现在转身，他们可就没法把我撵出来了。", "polite"],
+        ["", "苏比替一位太太扶住了旋转门。领班在玻璃后面向他欠了欠身。"],
+        ["苏比心想", "瞧，一口没吃，倒像位常客。"]
+      ],
+      record: "我没进去。领班倒向我行了个礼。",
+      reply: ["客人", "那位领班居然记得您。您常来吗？"]
+    },
+    window: {
+      title: "一块铺路石",
+      prompt: "橱窗里亮着三盏灯。石头就在脚边，警察就在街角。",
+      action: "看看脚边的石头",
+      original: "举起石头，砸碎橱窗",
+      peaceful: "放下石头，继续赶路",
+      charge: "砸坏帽店橱窗",
+      lines: [
+        ["", "苏比掂了掂石头。玻璃里，那位戴旧礼帽的先生也正举着手。", "reflection"],
+        ["苏比心想", "这么冷的天，掌柜的拿什么挡风呢？"],
+        ["", "他把石头按回松动的路面。一个赶电车的人从上头跑过，连步子也没绊一下。", "bell"]
+      ],
+      record: "我把石头按回了原处。玻璃里还照得出我的帽子。",
+      reply: ["赶车人", "多谢！昨天我就在那块松动的石头上绊了一跤。"]
+    },
+    diner: {
+      title: "晚餐的价钱",
+      prompt: "后厨的盘子摞得比窗台还高。伙计正一个人忙着收桌。",
+      action: "和伙计谈谈晚饭",
+      original: "点餐，吃完不付钱",
+      peaceful: "洗碗换一顿晚餐",
+      charge: "吃饭拒付账款",
+      before: [
+        ["苏比", "我付不起一顿晚饭。不过，您瞧我这双手，还洗得动几个盘子。", "kitchen"],
+        ["伙计", "三个盘子，换一碗热汤两张煎饼。成交？"],
+        ["苏比", "要是您有条围裙，咱们就成交。"]
+      ],
+      lines: [
+        ["", "最后一个盘子举到灯下，亮得能照见苏比的鼻尖。", "supper"],
+        ["伙计", "你瞧，老板特地给你留的。趁热吃，汤还可以添。"],
+        ["", "苏比把煎饼掰成两半，在碗边慢慢地蘸。门外的警察经过两次，他一回也没抬头。"],
+        ["伙计", "对了，先生，您叫什么名字？"],
+        ["苏比", "苏比。"]
+      ],
+      record: "三个盘子换了一碗汤和两张煎饼。走的时候，伙计问了我的名字。",
+      reply: ["常客", "老板到处找那位把盘子洗得发亮的先生呢。"],
+      pass: "不进饭馆，沿街走",
+      passing: "我没有进饭馆。面包的香气陪我走了半条街。"
+    },
+    lady: {
+      title: "橱窗前的姑娘",
+      prompt: "姑娘正看着橱窗里的货品。她身后两步远，就是一名警察。",
+      action: "走近橱窗",
+      original: "故意纠缠她",
+      peaceful: "礼貌地问路",
+      charge: "在街头纠缠路人",
+      lines: [
+        ["苏比", "劳驾，去大剧院该怎么走？", "polite"],
+        ["姑娘", "沿着这条街。听见有人拉琴，就到了。"],
+        ["", "苏比脱帽道谢。姑娘又转身去看那只剃须杯。警察替他们让出了路。"]
+      ],
+      record: "她告诉我，听见琴声就到剧院了。",
+      reply: ["卖花童", "先生，走这边。您听，琴响了！"]
+    },
+    theater: {
+      title: "剧院门口的空地",
+      prompt: "一位街头艺人刚把琴弓搁上琴弦。旁边的警察正呵着手。",
+      action: "走近街头艺人",
+      original: "装醉，闹一场",
+      peaceful: "安静听完一曲",
+      charge: "在剧院门口闹事",
+      lines: [
+        ["", "街头艺人拉起一段轻快的调子。苏比在大衣口袋里，用两根手指替他打拍子。", "busker"],
+        ["警察", "这曲子叫什么？"],
+        ["苏比", "我只记得最后一句。小时候听母亲唱过。"],
+        ["", "曲终，苏比第一个鼓起掌来。警察把手套夹在腋下，也跟着拍了两下。"]
+      ],
+      record: "在剧院外，警察和我一起给一位琴师鼓了掌。",
+      reply: ["观众", "多亏您带头鼓掌，他又拉了一支曲子。"]
+    },
+    umbrella: {
+      title: "伞柄上的缺口",
+      prompt: "那把黑绸伞斜靠在门边。铜柄上有一道月牙形的小缺口。",
+      action: "看看那把黑绸伞",
+      original: "拿走黑绸伞",
+      peaceful: "帮忙寻找失主",
+      charge: "拿走黑绸伞",
+      lines: [
+        ["苏比", "先生，这把伞是您的吗？", "polite"],
+        ["男人", "说来也怪，我今早在小饭馆捡的，一路撑到这儿，竟快当成自己的了。"],
+        ["店员", "有位太太找过它！她说伞柄上磕掉了一小块，像个月牙。"],
+        ["", "店员朝街对面招了招手。那位太太赶过来，一眼认出了柄上的缺口。", "returned"],
+        ["太太", "可算找着了。劳驾，您叫什么名字？"],
+        ["苏比", "我叫苏比。您慢走，前头那段路正在翻修。"]
+      ],
+      record: "我帮那位太太找回了黑绸伞。她一眼就认出了那弯月牙。",
+      reply: ["店员", "那位太太已经撑着伞回家了。她让我再谢谢您。"],
+      pass: "不碰伞，继续走",
+      passing: "那把伞还好端端地靠在门边。我把手插回口袋，往广场走。"
+    }
+  };
+  var kind = (s, id) => s.results?.[id] === "peace";
+  var peaceful = (s, id) => kind(s, id) || s.results?.[id] === "pass";
+  function noteFor(s, room) {
+    const route = routes[room.id];
+    return peaceful(s, room.id) ? kind(s, room.id) ? route.record : route.passing : room.record;
+  }
+  function charges(s) {
+    const through = s.chapter + Number(["bridge", "after", "exit"].includes(s.stage));
+    return playable.slice(0, through).flatMap(({ id }) => {
+      const charge = routes[id]?.charge;
+      return charge && !peaceful(s, id) ? [charge] : [];
+    });
+  }
+  function kindEnding(s) {
+    return s.chapter === 7 && !charges(s).length && kind(s, "diner") && kind(s, "umbrella");
+  }
+  function routeLines(s, room) {
+    const id = room.id, r = routes[id];
+    if (!kind(s, id)) return [["", r.passing]];
+    if (id === "umbrella" && s.found?.includes("tag")) return [
+      ["苏比心想", "黑绸，铜柄，月牙形的缺口。和小饭馆那张招领单上写的一模一样。", "polite"],
+      ...r.lines
+    ];
+    return r.lines;
+  }
+  function churchLines(s, lines2) {
+    if (!s.results || !Object.keys(routes).some((id) => peaceful(s, id))) return lines2;
+    return [
+      ...lines2.slice(0, 3),
+      ["", kind(s, "diner") ? "他低头看了看自己的手。指节上还沾着一点没洗掉的肥皂沫。" : "出门的时候，他满脑子只想着怎样被送上岛。"],
+      ["苏比心想", "原来从广场走到这儿，每过一个街口，我都能换个主意。"],
+      ...lines2.slice(5)
+    ];
+  }
+  var offer = [
+    ["警察", "那正好。街角那家饭馆的老板托我找你。", "offer"],
+    ["警察", "他说你今晚洗的盘子很干净，问你明天还来不来。"],
+    ["苏比", "您怎么知道是我？"],
+    ["警察", "有个拿黑绸伞的太太给我指的路。她说，找那个戴旧礼帽、会停下来帮忙的人。"],
+    ["", "苏比摘下帽子，低头看了好半天。窗里的琴声又响了。", "answer"],
+    ["苏比", "我来。劳驾，替我问问，明早几点开门？"],
+    ["", "第二天早上，天还没亮，苏比已经到了。门里的伙计朝他招招手，把一条干净的围裙递了过来。", "morning"]
+  ];
 
   // src/detour.js
   var endings = {
@@ -537,7 +697,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     job: ["完美结局", "晚了一步", "再过一个冬天，小男孩还会在五点钟来等苏比。这回，是等他下班。"],
     rich: ["富豪结局", "五分换五万", "苏比买下了一家小旅馆。最冷的那几晚，门房总按吩咐，给没带行李的客人留两间空房。"],
     seized: ["落网结局", "差一个签名", "奖金栏里，五万元整。领取人一栏，空白。倒是警察的登记簿上，苏比的名字写得清清楚楚。"],
-    trade: ["手艺人结局", "直了的车辙", "第二天早晨，雪地上多了两道笔直的车辙。苏比坐在车夫旁边，手里提着自己的工具箱。"]
+    trade: ["手艺人结局", "直了的车辙", "第二天早晨，雪地上多了两道笔直的车辙。苏比坐在车夫旁边，手里提着自己的工具箱。"],
+    grace: ["善意结局", "从未走远", "这回，苏比有了一个非得早起的理由。小饭馆的门，清晨六点开。"]
   };
   var sidePoints = {
     lottery: { x: 237, y: 165 },
@@ -553,10 +714,6 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     if (["repair", "fix", "trade"].includes(g.state.side)) return "教堂外的货车";
     if (g.state.side === "escort" || g.state.side === "late" && g.cue === "door") return "榆树街";
     return "金星彩票店";
-  }
-  function charges(state) {
-    const actions = ["砸坏帽店橱窗", "吃饭拒付账款", "在街头纠缠路人", "在剧院门口闹事", "拿走黑绸伞"];
-    return actions.slice(0, Math.max(0, state.chapter + Number(state.stage === "exit") - 2));
   }
   function openShop(s) {
     return s.chapter >= 2 && s.chapter <= 7 && ["task", "exit"].includes(s.stage) && s.found?.includes("fountain") && s.found.includes("mat");
@@ -577,7 +734,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     if (coin && news) return "五分硬币和晚报都在。到了第六大道，先找金星彩票店。";
     if (news) return "彩票五分一张。麦迪逊广场的喷泉边好像有什么在发亮。";
     if (coin) return "五分能买什么？百老汇西餐厅门口，地毯下露出一角晚报。";
-    if (s.chapter === 2) return "扔石头之前，或许该回头看看广场的喷泉和西餐厅的地毯。";
+    if (s.chapter === 2) return "广场的喷泉和西餐厅的地毯，也许值得回去看看。";
     return "";
   }
   var choices = {
@@ -803,6 +960,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       for (const { id } of visible) {
         const n = raw.results[id];
         if (n === "skip" || n === "done" || Number.isSafeInteger(n) && n >= 0) extra.results[id] = n;
+        if ((playable[chapter]?.id !== id || ["after", "exit"].includes(raw.stage)) && (n === "peace" && routes[id] || n === "pass" && routes[id]?.pass)) extra.results[id] = n;
       }
     }
     return extra;
@@ -811,8 +969,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const n = state.chapter + Number(state.stage === "exit");
     const items = [
       ["旧礼帽", n > 5 ? "帽檐里还夹着一张剧院门票。奇怪，我分明是在外头演的。" : "这顶旧礼帽，掸掸灰还能戴。"],
-      ["黑领带", n > 4 ? "刚才为了搭话，我又把它扶正了一遍。送我领带的女传教士要是瞧见了……" : "感恩节那天一位女传教士送的，连结都替我打好了。"],
-      ["旧皮鞋", n > 3 ? "西餐厅嫌它破，小饭馆倒没意见。眼下，左鞋底又多了道缝。" : n > 1 ? "从背心往上都过了关，偏偏这双鞋替我作了自我介绍。" : "鞋底有些松。只要别有人往下瞧就行。"],
+      ["黑领带", n > 4 && !peaceful(state, "lady") ? "刚才为了搭话，我又把它扶正了一遍。送我领带的女传教士要是瞧见了……" : "感恩节那天一位女传教士送的，连结都替我打好了。"],
+      ["旧皮鞋", kind(state, "restaurant") ? "我在西餐厅门口跺了跺脚。鞋底又松了一点。" : n > 3 && !peaceful(state, "diner") ? "西餐厅嫌它破，小饭馆倒没意见。眼下，左鞋底又多了道缝。" : n > 1 ? "从背心往上都过了关，偏偏这双鞋替我作了自我介绍。" : "鞋底有些松。只要别有人往下瞧就行。"],
       ["星期日报纸", n > 0 ? "只剩大衣里那页。棕榈滩的广告倒印得暖和。" : "昨夜的三份报纸，一份护胸，一份裹脚，另一份盖膝头。"]
     ];
     if (state.found?.includes("leaf")) items.push(["压平的枯叶", "霜神的名片。背面还压着一道木纹。"]);
@@ -820,11 +978,17 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     if (state.found?.includes("mat")) items.push(["晚报剪页", "第六大道的金星彩票店，五分一张，九点停售。"]);
     if (state.found?.includes("tag")) items.push(["招领单抄件", state.secrets?.includes("umbrella") ? "三个认领的人，一把谁也不肯认的伞。" : "黑绸伞，铜柄上缺了一弯月牙。要去雪茄店问问。"]);
     if (state.found?.includes("petal")) items.push(["玫瑰花瓣", n >= 7 ? "颜色已经淡了，袖口还留着一点香气。" : "藏在袖口里，别让风吹跑了。"]);
-    if (n >= 7) items.push(["一截黑线", "绸伞早丢进坑里了，线头却还想跟我回家。"]);
+    if (kind(state, "diner")) items.push(["叠好的餐巾", "伙计在上头写着开门的时间，清晨六点。"]);
+    if (n >= 7 && !peaceful(state, "umbrella")) items.push(["一截黑线", "绸伞早丢进坑里了，线头却还想跟我回家。"]);
     return items;
   }
   function detailLines(game2, spot) {
     const [key, , text] = spot;
+    if (game2.done && peaceful(game2.state, game2.room.id)) {
+      if (key === "duck") return [["苏比心想", "今天咱俩都免了一场麻烦，老兄。"]];
+      if (key === "ticket") return [["", "车票上那两个洞，恰好能框住橱窗里的两顶帽子。"]];
+      if (key === "pit") return [["", "坑边那块招工牌还在。苏比一字一句地把地址念了两遍。"]];
+    }
     if (key === "fountain" || key === "mat") {
       const coin = key === "fountain", seen2 = game2.state.found || [];
       const line = seen2.includes(key) ? coin ? "硬币还在口袋里。" : "这张剪报已经折好收在了口袋里。" : text;
@@ -864,13 +1028,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       if (!Number.isInteger(chapter) || !chapters[chapter] || !Array.isArray(heard)) return null;
       const id = chapters[chapter].id;
       const stages = id === "court" ? ["entry", "end"] : ["entry", "task", "bridge", "after", ...id === "church" ? ["decision", "crossed", "written", "hope", "arrest"] : ["exit"]];
-      if (!stages.includes(stage2)) return null;
       const state = {
         chapter,
         stage: stage2,
         heard: [...new Set(heard.filter((i) => Number.isInteger(i) && i >= 0 && i <= chapter))],
         ...readNight(data, chapter)
       };
+      if (!stages.includes(stage2) && !(stage2 === "end" && kindEnding(state))) return null;
       const side = readSide(state, data.side);
       if (side) state.side = side;
       return state;
@@ -898,21 +1062,21 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     get records() {
       const n = this.state.chapter + Number(this.state.stage === "exit");
-      return attempts.filter((a) => chapters.indexOf(a) < n);
+      return attempts.filter((a) => chapters.indexOf(a) < n).map((a) => ({ ...a, record: noteFor(this.state, a) }));
     }
     get goal() {
       if (this.visiting) return "回到" + this.chapter.place + "，接着往下走";
       if (this.state.stage === "exit") return this.room.exit;
-      return this.room.goal || this.room.title;
+      return routes[this.room.id]?.action || this.room.goal || this.room.title;
     }
     get targets() {
       if (this.mode !== "walk") return [];
       if (this.state.side) return sideTargets(this.state);
       const t2 = [];
       if (this.done) t2.push(["exit", this.visiting ? "前往" + chapters[this.location + 1].place : this.room.exit]);
-      else t2.push(["main", this.room.action]);
+      else t2.push(["main", routes[this.room.id]?.action || this.room.action]);
       if (this.location) t2.push(["back", "返回" + chapters[this.location - 1].place]);
-      if (this.room.npc && !(this.done && this.room.id === "window")) t2.push(["npc", this.room.npc[1]]);
+      if (this.room.npc && !(this.done && this.room.id === "window" && !kind(this.state, "window"))) t2.push(["npc", this.room.npc[1]]);
       for (const [i, [, name]] of corners[this.room.id].entries()) t2.push([spotIds[i], "细看" + name]);
       if (!this.visiting && openShop(this.state)) t2.push(["lottery", "彩票店"]);
       if (!this.visiting && canRepair(this.state)) t2.push(["cart", "帮车夫"]);
@@ -1010,6 +1174,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       if (cue) {
         this.cue = cue;
         if (cue === "arrest") this.effects.music("silent");
+        if (cue === "answer" || cue === "busker") this.effects.music("church");
+        if (cue === "morning") this.effects.sound("door");
         if (["glass", "wind", "fall", "note", "door", "coin", "bell", "discard"].includes(cue))
           this.effects.sound(cue === "discard" ? "fall" : cue === "wind" ? "step" : cue);
       }
@@ -1029,7 +1195,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
           var _a;
           const found = (_a = this.state).found ?? (_a.found = []);
           if (!found.includes(spot[0])) found.push(spot[0]);
-          if (spot[0] === "duck" && this.done) this.award("duck");
+          if (spot[0] === "duck" && this.done && !kind(this.state, "restaurant")) this.award("duck");
           this.walk(this.state.stage);
         });
         return true;
@@ -1045,14 +1211,18 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       }
       if (target4 === "npc") {
         this.player.dir = this.player.x < point.npc.x ? "right" : "left";
-        this.talk(this.room.npc[2], () => {
+        const reply = kind(this.state, this.room.id) && routes[this.room.id]?.reply;
+        this.talk(reply ? [reply] : this.room.npc[2], () => {
           if (!this.state.heard.includes(this.location)) this.state.heard.push(this.location);
           this.walk(this.state.stage);
         });
       }
       if (target4 === "main") {
         Object.assign(this.player, { x: 277, y: 172, dir: "right" });
-        this.talk(this.room.before, () => this.launch());
+        if (routes[this.room.id]) {
+          this.mode = "route";
+          this.effects.update();
+        } else this.talk(this.room.before, () => this.launch());
       }
       return true;
     }
@@ -1061,6 +1231,16 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       const secrets = (_a = this.state).secrets ?? (_a.secrets = []);
       if (!secrets.includes(key)) secrets.push(key);
     }
+    chooseRoute(index) {
+      var _a;
+      if (this.mode !== "route") return;
+      const { id, before } = this.room, r = routes[id];
+      if (index === 0) return this.talk(before, () => this.launch());
+      if (index === 1 && r.before) return this.talk(r.before, () => this.launch("wash"));
+      if (index !== 1 && !(index === 2 && r.pass)) return;
+      ((_a = this.state).results ?? (_a.results = {}))[id] = index === 2 ? "pass" : "peace";
+      this.after(false);
+    }
     finishActivity(skipped, result) {
       var _a;
       if (this.mode !== "mini" && this.mode !== "error") return;
@@ -1068,18 +1248,21 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       const id = this.room.id;
       const metric = result?.[metrics[id][0]];
       const results = (_a = this.state).results ?? (_a.results = {});
-      results[id] = skipped ? "skip" : Number.isSafeInteger(metric) && metric >= 0 ? metric : "done";
-      this.after(skipped);
+      const wash2 = this.variant === "wash";
+      results[id] = wash2 ? "peace" : skipped ? "skip" : Number.isSafeInteger(metric) && metric >= 0 ? metric : "done";
+      this.after(skipped && !wash2);
     }
     cancelActivity() {
       if (this.mode !== "mini") return;
       if (this.state.stage === "after") this.after(false);
       else this.walk();
     }
-    launch() {
+    launch(variant) {
+      this.variant = variant;
       this.mode = "mini";
       this.effects.update();
       this.effects.play(this.room.id, {
+        variant,
         // The glass is already broken during the slow-motion aftermath.
         // Escape or reloading here must not turn the ticket into a clean win.
         onImpact: (shots2) => {
@@ -1101,8 +1284,10 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       this.checkpoint(bridge ? "bridge" : "after");
       const { after, id } = this.room;
       if (bridge) return this.talk(this.room.bridge, () => this.after(false));
-      const yale = id === "theater" && this.state.heard.includes(0);
-      this.talk(yale ? [...after, yaleClue] : after, () => {
+      const alt = peaceful(this.state, id);
+      const yale = id === "theater" && !alt && this.state.heard.includes(0);
+      const lines2 = alt ? routeLines(this.state, this.room) : id === "church" ? churchLines(this.state, after) : after;
+      this.talk(yale ? [...lines2, yaleClue] : lines2, () => {
         if (yale) this.award("yale");
         if (id === "church") return this.decide();
         if (id === "theater" || id === "umbrella") this.effects.music("homeward");
@@ -1140,7 +1325,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       if (this.room.id !== "church" || !["written", "hope", "arrest"].includes(this.state.stage)) return;
       Object.assign(this.player, { x: 277, y: 172, dir: "up", step: 0 });
       this.checkpoint("arrest");
-      this.talk(this.room.arrest, () => this.court());
+      if (kindEnding(this.state)) {
+        this.talk([...this.room.arrest.slice(0, 4), ...offer], () => this.end());
+      } else this.talk(this.room.arrest, () => this.court());
     }
     court() {
       this.state.chapter++;
@@ -1150,7 +1337,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     end() {
       this.checkpoint("end");
       this.mode = "end";
-      this.cue = "";
+      this.cue = kindEnding(this.state) ? "morning" : "";
       this.effects.update();
     }
   };
@@ -1396,7 +1583,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     ctx2.restore();
   }
-  function carryUmbrella(c, x, y, dir, step, t2, lift2 = 0) {
+  function carryUmbrella(c, x, y, dir, step, t2, lift2 = 0, role = "soapy") {
     const sign = dir === "left" ? -1 : 1;
     const tipX = x + sign * 10, tipY = y - Math.round(lift2);
     c.save();
@@ -1418,7 +1605,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     r(-3, -9, 7, 1, "#997983");
     r(-1, -1, 3, 2, actorGold);
     c.restore();
-    drawActor(c, "soapy", x, y, dir, step, t2, false, { hand: [10, tipY - y - 15] });
+    drawActor(c, role, x, y, dir, step, t2, false, { hand: [10, tipY - y - 15] });
     return [tipX, tipY];
   }
 
@@ -1457,16 +1644,16 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       g.addColorStop(1, color.slice(0, 7) + "00");
       r(x - radius, y - radius, radius * 2, radius * 2, g);
     };
-    const wash = (y, h, colors2) => {
+    const wash2 = (y, h, colors2) => {
       const g = ctx2.createLinearGradient(0, y, 0, y + h);
       colors2.forEach((v, i) => g.addColorStop(i / (colors2.length - 1), v));
       r(0, y, W, h, g);
     };
-    return { r, line, oval: oval2, glow, wash, rnd, pick };
+    return { r, line, oval: oval2, glow, wash: wash2, rnd, pick };
   }
   function skyline(p, night) {
-    const { r, line, oval: oval2, glow, wash, rnd, pick } = p;
-    wash(0, 147, night ? ["#0a1430", "#18234c", "#414270", "#77557e", "#cc8276"] : ["#343665", "#89618a", "#e48270", "#ffbc78", "#fbe499"]);
+    const { r, line, oval: oval2, glow, wash: wash2, rnd, pick } = p;
+    wash2(0, 147, night ? ["#0a1430", "#18234c", "#414270", "#77557e", "#cc8276"] : ["#343665", "#89618a", "#e48270", "#ffbc78", "#fbe499"]);
     if (night) {
       for (let i = 0; i < 140; ++i) r(rnd(0, W), rnd(3, 94), 1, 1, pick(["#7275aa", "#ceddf5", "#9083ae"]));
       glow(132, 44, 45, "#a09fed52");
@@ -1599,8 +1786,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     glow(x, y + 3, 12, "#ffd47072");
   }
   function pavement(p, night) {
-    const { r, rnd, pick, oval: oval2, glow, wash } = p;
-    wash(148, 122, night ? ["#36385a", "#373752", "#232b49"] : ["#655061", "#59495b", "#39364e"]);
+    const { r, rnd, pick, oval: oval2, glow, wash: wash2 } = p;
+    wash2(148, 122, night ? ["#36385a", "#373752", "#232b49"] : ["#655061", "#59495b", "#39364e"]);
     for (let y = 157, j = 0; y < 251; ++j) {
       const h = 7 + j;
       r(0, y, W, 1, "#11163755");
@@ -1824,7 +2011,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     lamp(p, 415, 154);
   }
   function court(p) {
-    const { r, line, oval: oval2, glow, wash, rnd, pick } = p;
+    const { r, line, oval: oval2, glow, wash: wash2, rnd, pick } = p;
     const dark2 = "#311f31", wood2 = "#67393b", light3 = "#ab6250", rim2 = "#ce865b";
     const panel3 = (x, y, w, h) => {
       r(x, y, w, h, dark2);
@@ -1833,7 +2020,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       r(x + 4, y + 4, w - 8, h - 8, "#4b2835");
       r(x + 6, y + 6, w - 12, h - 12, "#824641");
     };
-    wash(0, 149, ["#212144", "#653c51", "#b66d5f"]);
+    wash2(0, 149, ["#212144", "#653c51", "#b66d5f"]);
     for (let x = -6; x < 480; x += 24) panel3(x, 6, 24, 148);
     for (const x of [18, 92, 166]) {
       panel3(x - 7, 19, 67, 105);
@@ -1891,7 +2078,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     panel3(283, 89, 34, 36);
     r(288, 94, 24, 27, "#78273a");
-    wash(146, 124, ["#764542", "#683942", "#3d2a3b"]);
+    wash2(146, 124, ["#764542", "#683942", "#3d2a3b"]);
     for (let x = -20; x < 504; x += 17) {
       const end = x + (x - 237) * 0.62;
       line(x, 146, Math.round(end), 270, "#26142866");
@@ -3352,6 +3539,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 
   // src/art/direction.js
   var shots = {
+    polite: [293, 148, 1.5, 2.4, 2.8],
+    reflection: [288, 127, 1.2, 2.2, 3],
+    returned: [309, 148, 1.72, 2.58, 2.5],
+    busker: [273, 149, 1.5, 2.55, 3.5],
+    offer: [285, 151, 3.6, 2.5, 2.6],
+    answer: [285, 149, 2.5, 1.48, 3.3],
     wind: [288, 149, 1, 1.55, 1.6],
     turned: [290, 151, 2.5, 1.48, 2.4],
     shatter: [277, 130, 1.6, 1.18, 1],
@@ -3371,6 +3564,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     sentence: [300, 112, 1.7, 3.8, 1.35]
   };
   function camera(game2, age2, still2 = false) {
+    if (game2.mode === "route") return { x: -248, y: -170, zoom: 1.7 };
     if (game2.mode !== "talk") return null;
     const shot = shots[game2.cue];
     if (!shot) return null;
@@ -4281,7 +4475,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     r("#9b7968", x - 8, y - 4, 2);
   }
   function dirt({ r, oval: oval2 }, progress) {
-    const spots = [
+    const spots2 = [
       [108, 160, 4],
       [104, 167, 5],
       [117, 166, 8],
@@ -4295,7 +4489,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       [134, 165, 2],
       [128, 177, 2]
     ];
-    for (const [i, [x, y, s]] of spots.entries()) {
+    for (const [i, [x, y, s]] of spots2.entries()) {
       const a = clamp((1 - progress) * (i % 3 + 1.1));
       const size = Math.round(s * a);
       if (!size) continue;
@@ -4739,749 +4933,6 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     c.restore();
   }
 
-  // src/scene.js
-  function person(ctx2, role, x, y, scale, dir, t2) {
-    ctx2.save();
-    ctx2.translate(x, y);
-    ctx2.scale(scale, scale);
-    drawActor(ctx2, role, 0, 0, dir, 0, t2);
-    ctx2.restore();
-  }
-  function flashback(ctx2, cue, t2) {
-    drawMemory(ctx2, cue, t2);
-    if (cue === "merchant") {
-      person(ctx2, "merchant", 286, 179, 2, "right", t2);
-      person(ctx2, "soapy", 340, 179, 2, "left", t2);
-    } else {
-      if (cue === "friends") {
-        drawActor(ctx2, "friend", 102, 109, "down", 0, t2);
-        drawActor(ctx2, "gent", 136, 109, "down", 0, t2);
-      }
-      person(ctx2, "mother", 241, 178, 2, "right", t2);
-      person(ctx2, "young", 284, 178, 2, cue === "friends" ? "up" : "left", t2);
-    }
-  }
-  function paint2(ctx2, game2, t2, age2, destination2, still2 = false, lineAge = age2) {
-    if (game2.mode !== "title" && game2.state.side) return drawDetour(ctx2, game2, t2, age2, still2);
-    const shot = camera(game2, age2, still2);
-    ctx2.save();
-    if (shot) {
-      ctx2.imageSmoothingEnabled = false;
-      ctx2.translate(shot.x, shot.y);
-      ctx2.scale(shot.zoom, shot.zoom);
-    }
-    drawScene(ctx2, game2, t2, age2, destination2, shot?.zoom || 1, still2, lineAge);
-    ctx2.restore();
-    if (shot && shot.zoom > 1.8) {
-      const shade = ctx2.createRadialGradient(240, 110, 86, 240, 110, 254);
-      shade.addColorStop(0, "#0b0d2000");
-      shade.addColorStop(1, "#0b0d209c");
-      ctx2.fillStyle = shade;
-      ctx2.fillRect(0, 0, 480, 270);
-    }
-  }
-  function drawScene(ctx2, game2, t2, age2, destination2, zoom, still2, lineAge) {
-    const { room, cue, mode, player: p } = game2;
-    if (["memory", "friends", "merchant"].includes(cue)) return flashback(ctx2, cue, t2);
-    const id = room.id;
-    if (id === "restaurant" && mode === "talk" && game2.lines === room.after && !game2.index)
-      return drawReveal(ctx2, t2, still2 ? 1 : 0.94 + 0.06 * Math.min(1, lineAge / 1.3));
-    if (id === "diner" && mode === "talk" && !["fall", "cop", "away"].includes(cue) && (game2.lines === room.before || ["bridge", "after"].includes(game2.state.stage))) {
-      drawDining(ctx2, t2, game2.lines !== room.before);
-      person(ctx2, "soapy", 186, 176, 2, "right", t2);
-      person(ctx2, "waiter", 315, 176, 2, "left", t2);
-      return;
-    }
-    const title2 = mode === "title";
-    const broken = game2.done || cue === "shatter" || cue === "glass" || id === "window" && game2.state.stage === "after";
-    const taken = game2.done || ["take", "away", "discard"].includes(cue);
-    const walk = 1 + Math.floor(t2 * 9) % 2;
-    ctx2.save();
-    if (zoom > 2.5) ctx2.filter = "blur(" + Math.min(2, (zoom - 2.5) * 1.3) + "px)";
-    if (["park", "church", "court"].includes(id)) drawPlace(ctx2, id, cue === "arrest" ? t2 - age2 : t2);
-    else drawStreet(ctx2, id, t2, { brokenWindow: broken, umbrellaTaken: taken });
-    ctx2.restore();
-    if (title2) {
-      person(ctx2, "soapy", 304, 173, 2, "left", t2);
-      return;
-    }
-    if (id === "court") {
-      ctx2.save();
-      ctx2.beginPath();
-      ctx2.rect(0, 0, 480, 121);
-      ctx2.clip();
-      drawActor(ctx2, "judge", 300, 132, "down", 0, t2);
-      ctx2.restore();
-      if (cue === "sentence") {
-        const lift2 = still2 ? 0 : Math.max(0, Math.min(1, (age2 - 0.42) * 3, (0.95 - age2) * 9));
-        ctx2.save();
-        ctx2.translate(295, 119);
-        ctx2.rotate(0.98 * lift2);
-        ctx2.fillStyle = "#582e23";
-        ctx2.fillRect(-8, -1, 9, 2);
-        ctx2.fillRect(-10, -3, 5, 6);
-        ctx2.fillStyle = "#d98f52";
-        ctx2.fillRect(-9, -3, 3, 1);
-        ctx2.restore();
-        ctx2.fillStyle = "#171729";
-        ctx2.fillRect(293, 116, 5, 5);
-        ctx2.fillStyle = "#efa570";
-        ctx2.fillRect(294, 117, 3, 3);
-        ctx2.fillStyle = "#ffe2a6";
-        ctx2.fillRect(294, 117, 2, 1);
-      }
-      drawActor(ctx2, "soapy", 259, 181, "up", 0, t2);
-      drawActor(ctx2, "cop", 285, 180, "left", 0, t2);
-      return;
-    }
-    const night = game2.state.chapter || 0;
-    if (id === "church" && mode === "walk" && canRepair(game2.state)) drawCart(ctx2);
-    const frozen = still2 || cue === "arrest";
-    if (mode === "walk" && !frozen && !["park", "church"].includes(id)) traffic(ctx2, t2, id);
-    twilight(ctx2, night, still2 ? 0 : frozen ? t2 - age2 : t2);
-    if (cue === "duck") duck(ctx2, age2);
-    if (destination2) {
-      ctx2.fillStyle = "#fcdc95";
-      ctx2.fillRect(destination2.x - 3, destination2.y, 7, 1);
-      ctx2.fillRect(destination2.x, destination2.y - 2, 1, 5);
-    }
-    const people = [];
-    const add = (role, x, y, dir = "down", step = 0, pose2 = null) => people.push({ role, x, y, dir, step, pose: pose2 });
-    if (room.npc && !(id === "window" && (game2.done || cue === "run" || cue === "chase"))) {
-      add(room.npc[0], 132, 185, p.x > 132 ? "right" : "left");
-    }
-    if (!["church", "park"].includes(id) && mode === "walk") {
-      const passer = (t2 * 17 + id.length * 74) % 660 - 90;
-      add("friend", passer, 222, "right", 1 + Math.floor(t2 * 5) % 2);
-      const pair = 550 - (t2 * 22 + id.length * 57) % 760;
-      add("lady", pair, 197, "left", 1 + Math.floor(t2 * 6) % 2);
-      add("boy", pair - 13, 199, "left", 1 + Math.floor(t2 * 7) % 2);
-    }
-    if (id === "park" && !game2.done) {
-      ctx2.fillStyle = "#675753";
-      ctx2.fillRect(293, 146, 15, 6);
-      ctx2.fillStyle = "#f2e0af";
-      ctx2.fillRect(293, 145, 14, 5);
-      ctx2.fillStyle = "#796455";
-      ctx2.fillRect(295, 146, 10, 1);
-      ctx2.fillRect(295, 148, 6, 1);
-    }
-    const shove = still2 ? 1 : Math.min(1, age2 * 2);
-    const pushedX = p.x - Math.round(10 * shove);
-    if (room.actor && !["arm", "turned"].includes(cue) && !(["umbrella", "lady"].includes(id) && (cue === "away" || cue === "discard" || game2.done))) {
-      const x = cue === "take" ? 311 : 306;
-      add(room.actor, x, 165, p.x < x ? "left" : "right");
-    }
-    if (id === "lady" || id === "umbrella") add("cop", 382, 163, "left");
-    if (["cop", "run"].includes(cue)) add("cop", 323, 174, "left");
-    if (cue === "run") add("gent", 351 + Math.min(age2 * 36, 55), 180, "right", walk);
-    if (cue === "chase") {
-      add("gent", 406 + age2 * 98, 180, "right", walk);
-      add("cop", 323 + age2 * 113, 174, "right", walk);
-    }
-    if (id === "diner" && cue === "away") add("cop", 323 + age2 * 80, 174, "right", walk);
-    if (mode === "talk" && game2.lines === room.arrest && !game2.index) {
-      const approach = still2 ? 1 : Math.min(1, lineAge / 1.05);
-      add("cop", p.x + 12 + Math.round((1 - approach) * 49), p.y, "left", approach < 1 ? walk : 0);
-    }
-    if (cue === "fall") {
-      ctx2.save();
-      const angle = still2 ? 1 : Math.min(1, age2 * 4);
-      ctx2.fillStyle = "#0c0a1c80";
-      ctx2.fillRect(p.x - 16 - Math.round(23 * angle), 182, 15 + Math.round(17 * angle), 3);
-      ctx2.translate(p.x - 9, 182 - Math.round(5 * angle));
-      ctx2.rotate(-angle * Math.PI / 2);
-      drawActor(ctx2, "soapy", 0, 0, "left", 0, t2, false, { noShadow: true });
-      ctx2.restore();
-    } else if (cue === "dance") {
-      ctx2.fillStyle = "#0c0a1c80";
-      ctx2.fillRect(p.x - 7, p.y - 1, 14, 2);
-      add("soapy", p.x, p.y - Math.abs(Math.sin(age2 * 6)) * 9, ["down", "left", "up", "right"][Math.floor(age2 * 4) % 4], walk, { noShadow: true });
-    } else if (cue === "turned") {
-      add("soapy", pushedX, p.y, "left", shove < 1 ? walk : 0);
-      const release = still2 ? 1 : Math.max(0, Math.min(1, (age2 - 0.52) * 3));
-      add(
-        room.actor,
-        pushedX + 13,
-        p.y,
-        "left",
-        shove < 1 ? walk : 0,
-        release === 1 ? null : { hand: [12 - 10 * release, -14 + 6 * release] }
-      );
-    } else add("soapy", p.x, p.y, cue === "arrest" ? "right" : p.dir, p.step);
-    const reach = still2 ? 1 : Math.min(1, age2 / 0.32);
-    if (cue === "arm") add("lady", p.x + 13, p.y, "left", 0, { hand: [2 + 10 * reach, -8 - 3 * reach] });
-    if (cue === "arrest") add("cop", p.x + 12, p.y, "left", 0, { hand: [2 + 10 * reach, -8 - 7 * reach] });
-    people.sort((a, b) => a.y - b.y);
-    const cold = night >= 2 && mode === "walk" && !p.step && p.dir !== "up" && t2 % 4 < 1 + night * 0.17;
-    for (const a of people) {
-      const shiver = cold && a.role === "soapy";
-      const shake = shiver && night >= 4 ? Math.round(Math.sin(t2 * 31)) : 0;
-      if (a.role === "soapy" && cue === "take") carryUmbrella(ctx2, a.x, a.y, "right", 0, t2);
-      else drawActor(ctx2, a.role, a.x + shake, a.y, a.dir, a.step, t2, shiver, a.pose);
-      if (a.role === "soapy" && mode === "walk") breath(ctx2, p, t2, night);
-    }
-    if (cue === "wind") {
-      for (let i = 0; i < 3; i++) {
-        ctx2.fillStyle = "#f0ddb3";
-        ctx2.fillRect(Math.floor(289 + age2 * (35 + i * 15)), Math.floor(145 - age2 * 29 + Math.sin(age2 * 6 + i) * 6), 12, 5);
-      }
-    }
-  }
-
-  // src/sound.js
-  var harmony = [
-    [48, 55, 60, 64],
-    [43, 55, 59, 62],
-    [45, 52, 57, 60],
-    [41, 53, 57, 60],
-    [50, 53, 57, 62],
-    [40, 52, 55, 59],
-    [43, 53, 59, 62],
-    [48, 52, 55, 60]
-  ];
-  var themes = {
-    dusk: [
-      [64, 0, 67, 0, 72, 0, 71, 69],
-      [67, 0, 0, 0, 62, 0, 0, 0],
-      [60, 0, 64, 0, 69, 0, 67, 64],
-      [65, 0, 0, 0, 60, 0, 0, 0],
-      [62, 0, 65, 0, 69, 0, 72, 0],
-      [71, 0, 67, 0, 64, 0, 0, 0],
-      [65, 0, 62, 0, 59, 0, 62, 0],
-      [60, 0, 0, 0, 0, 0, 0, 0]
-    ],
-    street: [
-      [0, 64, 67, 0, 72, 0, 67, 64],
-      [0, 62, 67, 0, 71, 0, 67, 0],
-      [0, 60, 64, 0, 69, 0, 76, 0],
-      [72, 0, 69, 0, 65, 0, 0, 0],
-      [62, 65, 0, 69, 0, 65, 62, 0],
-      [64, 0, 67, 0, 71, 0, 64, 0],
-      [62, 0, 59, 0, 65, 0, 67, 0],
-      [64, 0, 60, 0, 0, 0, 0, 0]
-    ],
-    hymn: [
-      [60, 0, 0, 0, 64, 0, 67, 0],
-      [71, 0, 0, 0, 67, 0, 0, 0],
-      [69, 0, 72, 0, 76, 0, 0, 0],
-      [72, 0, 0, 0, 69, 0, 0, 0],
-      [65, 0, 69, 0, 74, 0, 72, 0],
-      [71, 0, 67, 0, 64, 0, 0, 0],
-      [62, 0, 0, 0, 65, 0, 59, 0],
-      [60, 0, 0, 0, 0, 0, 0, 0]
-    ]
-  };
-  var scores = {
-    menu: ["dusk", 78, 0, 0.74],
-    park: ["dusk", 72, -2, 0.69],
-    restaurant: ["street", 92, 3, 0.6],
-    window: ["street", 99, 0, 0.56],
-    diner: ["street", 104, 2, 0.59],
-    lady: ["street", 90, 0, 0.61],
-    theater: ["street", 112, 5, 0.65],
-    umbrella: ["dusk", 77, -4, 0.6],
-    homeward: ["dusk", 62, -5, 0.35],
-    church: ["hymn", 63, 2, 0.72]
-  };
-  var hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
-  var prelude = [
-    [45, 64, 0, 67, 0, 0, 0, 0, 0],
-    [40, 0, 0, 0, 0, 59, 62, 64, 0],
-    [45, 69, 0, 0, 67, 64, 0, 59, 0],
-    [41, 60, 0, 64, 0, 67, 0, 0, 0],
-    [48, 72, 0, 71, 67, 64, 0, 0, 0]
-  ];
-  var Sound = class {
-    constructor() {
-      this.id = "menu";
-      this.muted = false;
-      this.onVisible = () => this.sync();
-    }
-    // Call synchronously inside a click/keydown handler. An unsupported audio
-    // backend or denied autoplay must never block the story.
-    unlock() {
-      const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
-      if (!Audio) return;
-      try {
-        if (!this.ctx) {
-          const ctx2 = new Audio();
-          this.ctx = ctx2;
-          this.master = ctx2.createGain();
-          this.master.gain.value = 0.55;
-          this.master.connect(ctx2.destination);
-          this.noise = ctx2.createBuffer(1, Math.ceil(ctx2.sampleRate * 0.6), ctx2.sampleRate);
-          const wave = this.noise.getChannelData(0);
-          for (let i = 0; i < wave.length; ++i) wave[i] = 2 * Math.random() - 1;
-          globalThis.document?.addEventListener("visibilitychange", this.onVisible);
-          this.sync();
-        }
-        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {
-        });
-      } catch {
-        this.dispose();
-      }
-    }
-    mute(value) {
-      if (this.muted !== Boolean(value)) {
-        this.muted = Boolean(value);
-        this.sync();
-      }
-    }
-    scene(id) {
-      if (this.id === id) return;
-      this.id = id;
-      this.sync();
-    }
-    sync() {
-      const ctx2 = this.ctx;
-      if (!ctx2) return;
-      const now = ctx2.currentTime;
-      const quiet = this.muted || this.id === "silent" || globalThis.document?.hidden;
-      this.master.gain.setTargetAtTime(quiet ? 0 : 0.55, now, 0.01);
-      clearInterval(this.timer);
-      if (this.music) this.music.gain.setTargetAtTime(0, now, 0.045);
-      this.music = null;
-      if (quiet || !scores[this.id] && this.id !== "opening") return;
-      this.music = ctx2.createGain();
-      this.music.connect(this.master);
-      if (this.id === "opening") return;
-      const [tune, bpm, shift, level] = scores[this.id];
-      this.music.gain.value = level;
-      let tick = 0, at = now + 0.05;
-      const period = 30 / bpm;
-      const schedule = () => {
-        const time = ctx2.currentTime;
-        if (at < time) at = time + 0.02;
-        while (at < time + 0.2) {
-          this.beat(tune, shift, tick, at, period);
-          tick = (tick + 1) % 64;
-          at += period;
-        }
-      };
-      schedule();
-      this.timer = setInterval(schedule, 100);
-    }
-    openingBeat(tick) {
-      if (this.id !== "opening" || !this.music || !prelude[tick >> 3]) return;
-      const [bass, ...melody] = prelude[tick >> 3], n = tick % 8;
-      const at = this.ctx.currentTime, organ = tick >= 24 && tick < 34;
-      const voice = (m, d, g, attack) => this.tone(hz(m), at, d, g, "sine", this.music, attack);
-      if (!n || n === 4 && tick >= 12) {
-        voice(bass, 2.4, 0.088, 0.12);
-        voice(bass + 7, 2, 0.044, 0.15);
-      }
-      if (melody[n]) {
-        voice(melody[n], organ ? 1.63 : 1.23, 0.108, organ ? 0.12 : 0.012);
-        voice(melody[n] + 12, organ ? 1.48 : 0.67, 0.036, organ ? 0.14 : 6e-3);
-        if (organ) voice(melody[n] - 12, 1.68, 0.048, 0.15);
-      }
-    }
-    beat(tune, shift, tick, time, period) {
-      const bar = Math.floor(tick / 8), n = tick % 8;
-      const chord = harmony[bar], notes = themes[tune][bar];
-      const note = (midi, len, gain, type = "sine", swell = 0.015) => this.tone(hz(midi + shift), time, period * len, gain, type, this.music, swell);
-      if (tune === "hymn") {
-        if (!n) {
-          chord.forEach((m, i) => note(m - 12, 8.55, i ? 0.05 : 0.088, "sine", 0.22));
-          note(chord[1], 8.3, 0.027, "triangle", 0.2);
-        }
-        if (notes[n]) {
-          const duration3 = notes.slice(n + 1).findIndex(Boolean) + 1 || 8 - n;
-          note(notes[n], duration3 + 0.46, 0.103, "sine", 0.09);
-          note(notes[n] + 12, duration3 + 0.36, 0.042, "sine", 0.11);
-          note(notes[n] + 19, duration3 + 0.26, 0.012, "sine", 0.12);
-        }
-      } else {
-        const jaunty = tune === "street";
-        if (n % 4 === 0) note(chord[n ? 1 : 0], jaunty ? 1.55 : 4.2, 0.078);
-        if (n % 4 === 2) {
-          note(chord[2], jaunty ? 1 : 3, 0.033);
-          note(chord[3], jaunty ? 1 : 3, 0.031);
-        }
-        if (notes[n]) note(
-          notes[n] + (jaunty ? 0 : 12),
-          jaunty ? 1.15 : 3.15,
-          jaunty ? 0.063 : 0.044,
-          jaunty ? "triangle" : "sine"
-        );
-      }
-    }
-    tone(freq, at, duration3, level, type = "sine", bus = this.master, attack = 5e-3, endFreq = 0) {
-      const ctx2 = this.ctx;
-      const osc = ctx2.createOscillator(), env = ctx2.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, at);
-      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, at + duration3);
-      env.gain.setValueAtTime(0, at);
-      env.gain.linearRampToValueAtTime(level, at + attack);
-      if (attack > 0.06) env.gain.linearRampToValueAtTime(level * 0.83, at + duration3 - 0.22);
-      env.gain.exponentialRampToValueAtTime(1e-4, at + duration3);
-      osc.connect(env);
-      env.connect(bus);
-      osc.start(at);
-      osc.stop(at + duration3 + 0.01);
-    }
-    rustle(frequency, duration3, gain) {
-      const ctx2 = this.ctx, at = ctx2.currentTime;
-      const source = ctx2.createBufferSource(), env = ctx2.createGain(), filter = ctx2.createBiquadFilter();
-      source.buffer = this.noise;
-      filter.type = "bandpass";
-      filter.frequency.value = frequency;
-      env.gain.setValueAtTime(0, at);
-      env.gain.linearRampToValueAtTime(gain, at + 6e-3);
-      env.gain.exponentialRampToValueAtTime(1e-4, at + duration3);
-      source.connect(filter);
-      filter.connect(env);
-      env.connect(this.master);
-      source.start(at);
-      source.stop(at + duration3);
-    }
-    play(name) {
-      if (!this.ctx || this.muted || this.id === "silent" || globalThis.document?.hidden) return;
-      const now = this.ctx.currentTime;
-      const fx = (f, d, v, offset = 0, end = 0, type = "sine") => this.tone(f, now + offset, d, v, type, this.id === "opening" ? this.music : this.master, 5e-3, end);
-      switch (name) {
-        case "chime":
-          [1, 2.03, 2.42, 3.07, 4.21].forEach((h, i) => fx(196 * h, 4.7 / (1 + i * 0.48), 0.13 / (i + 1)));
-          break;
-        case "boot":
-        case "bootNear": {
-          const gain = name === "boot" ? 0.085 : 0.165;
-          this.rustle(840, 0.16, gain);
-          fx(156, 0.125, gain, 0, 60, "triangle");
-          fx(225, 0.08, gain * 0.47, 0.07, 96);
-          break;
-        }
-        case "gavel":
-          this.rustle(1370, 0.11, 0.34);
-          fx(291, 0.19, 0.3, 0, 114, "triangle");
-          fx(656, 0.09, 0.12, 0, 490);
-          fx(174, 0.32, 0.076, 0.08, 98);
-          break;
-        case "click":
-          fx(750, 0.075, 0.055, 0, 500);
-          break;
-        case "bite":
-          this.rustle(1350, 0.08, 0.046);
-          fx(280, 0.055, 0.029, 0, 170);
-          break;
-        case "gulp":
-          fx(168, 0.085, 0.043, 0, 90);
-          fx(105, 0.07, 0.028, 0.06, 142);
-          break;
-        case "hooves":
-          fx(166, 0.075, 0.065, 0, 92, "triangle");
-          fx(204, 0.067, 0.05, 0.09, 121, "triangle");
-          break;
-        case "step":
-          if (now - this.lastStep < 0.115) return;
-          this.lastStep = now;
-          this.rustle(700, 0.09, 0.068);
-          fx(110, 0.068, 0.044, 0, 56);
-          break;
-        case "glass":
-          this.rustle(4100, 0.37, 0.22);
-          [1847, 2601, 1142, 3291, 2538, 1754, 6170].forEach((f, i) => fx(f, 0.24, 0.041, i * i * 9e-3));
-          break;
-        case "door":
-          fx(175, 0.27, 0.09, 0, 94, "triangle");
-          this.rustle(400, 0.25, 0.14);
-          fx(990, 0.52, 0.04, 0.09);
-          fx(1488, 0.45, 0.12 / 3, 0.115);
-          break;
-        case "coin":
-          fx(1319, 0.1, 0.06);
-          fx(1760, 0.29, 0.055, 0.085);
-          break;
-        case "fall":
-          this.rustle(420, 0.42, 0.29);
-          fx(207, 0.35, 0.16, 0, 46, "triangle");
-          break;
-        case "pencil":
-          this.rustle(2600, 0.32, 0.09);
-          this.rustle(1250, 0.23, 0.045);
-          break;
-        case "bell":
-          [1, 2.01, 3.04, 4.17].forEach((h, i) => fx(330 * h, 2.6 / (i + 1), 0.124 / (i + 1)));
-          break;
-        case "note":
-          this.index = ((this.index ?? -1) + 1) % 5;
-          fx(hz([62, 66, 69, 73, 69][this.index]), 0.94, 0.113);
-          break;
-        case "confirm":
-          [523, 659, 784].forEach((f, i) => fx(f, 0.415, 0.082, i * 0.07));
-          break;
-      }
-    }
-    coda(midi) {
-      if (!this.ctx || this.muted) return;
-      const at = this.ctx.currentTime, f = hz(midi + 2);
-      this.tone(f, at, 1.65, 0.105, "sine", this.master, 0.09);
-      this.tone(2 * f, at, 1.2, 0.045, "sine", this.master, 0.08);
-    }
-    dispose() {
-      clearInterval(this.timer);
-      globalThis.document?.removeEventListener("visibilitychange", this.onVisible);
-      this.ctx?.close().catch(() => {
-      });
-      this.ctx = this.music = this.master = this.noise = null;
-      this.lastStep = void 0;
-    }
-  };
-
-  // src/minigames/stage.js
-  var styles = `
-.episode {position:absolute;inset:0;outline:none;touch-action:manipulation}
-.episode canvas.playfield {position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.episode .hud {pointer-events:none}
-.episode .deck {position:absolute;bottom:3.55%;left:5%;width:90%;padding:1.33cqw 2cqw;
-  background:#131727fa;border:.16cqw solid #d1aa6e;box-shadow:0 0 0 .28cqw #191625,inset 0 0 0 .32cqw #131727,inset 0 0 0 .39cqw #957557;
-  font-size:1.4cqw;line-height:1.55}
-.episode .deck b {color:var(--gold);font:700 1.76cqw/1.4 var(--serif);letter-spacing:.08em}
-.episode .deck .row {display:flex;align-items:center;gap:1.4cqw}
-.episode .deck .push {margin-left:auto}
-.episode .deck kbd {font-size:1.06cqw;letter-spacing:0}
-.episode .deck .primary {font-weight:bold;font-size:1.53cqw;min-height:4.1cqw}
-.episode .deck .primary kbd {box-shadow:none;background:#f8be61;color:#422922;border-color:#835728ad;margin-left:.8cqw}
-.episode .deck .primary:disabled {opacity:.72}
-.episode .deck .note {color:#e7d7bd;font-size:1.27cqw}
-.episode .deck .msg {font-size:1.54cqw;color:#fff4da}
-`;
-  var clamp2 = (v, min, max) => Math.max(min, Math.min(max, v));
-  function stage({ id, root, signal, skip, cancel }, goal2, content4, css9 = "") {
-    const chapter = chapters.find((c) => c.id === id);
-    root.innerHTML = `<style>${styles}${css9}</style>
-    <section class="episode" tabindex="-1" aria-label="${chapter.game}">
-      <canvas class="playfield" width="480" height="270" aria-label="${goal2}"></canvas>
-      <section class="hud"><b>${chapter.game}</b><time>${chapter.place}</time><p>${goal2}</p></section>
-      <nav class="hudnav"><button class="leave">返回<small>Esc</small></button><button class="pass">跳过<small>›</small></button></nav>
-      ${content4}
-    </section>`;
-    const find = (selector) => root.querySelector(selector);
-    const canvas = find(".playfield");
-    const ctx2 = canvas.getContext("2d", { alpha: false });
-    ctx2.imageSmoothingEnabled = false;
-    const on = (element, event, handler) => element.addEventListener(event, handler, { signal });
-    on(root, "mousedown", (e) => {
-      if (e.button === 0 && e.target.closest("button")) e.preventDefault();
-    });
-    on(find(".leave"), "click", cancel);
-    on(find(".pass"), "click", skip);
-    find(".episode").focus({ preventScroll: true });
-    function run(frame3, input) {
-      on(window, "keydown", (e) => {
-        if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
-        const key = e.key.toLowerCase();
-        if (key === "escape" || key === "tab") return;
-        if ((key === "enter" || key === " ") && e.target instanceof HTMLButtonElement && e.target.matches(":focus-visible")) return;
-        const confirm = ["enter", " ", "e"].includes(key);
-        if (confirm) e.preventDefault();
-        if (e.repeat && confirm) return;
-        if (input(key, confirm, e.repeat)) e.preventDefault();
-      });
-      let handle, last, t2 = 0;
-      function tick(ms) {
-        if (signal.aborted) return;
-        const delta = last == null || document.hidden ? 0 : Math.min(0.05, (ms - last) / 1e3);
-        last = ms;
-        t2 += delta;
-        frame3(ctx2, t2, delta);
-        if (!signal.aborted) handle = requestAnimationFrame(tick);
-      }
-      handle = requestAnimationFrame(tick);
-      return () => cancelAnimationFrame(handle);
-    }
-    return { find, canvas, on, run };
-  }
-
-  // src/minigames/touch.js
-  function touch({ canvas, on }, { start: start3, move: move2, end, cancel, hover }) {
-    let active2 = null;
-    function point2(e) {
-      const r = canvas.getBoundingClientRect();
-      return { x: (e.clientX - r.left) * 480 / r.width, y: (e.clientY - r.top) * 270 / r.height };
-    }
-    on(canvas, "pointerdown", (e) => {
-      if (active2 !== null || e.button !== 0) return;
-      const pos = point2(e);
-      if (!start3(pos)) return;
-      e.preventDefault();
-      active2 = e.pointerId;
-      canvas.setPointerCapture(active2);
-    });
-    on(canvas, "pointermove", (e) => {
-      if (active2 === e.pointerId) move2(point2(e));
-      else if (active2 === null && e.pointerType !== "touch") hover(point2(e));
-    });
-    on(canvas, "pointerleave", () => {
-      if (active2 === null) hover(null);
-    });
-    on(canvas, "pointerup", (e) => {
-      if (active2 !== e.pointerId) return;
-      active2 = null;
-      end(point2(e));
-    });
-    function abort(e) {
-      if (active2 === null || e.pointerId != null && e.pointerId !== active2) return;
-      active2 = null;
-      cancel();
-    }
-    for (const name of ["lostpointercapture", "pointercancel"]) on(canvas, name, abort);
-    on(window, "blur", abort);
-  }
-  function sparkle(c, x, y, age2, radius = 23) {
-    const v = age2 / 0.72;
-    if (v < 0 || v > 1) return;
-    c.save();
-    c.globalAlpha = 1 - v * v;
-    for (let i = 0; i < 10; i++) {
-      const a = i * 2.4, d = (1 - (1 - v) ** 3) * radius * (0.65 + i % 3 * 0.24);
-      const u = Math.round(x + Math.cos(a) * d), w = Math.round(y + Math.sin(a) * d - v * v * 4);
-      const s = Math.round((i % 3 + 1) * (1 - v));
-      c.fillStyle = i % 2 ? "#ffe690" : "#fffee6";
-      c.fillRect(u - s, w, 1 + s * 2, 1);
-      c.fillRect(u, w - s, 1, 1 + s * 2);
-    }
-    c.restore();
-  }
-
-  // src/minigames/foley.js
-  function createFoley(sound2, signal) {
-    const voices = /* @__PURE__ */ new Set();
-    signal?.addEventListener("abort", () => {
-      for (const source of voices) {
-        source.stop();
-        source.disconnect();
-      }
-      voices.clear();
-    }, { once: true });
-    return function fx(name, pitch = 0) {
-      const ctx2 = sound2?.ctx;
-      if (signal?.aborted || !ctx2?.createGain || !ctx2.createOscillator || !sound2.master || sound2.muted || sound2.id === "silent" || globalThis.document?.hidden || ctx2.state === "closed" || ctx2.state === "suspended") return;
-      const now = ctx2.currentTime;
-      const ratio = 2 ** ((Number.isFinite(pitch) ? pitch : 0) / 12);
-      const hz2 = (value) => Math.max(20, Math.min(ctx2.sampleRate * 0.45, value * ratio));
-      const root = sound2.id === "park" ? 233.08 : 311.13;
-      function voice(source, output, delay, length, level, attack, offset = 0) {
-        const at = now + delay;
-        const env = ctx2.createGain();
-        env.gain.setValueAtTime(0, at);
-        env.gain.linearRampToValueAtTime(level, at + attack);
-        if (attack > 0.02) {
-          env.gain.linearRampToValueAtTime(level * 0.66, at + (length + attack) / 2);
-          env.gain.linearRampToValueAtTime(0, at + length);
-        } else {
-          env.gain.exponentialRampToValueAtTime(1e-4, at + length);
-        }
-        output.connect(env);
-        env.connect(sound2.master);
-        source.onended = () => voices.delete(source);
-        source.start(at, offset);
-        source.stop(at + length);
-        voices.add(source);
-      }
-      function tone(delay, length, startHz, endHz, level, type = "sine") {
-        const osc = ctx2.createOscillator();
-        osc.type = type;
-        osc.frequency.setValueAtTime(hz2(startHz), now + delay);
-        osc.frequency.exponentialRampToValueAtTime(hz2(endHz), now + delay + length);
-        voice(osc, osc, delay, length, level, 4e-3);
-      }
-      function sweep(delay, length, startHz, endHz, level, attack = 6e-3, q = 1) {
-        if (!sound2.noise || !ctx2.createBufferSource || !ctx2.createBiquadFilter) return;
-        const src = ctx2.createBufferSource();
-        src.buffer = sound2.noise;
-        src.loop = true;
-        const band = ctx2.createBiquadFilter();
-        band.type = "bandpass";
-        band.Q.value = q;
-        band.frequency.setValueAtTime(hz2(startHz), now + delay);
-        band.frequency.exponentialRampToValueAtTime(hz2(endHz), now + delay + length);
-        src.connect(band);
-        voice(src, band, delay, length, level, attack, Math.random() * src.buffer.duration);
-      }
-      switch (name) {
-        case "doorbell":
-          for (const f of [330, 665, 1003]) tone(0, 0.8, f, f, 0.05);
-          break;
-        case "organ":
-          for (const [multiple, level] of [[1, 0.16], [2, 0.054], [3, 0.02]]) {
-            const f = 440 * multiple;
-            tone(0, 0.96, f, f, level);
-          }
-          break;
-        case "pick":
-          sweep(0, 0.12, 860, 2870, 0.21, 0.032);
-          sweep(0.064, 0.09, 3600, 1900, 0.17);
-          break;
-        case "turn":
-          sweep(0, 0.16, 1650, 4e3, 0.15, 0.052);
-          sweep(0.109, 0.14, 2670, 600, 0.25);
-          break;
-        case "lay":
-          sweep(0, 0.21, 2100, 340, 0.21, 0.035);
-          tone(0.035, 0.16, 195, 75, 0.072);
-          sweep(0.106, 0.095, 3200, 1200, 0.095);
-          break;
-        case "gust":
-          sweep(0, 1.8, 230, 840, 0.3, 0.81, 0.68);
-          sweep(0.15, 1.65, 2900, 670, 0.11, 0.71, 1.3);
-          sweep(0.2, 1.4, 460, 830, 0.22, 0.63, 13);
-          for (const at of [0.69, 0.82, 1.01, 1.22]) sweep(at, 0.19, 2500, 730, 0.21);
-          break;
-        case "miss":
-          tone(0, 0.2, 188, 69, 0.11, "triangle");
-          sweep(0, 0.13, 560, 170, 0.22);
-          break;
-        case "shine":
-          tone(0, 0.34, root * 4, root * 4, 0.057);
-          tone(0.082, 0.42, root * 6, root * 6, 0.042);
-          break;
-        case "brim":
-          sweep(0, 0.14, 1130, 390, 0.23, 0.035);
-          tone(0.067, 0.13, 296, 176, 0.075, "triangle");
-          break;
-        case "brush":
-          sweep(0, 0.17, 3900, 670, 0.17, 0.03, 0.75);
-          break;
-        case "comb":
-          for (let i = 0; i < 7; i++) {
-            sweep(i * 0.023, 0.042, 2200 + i * 186, 1060, 0.15, 2e-3, 1.9);
-          }
-          break;
-        case "slide":
-          sweep(0, 0.23, 370, 2790, 0.19, 0.072, 1.6);
-          sweep(0.144, 0.08, 1480, 820, 0.19);
-          break;
-        case "button":
-          tone(0, 0.065, 790, 670, 0.058, "triangle");
-          tone(0.049, 0.086, 1350, 1200, 0.069);
-          sweep(0.048, 0.074, 3900, 1900, 0.18);
-          break;
-        case "sole":
-          sweep(0, 0.17, 700, 220, 0.12, 0.04);
-          tone(0.045, 0.11, 298, 471, 0.044, "triangle");
-          tone(0.124, 0.24, 423, 128, 0.052, "triangle");
-          break;
-        case "tick":
-          tone(0, 0.081, 940, 774, 0.039);
-          sweep(0, 0.057, 2050, 900, 0.095);
-          break;
-        case "win":
-          [0, 4, 7, 9, 14].forEach((n, i) => {
-            const f = root * 2 ** (n / 12);
-            tone(i * 0.048, 0.65, f, f, 0.058, "triangle");
-          });
-          break;
-        case "timeout":
-          tone(0, 0.155, 393, 366, 0.075, "triangle");
-          tone(0.13, 0.48, 349, 147, 0.091, "triangle");
-          break;
-      }
-    };
-  }
-
   // src/minigames/park/bench.js
   var W2 = 480;
   var H2 = 270;
@@ -5550,15 +5001,15 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       g.addColorStop(1, color.slice(0, 7) + "00");
       box(g, x - radius, y - radius, radius * 2, radius * 2);
     }
-    function wash(y, h, tones) {
+    function wash2(y, h, tones) {
       const g = c.createLinearGradient(0, y, 0, y + h);
       tones.forEach((tone, i) => g.addColorStop(i / (tones.length - 1), tone));
       box(g, 0, y, W2, h);
     }
-    return { c, rand, box, path, poly, oval: oval2, glow, wash };
+    return { c, rand, box, path, poly, oval: oval2, glow, wash: wash2 };
   }
-  function city({ rand, box, oval: oval2, poly, path, glow, wash }) {
-    wash(0, 116, ["#353161", "#7b4b80", "#e27971", "#ffbb75", "#ffd591"]);
+  function city({ rand, box, oval: oval2, poly, path, glow, wash: wash2 }) {
+    wash2(0, 116, ["#353161", "#7b4b80", "#e27971", "#ffbb75", "#ffd591"]);
     for (let i = 0; i < 70; ++i) {
       const x = rand(W2 + 30) - 40, y = 15 + rand(60);
       box(i % 2 ? "#ffb39034" : "#f99e9166", x, y, 9 + rand(42), 1);
@@ -5659,7 +5110,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     glow("#ffcd6baa", x, y, 17);
   }
   function park2(p) {
-    const { box, rand, oval: oval2, wash } = p;
+    const { box, rand, oval: oval2, wash: wash2 } = p;
     city(p);
     for (let i = 0; i < 77; ++i) {
       const x = i * 7 - 6, y = 98 + rand(16);
@@ -5679,7 +5130,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     box(ink5, 0, 126, W2, 3);
     light2(p, 43, 55);
     light2(p, 431, 56);
-    wash(138, 132, ["#593949", "#654655", "#42354f", "#282744"]);
+    wash2(138, 132, ["#593949", "#654655", "#42354f", "#282744"]);
     for (let y = 141, k = 0; y < 270; ++k) {
       const h = 7 + 3 * k;
       box("#20182e66", 0, y, W2);
@@ -6575,6 +6026,1119 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     ctx2.restore();
   }
 
+  // src/art/kindness.js
+  function drawMeal(c, t2, cue, ending2) {
+    c.save();
+    if (ending2) {
+      c.translate(-66, -65);
+      c.scale(1.27, 1.27);
+    }
+    drawDining(c, t2, false);
+    const { box, oval: oval2, path } = brushes2(c);
+    for (const [role, x, dir] of [["soapy", 185, "right"], ["waiter", 315, "left"]]) {
+      c.save();
+      c.translate(x, 176);
+      c.scale(2, 2);
+      drawActor(c, role, 0, 0, dir, 0, t2);
+      c.restore();
+    }
+    if (cue === "supper") {
+      oval2("#f5e5bb", 239, 141, 12, 4);
+      oval2("#965431", 239, 139, 11, 3);
+      box("#fff0bc", 228, 136, 22, 5);
+      oval2("#ffd882", 239, 136, 11, 3);
+      oval2("#ae542b", 239, 136, 9, 2);
+      for (let j = 0; j < 3; j++) {
+        box("#fff1cd92", 233 + j * 5, 131 - (t2 * 8 + j * 5) % 14, 2, 3);
+        oval2(j % 2 ? "#9b4c29" : "#ffbe65", 263, 141 - 2 * j, 11, 2);
+      }
+    }
+    if (cue === "morning") {
+      path("#eddac2", [246, 130, 246, 123, 258, 123, 258, 130], 2);
+      box("#fff4d1", 244, 130, 18, 13);
+      box("#dfc7a5", 244, 141, 18, 3);
+      box("#945748", 246, 137, 14, 2);
+      const light3 = c.createLinearGradient(0, 0, 460, 200);
+      light3.addColorStop(0, "#ffe893ad");
+      light3.addColorStop(1, "#ffc06808");
+      c.fillStyle = light3;
+      c.fillRect(0, 0, 480, 270);
+    }
+    c.restore();
+  }
+  function violin(c, x, y, t2) {
+    c.save();
+    c.translate(x, y);
+    const r = (u, v, w, h, color) => {
+      c.fillStyle = color;
+      c.fillRect(u, v, w, h);
+    };
+    r(2, -17, 10, 4, "#773025");
+    r(11, -17, 5, 1, "#4e2637");
+    r(3, -17, 7, 2, "#f39045");
+    r(7, -21 + Math.round(2 * Math.sin(7 * t2)), 1, 12, "#f5d5a5");
+    for (let i = 0; i < 3; i++) {
+      const u = 10 + i * 7, v = -32 - Math.floor((t2 * 10 + i * 5) % 15);
+      r(u, v, 3, 2, "#ffd469");
+      r(u + 2, v - 4, 1, 5, "#ffd469");
+    }
+    c.restore();
+  }
+
+  // src/minigames/stage.js
+  var styles = `
+.episode {position:absolute;inset:0;outline:none;touch-action:manipulation}
+.episode canvas.playfield {position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.episode .hud {pointer-events:none}
+.episode .deck {position:absolute;bottom:3.55%;left:5%;width:90%;padding:1.33cqw 2cqw;
+  background:#131727fa;border:.16cqw solid #d1aa6e;box-shadow:0 0 0 .28cqw #191625,inset 0 0 0 .32cqw #131727,inset 0 0 0 .39cqw #957557;
+  font-size:1.4cqw;line-height:1.55}
+.episode .deck b {color:var(--gold);font:700 1.76cqw/1.4 var(--serif);letter-spacing:.08em}
+.episode .deck .row {display:flex;align-items:center;gap:1.4cqw}
+.episode .deck .push {margin-left:auto}
+.episode .deck kbd {font-size:1.06cqw;letter-spacing:0}
+.episode .deck .primary {font-weight:bold;font-size:1.53cqw;min-height:4.1cqw}
+.episode .deck .primary kbd {box-shadow:none;background:#f8be61;color:#422922;border-color:#835728ad;margin-left:.8cqw}
+.episode .deck .primary:disabled {opacity:.72}
+.episode .deck .note {color:#e7d7bd;font-size:1.27cqw}
+.episode .deck .msg {font-size:1.54cqw;color:#fff4da}
+`;
+  var clamp2 = (v, min, max) => Math.max(min, Math.min(max, v));
+  function stage({ id, root, signal, skip, cancel }, goal2, content4, css9 = "", title2) {
+    const chapter = chapters.find((c) => c.id === id);
+    const name = title2 || chapter.game;
+    root.innerHTML = `<style>${styles}${css9}</style>
+    <section class="episode" tabindex="-1" aria-label="${name}">
+      <canvas class="playfield" width="480" height="270" aria-label="${goal2}"></canvas>
+      <section class="hud"><b>${name}</b><time>${chapter.place}</time><p>${goal2}</p></section>
+      <nav class="hudnav"><button class="leave">返回<small>Esc</small></button><button class="pass">仅跳过操作<small>›</small></button></nav>
+      ${content4}
+    </section>`;
+    const find = (selector) => root.querySelector(selector);
+    const canvas = find(".playfield");
+    const ctx2 = canvas.getContext("2d", { alpha: false });
+    ctx2.imageSmoothingEnabled = false;
+    const on = (element, event, handler) => element.addEventListener(event, handler, { signal });
+    on(root, "mousedown", (e) => {
+      if (e.button === 0 && e.target.closest("button")) e.preventDefault();
+    });
+    on(find(".leave"), "click", cancel);
+    on(find(".pass"), "click", skip);
+    find(".episode").focus({ preventScroll: true });
+    function run(frame3, input) {
+      on(window, "keydown", (e) => {
+        if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+        const key = e.key.toLowerCase();
+        if (key === "escape" || key === "tab") return;
+        if ((key === "enter" || key === " ") && e.target instanceof HTMLButtonElement && e.target.matches(":focus-visible")) return;
+        const confirm = ["enter", " ", "e"].includes(key);
+        if (confirm) e.preventDefault();
+        if (e.repeat && confirm) return;
+        if (input(key, confirm, e.repeat)) e.preventDefault();
+      });
+      let handle, last, t2 = 0;
+      function tick(ms) {
+        if (signal.aborted) return;
+        const delta = last == null || document.hidden ? 0 : Math.min(0.05, (ms - last) / 1e3);
+        last = ms;
+        t2 += delta;
+        frame3(ctx2, t2, delta);
+        if (!signal.aborted) handle = requestAnimationFrame(tick);
+      }
+      handle = requestAnimationFrame(tick);
+      return () => cancelAnimationFrame(handle);
+    }
+    return { find, canvas, on, run };
+  }
+
+  // src/minigames/window.js
+  var origin = { x: 100, y: 154 };
+  var glass2 = { left: 259, right: 341, top: 89, bottom: 135 };
+  var flight = 1.12;
+  var gravity = 325;
+  function trajectory(angle, power, seconds = flight) {
+    const a = angle * Math.PI / 180, speed = power * 3.2;
+    return {
+      x: origin.x + speed * Math.cos(a) * seconds,
+      y: origin.y - speed * Math.sin(a) * seconds + gravity * seconds ** 2 / 2
+    };
+  }
+  function hit({ x, y }) {
+    return x >= glass2.left && x <= glass2.right && y >= glass2.top && y <= glass2.bottom;
+  }
+  function advice({ x, y }) {
+    if (y > glass2.bottom && x < glass2.left) return "还差一点儿才够得着橱窗，再用点力。";
+    if (y < glass2.top && x > glass2.right) return "扔过头了，减小一点力度。";
+    if (y > glass2.bottom) return "扔低了，把角度调高些，或多用点力。";
+    if (y < glass2.top) return "扔高了，把角度调低些，或少用点力。";
+    return x < glass2.left ? "落点偏左，把角度调低些。" : "落点偏右，把角度调高些。";
+  }
+  var controls = `
+  <div class="deck aim">
+    <div class="row">
+      <div class="msg" role="status"></div>
+      <div class="push note"><kbd>↑</kbd> <kbd>↓</kbd> 角度　<kbd>←</kbd> <kbd>→</kbd> 力度</div>
+    </div>
+    <div class="row adjust">
+      <span>角度</span><button aria-label="减小角度" data-step="down">−</button>
+      <b class="angle"></b><button aria-label="增大角度" data-step="up">＋</button>
+      <span>力度</span><button aria-label="减小力度" data-step="left">−</button>
+      <b class="power"></b><button aria-label="增大力度" data-step="right">＋</button>
+      <button class="btn primary push">投掷<kbd>空格</kbd></button>
+    </div>
+  </div>`;
+  var css = `
+.episode .aim .adjust {margin-top:.86cqw;gap:.7cqw}
+.episode .aim .adjust b {width:6.2cqw;text-align:center;font-family:Georgia,serif;letter-spacing:0}
+.episode .aim .adjust span {color:var(--gold);margin-right:.6cqw}
+.episode .aim .adjust span:nth-of-type(2) {margin-left:4.3cqw}
+.episode .aim [data-step] {width:4.3cqw;height:3.8cqw;border:1px solid #967352;background:#282b41;font:bold 1.9cqw Georgia}
+.episode .aim .primary {width:19cqw}
+`;
+  function stone(ctx2, x, y) {
+    ctx2.save();
+    ctx2.translate(Math.round(x), Math.round(y));
+    ctx2.fillStyle = "#17152b";
+    ctx2.fillRect(-5, -2, 10, 5);
+    ctx2.fillRect(-3, -4, 6, 8);
+    ctx2.fillStyle = "#897d79";
+    ctx2.fillRect(-4, -1, 8, 3);
+    ctx2.fillRect(-2, -3, 5, 5);
+    ctx2.fillStyle = "#e2c5a1";
+    ctx2.fillRect(-2, -3, 4, 1);
+    ctx2.fillRect(-3, -2, 2, 2);
+    ctx2.restore();
+  }
+  function sight(ctx2, t2) {
+    const gap = 3 + Math.round(Math.sin(t2 * 4));
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      ctx2.save();
+      ctx2.translate(300 + sx * (41 + gap), 112 + sy * (23 + gap));
+      ctx2.scale(-sx, -sy);
+      ctx2.fillStyle = "#26192a";
+      ctx2.fillRect(-1, -1, 12, 4);
+      ctx2.fillRect(-1, -1, 4, 12);
+      ctx2.fillStyle = "#ffdb75";
+      ctx2.fillRect(0, 0, 10, 2);
+      ctx2.fillRect(0, 0, 2, 10);
+      ctx2.restore();
+    }
+    ctx2.fillStyle = "#fff2ac";
+    ctx2.fillRect(299, 107, 2, 10);
+    ctx2.fillRect(295, 111, 10, 2);
+  }
+  function shard(point2, i, age2) {
+    const vx = Math.sin(i * 5) * (20 + i % 11 * 9), vy = -(i * 29 % 103);
+    const floor = 155 + i % 5 * 3, speed = Math.sqrt(vy * vy + 660 * (floor - point2.y));
+    const land = (speed - vy) / 330, rebound = speed * (0.18 + i % 4 * 0.055);
+    const after = clamp2(age2 - land, 0, rebound / 165);
+    return {
+      x: point2.x + vx * (Math.min(age2, land) + after * 0.48),
+      y: age2 < land ? point2.y + vy * age2 + 165 * age2 * age2 : floor - rebound * after + 165 * after * after,
+      settled: age2 >= land + rebound / 165
+    };
+  }
+  function fragments(ctx2, point2, age2) {
+    for (let i = 0; i < 35; i++) {
+      const p = shard(point2, i, age2), x = Math.round(p.x), y = Math.round(p.y);
+      const tilt = Math.round(Math.sin(i + age2 * 18));
+      ctx2.fillStyle = ["#fbffff", "#99dbed", "#c3ebff"][(i + Math.floor(age2 * 9)) % 3];
+      ctx2.fillRect(x, y, 2 + i % 3, p.settled ? 1 : 2);
+      if (!p.settled) {
+        ctx2.fillRect(x + 1 + tilt, y - 2, 1, 2);
+        ctx2.fillRect(x + 1 - tilt, y + 2, 1, 1);
+      } else if (i % 6 === 0 && Math.sin(age2 * 16 + i) > 0.72) {
+        ctx2.fillRect(x - 2, y, 7, 1);
+        ctx2.fillRect(x + 1, y - 3, 1, 7);
+      }
+    }
+  }
+  function witness(ctx2, t2, age2) {
+    const startle = clamp2(age2 / 0.35, 0, 1), retreat = clamp2((age2 - 0.35) / 0.6, 0, 1);
+    const jump = Math.sin(Math.PI * startle);
+    ctx2.save();
+    ctx2.translate(388 + Math.round(12 * startle + 27 * retreat), 180);
+    ctx2.fillStyle = "#0c0a1c80";
+    ctx2.fillRect(-14, -2, 28, 4);
+    ctx2.translate(0, -Math.round(jump * 10));
+    ctx2.scale(2, 2);
+    drawActor(
+      ctx2,
+      "gent",
+      0,
+      0,
+      "left",
+      retreat > 0 && retreat < 1 ? 1 + Math.floor(age2 * 9) % 2 : 0,
+      t2,
+      false,
+      age2 > 0 ? { noShadow: true, hatLift: jump * 4, hand: [5, -17] } : { noShadow: true }
+    );
+    if (age2 > 0.04 && age2 < 0.72) {
+      ctx2.fillStyle = "#ffe190";
+      ctx2.fillRect(-12, -38, 2, 5);
+      ctx2.fillRect(-12, -32, 2, 2);
+    }
+    ctx2.restore();
+  }
+  function mount(host) {
+    const { find, canvas, on, run } = stage(host, "用石头砸碎商店的橱窗玻璃", controls, css);
+    const message = find(".msg"), fire = find(".primary");
+    const hint2 = "向左下方拖动，瞄准后松手。也可用按钮微调。";
+    const knobs = [...host.root.querySelectorAll("[data-step]"), fire];
+    let angle = 45, power = 71, phase = "aim", age2 = 0, drag = null, shots2 = 0;
+    let impact2;
+    canvas.style.cursor = "crosshair";
+    function update() {
+      find(".angle").textContent = angle + "°";
+      find(".power").textContent = power + "%";
+      message.textContent = drag?.ready ? "把金色方块对准橱窗，再松手。" : hint2;
+    }
+    update();
+    function adjust(dir) {
+      if (phase !== "aim" || drag) return;
+      angle = clamp2(angle + (dir === "up" ? 2 : dir === "down" ? -2 : 0), 28, 67);
+      power = clamp2(power + (dir === "right" ? 2 : dir === "left" ? -2 : 0), 55, 100);
+      update();
+    }
+    function launch() {
+      if (phase !== "aim" || drag) return;
+      age2 = 0;
+      phase = "flight";
+      shots2++;
+      knobs.forEach((b) => b.disabled = true);
+      host.sound.play("step");
+      message.textContent = "石头朝橱窗飞去。";
+    }
+    for (const button of knobs) {
+      on(button, "click", button === fire ? launch : () => adjust(button.dataset.step));
+    }
+    on(canvas, "pointerdown", (e) => {
+      if (phase !== "aim" || drag || e.button !== 0) return;
+      const b = canvas.getBoundingClientRect();
+      const scale = 480 / b.width;
+      drag = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        scale,
+        angle,
+        power,
+        startX: (e.clientX - b.left) * scale,
+        startY: (e.clientY - b.top) * scale
+      };
+      canvas.setPointerCapture(e.pointerId);
+    });
+    function pull(e) {
+      if (e.pointerId !== drag?.id) return;
+      const dx = (drag.x - e.clientX) * drag.scale, dy = (e.clientY - drag.y) * drag.scale;
+      drag.ready = dx > 3 && dy > 3 && Math.hypot(dx, dy) > 12;
+      drag.dx = dx;
+      drag.dy = dy;
+      if (!drag.ready) {
+        angle = drag.angle;
+        power = drag.power;
+      } else {
+        angle = clamp2(Math.round(Math.atan2(dy, dx) * 180 / Math.PI), 28, 67);
+        power = clamp2(Math.round(Math.hypot(dx, dy) * 1.5), 55, 100);
+      }
+      update();
+    }
+    function resetDrag() {
+      if (!drag) return;
+      angle = drag.angle;
+      power = drag.power;
+      drag = null;
+      update();
+    }
+    on(canvas, "pointermove", pull);
+    on(canvas, "pointerup", (e) => {
+      if (e.pointerId !== drag?.id) return;
+      pull(e);
+      const ready = drag.ready;
+      drag = null;
+      if (ready) launch();
+    });
+    on(canvas, "lostpointercapture", resetDrag);
+    on(window, "blur", resetDrag);
+    function frame3(ctx2, t2, dt) {
+      age2 += dt;
+      if (phase === "flight") {
+        impact2 = trajectory(angle, power, Math.min(age2, flight));
+        if (age2 >= flight || impact2.y >= 186) {
+          phase = hit(impact2) ? "broken" : "miss";
+          age2 = 0;
+          if (phase === "broken") host.impact?.(shots2);
+          host.sound.play(phase === "broken" ? "glass" : "fall");
+          message.textContent = phase === "broken" ? "玻璃碎了一地。" : advice(impact2);
+        }
+      } else if (phase === "miss" && age2 > 0.64) {
+        phase = "aim";
+        knobs.forEach((b) => b.disabled = false);
+      } else if (phase === "broken" && age2 > 1.42) {
+        host.complete({ shots: shots2 });
+        return;
+      }
+      drawStreet(ctx2, "window", t2, { brokenWindow: phase === "broken" });
+      witness(ctx2, t2, phase === "broken" ? age2 : 0);
+      if (phase !== "broken") sight(ctx2, t2);
+      const throwing = phase === "flight" && age2 < 0.32;
+      ctx2.save();
+      ctx2.translate(throwing ? 89 : 84, 181);
+      ctx2.scale(2, 2);
+      const hand2 = throwing ? [10 + 3 * Math.sin(age2 * 10), -13 - 6 * Math.sin(age2 * 10)] : [8, -13];
+      drawActor(ctx2, "soapy", 0, 0, "right", throwing ? 1 : 0, t2, false, throwing || phase === "aim" ? { hand: hand2 } : null);
+      ctx2.restore();
+      if (phase === "aim") {
+        const end = trajectory(angle, power);
+        for (let i = 1; i < 22; i++) {
+          const p = trajectory(angle, power, (i + t2 * 2 % 1) * flight / 22);
+          if (p.y > 186) break;
+          const x2 = Math.round(p.x), y2 = Math.round(p.y);
+          ctx2.fillStyle = "#1613279c";
+          ctx2.fillRect(x2 - 1, y2 - 1, 4, 4);
+          ctx2.fillStyle = i > 17 ? "#ffe6a8b0" : "#ffe6a8";
+          ctx2.fillRect(x2, y2, 2, 2);
+        }
+        const x = Math.round(end.x), y = Math.min(186, Math.round(end.y));
+        ctx2.fillStyle = "#241c2c";
+        ctx2.fillRect(x - 4, y - 4, 9, 9);
+        ctx2.fillStyle = "#ffcd73";
+        ctx2.fillRect(x - 3, y - 3, 7, 7);
+        ctx2.fillStyle = "#392739";
+        ctx2.fillRect(x - 1, y - 1, 3, 3);
+        stone(ctx2, origin.x, origin.y);
+        if (drag?.ready) {
+          const n = Math.ceil(Math.hypot(drag.dx, drag.dy) / 4);
+          for (let i = 0; i <= n; i++) {
+            const px = Math.round(drag.startX - drag.dx * i / n), py = Math.round(drag.startY + drag.dy * i / n);
+            ctx2.fillStyle = "#211728";
+            ctx2.fillRect(px - 1, py - 1, 4, 4);
+            ctx2.fillStyle = "#ffca72";
+            ctx2.fillRect(px, py, 2, 2);
+          }
+          stone(ctx2, drag.startX - drag.dx, drag.startY + drag.dy);
+        }
+      } else if (phase === "flight") {
+        for (let i = 1; i <= 4; i++) {
+          const p = trajectory(angle, power, Math.max(0, age2 - i * 0.018));
+          ctx2.fillStyle = ["", "#ffe3aa99", "#ffe3aa66", "#ffe3aa44", "#ffe3aa22"][i];
+          ctx2.fillRect(Math.round(p.x), Math.round(p.y), 5 - i, 5 - i);
+        }
+        stone(ctx2, impact2.x, impact2.y);
+      } else if (phase === "broken") {
+        if (age2 < 0.08) {
+          ctx2.fillStyle = "#f5ffffad";
+          ctx2.fillRect(259, 89, 83, 47);
+        }
+        fragments(ctx2, impact2, age2);
+      } else {
+        const bounce = Math.abs(Math.sin(age2 * 9)) * (1 - age2 / 0.65);
+        stone(ctx2, impact2.x + age2 * 19, Math.min(186, impact2.y + 350 * age2 * age2) - bounce * 10);
+      }
+    }
+    return run(frame3, (key, confirm) => {
+      if (confirm) launch();
+      else if (key.startsWith("arrow")) adjust(key.slice(5));
+      else return false;
+      return true;
+    });
+  }
+
+  // src/scene.js
+  function person(ctx2, role, x, y, scale, dir, t2) {
+    ctx2.save();
+    ctx2.translate(x, y);
+    ctx2.scale(scale, scale);
+    drawActor(ctx2, role, 0, 0, dir, 0, t2);
+    ctx2.restore();
+  }
+  function flashback(ctx2, cue, t2) {
+    drawMemory(ctx2, cue, t2);
+    if (cue === "merchant") {
+      person(ctx2, "merchant", 286, 179, 2, "right", t2);
+      person(ctx2, "soapy", 340, 179, 2, "left", t2);
+    } else {
+      if (cue === "friends") {
+        drawActor(ctx2, "friend", 102, 109, "down", 0, t2);
+        drawActor(ctx2, "gent", 136, 109, "down", 0, t2);
+      }
+      person(ctx2, "mother", 241, 178, 2, "right", t2);
+      person(ctx2, "young", 284, 178, 2, cue === "friends" ? "up" : "left", t2);
+    }
+  }
+  function paint2(ctx2, game2, t2, age2, destination2, still2 = false, lineAge = age2) {
+    if (game2.mode !== "title" && game2.state.side) return drawDetour(ctx2, game2, t2, age2, still2);
+    const shot = camera(game2, age2, still2);
+    ctx2.save();
+    if (shot) {
+      ctx2.imageSmoothingEnabled = false;
+      ctx2.translate(shot.x, shot.y);
+      ctx2.scale(shot.zoom, shot.zoom);
+    }
+    drawScene(ctx2, game2, t2, age2, destination2, shot?.zoom || 1, still2, lineAge);
+    ctx2.restore();
+    if (shot && shot.zoom > 1.8) {
+      const shade = ctx2.createRadialGradient(240, 110, 86, 240, 110, 254);
+      shade.addColorStop(0, "#0b0d2000");
+      shade.addColorStop(1, "#0b0d209c");
+      ctx2.fillStyle = shade;
+      ctx2.fillRect(0, 0, 480, 270);
+    }
+  }
+  function drawScene(ctx2, game2, t2, age2, destination2, zoom, still2, lineAge) {
+    const { room, cue, mode, player: p } = game2;
+    if (["memory", "friends", "merchant"].includes(cue)) return flashback(ctx2, cue, t2);
+    const id = room.id;
+    if (["morning", "kitchen", "supper"].includes(cue)) return drawMeal(ctx2, still2 ? 0 : t2, cue, mode === "end");
+    if (id === "restaurant" && mode === "talk" && game2.lines === room.after && !game2.index)
+      return drawReveal(ctx2, t2, still2 ? 1 : 0.94 + 0.06 * Math.min(1, lineAge / 1.3));
+    if (id === "diner" && mode === "talk" && !peaceful(game2.state, id) && !["fall", "cop", "away"].includes(cue) && (game2.lines === room.before || ["bridge", "after"].includes(game2.state.stage))) {
+      drawDining(ctx2, t2, game2.lines !== room.before);
+      person(ctx2, "soapy", 186, 176, 2, "right", t2);
+      person(ctx2, "waiter", 315, 176, 2, "left", t2);
+      return;
+    }
+    const title2 = mode === "title";
+    const broken = !kind(game2.state, "window") && (game2.done || cue === "shatter" || cue === "glass" || id === "window" && game2.state.stage === "after");
+    const taken = game2.done && game2.state.results?.umbrella !== "pass" || ["take", "away", "discard", "returned"].includes(cue);
+    const walk = 1 + Math.floor(t2 * 9) % 2;
+    ctx2.save();
+    if (zoom > 2.5) ctx2.filter = "blur(" + Math.min(2, (zoom - 2.5) * 1.3) + "px)";
+    if (["park", "church", "court"].includes(id)) drawPlace(ctx2, id, cue === "arrest" ? t2 - age2 : t2);
+    else drawStreet(ctx2, id, t2, { brokenWindow: broken, umbrellaTaken: taken });
+    ctx2.restore();
+    if (title2) {
+      person(ctx2, "soapy", 304, 173, 2, "left", t2);
+      return;
+    }
+    if (id === "court") {
+      ctx2.save();
+      ctx2.beginPath();
+      ctx2.rect(0, 0, 480, 121);
+      ctx2.clip();
+      drawActor(ctx2, "judge", 300, 132, "down", 0, t2);
+      ctx2.restore();
+      if (cue === "sentence") {
+        const lift2 = still2 ? 0 : Math.max(0, Math.min(1, (age2 - 0.42) * 3, (0.95 - age2) * 9));
+        ctx2.save();
+        ctx2.translate(295, 119);
+        ctx2.rotate(0.98 * lift2);
+        ctx2.fillStyle = "#582e23";
+        ctx2.fillRect(-8, -1, 9, 2);
+        ctx2.fillRect(-10, -3, 5, 6);
+        ctx2.fillStyle = "#d98f52";
+        ctx2.fillRect(-9, -3, 3, 1);
+        ctx2.restore();
+        ctx2.fillStyle = "#171729";
+        ctx2.fillRect(293, 116, 5, 5);
+        ctx2.fillStyle = "#efa570";
+        ctx2.fillRect(294, 117, 3, 3);
+        ctx2.fillStyle = "#ffe2a6";
+        ctx2.fillRect(294, 117, 2, 1);
+      }
+      drawActor(ctx2, "soapy", 259, 181, "up", 0, t2);
+      drawActor(ctx2, "cop", 285, 180, "left", 0, t2);
+      return;
+    }
+    const night = game2.state.chapter || 0;
+    if (id === "window" && mode === "route") stone(ctx2, 290, 173);
+    if (cue === "reflection") {
+      ctx2.save();
+      ctx2.globalAlpha = 0.24;
+      stone(ctx2, 282, 115);
+      drawActor(ctx2, "soapy", 293, 129, "left", 0, t2, false, { hand: [10, -13], noShadow: true });
+      ctx2.restore();
+      stone(ctx2, 288, 158);
+    }
+    if (id === "church" && mode === "walk" && canRepair(game2.state)) drawCart(ctx2);
+    const frozen = still2 || cue === "arrest";
+    if (mode === "walk" && !frozen && !["park", "church"].includes(id)) traffic(ctx2, t2, id);
+    twilight(ctx2, night, still2 ? 0 : frozen ? t2 - age2 : t2);
+    if (cue === "duck") duck(ctx2, age2);
+    if (destination2) {
+      ctx2.fillStyle = "#fcdc95";
+      ctx2.fillRect(destination2.x - 3, destination2.y, 7, 1);
+      ctx2.fillRect(destination2.x, destination2.y - 2, 1, 5);
+    }
+    const people = [];
+    const add = (role, x, y, dir = "down", step = 0, pose2 = null) => people.push({ role, x, y, dir, step, pose: pose2 });
+    if (room.npc && !(id === "window" && (game2.done && !kind(game2.state, id) || cue === "run" || cue === "chase"))) {
+      add(room.npc[0], 132, 185, p.x > 132 ? "right" : "left");
+    }
+    if (!["church", "park"].includes(id) && mode === "walk") {
+      const passer = (t2 * 17 + id.length * 74) % 660 - 90;
+      add("friend", passer, 222, "right", 1 + Math.floor(t2 * 5) % 2);
+      const pair = 550 - (t2 * 22 + id.length * 57) % 760;
+      add("lady", pair, 197, "left", 1 + Math.floor(t2 * 6) % 2);
+      add("boy", pair - 13, 199, "left", 1 + Math.floor(t2 * 7) % 2);
+    }
+    if (id === "park" && !game2.done) {
+      ctx2.fillStyle = "#675753";
+      ctx2.fillRect(293, 146, 15, 6);
+      ctx2.fillStyle = "#f2e0af";
+      ctx2.fillRect(293, 145, 14, 5);
+      ctx2.fillStyle = "#796455";
+      ctx2.fillRect(295, 146, 10, 1);
+      ctx2.fillRect(295, 148, 6, 1);
+    }
+    const shove = still2 ? 1 : Math.min(1, age2 * 2);
+    const pushedX = p.x - Math.round(10 * shove);
+    if (room.actor && !["arm", "turned"].includes(cue) && !(["umbrella", "lady"].includes(id) && (cue === "away" || cue === "discard" || game2.done))) {
+      const x = cue === "take" ? 311 : 306;
+      add(room.actor, x, 165, p.x < x ? "left" : "right");
+    }
+    if (id === "lady" || id === "umbrella") add("cop", 382, 163, "left");
+    if (["cop", "run"].includes(cue)) add("cop", 323, 174, "left");
+    if (cue === "run") add("gent", 351 + Math.min(age2 * 36, 55), 180, "right", walk);
+    if (cue === "chase") {
+      add("gent", 406 + age2 * 98, 180, "right", walk);
+      add("cop", 323 + age2 * 113, 174, "right", walk);
+    }
+    if (id === "diner" && cue === "away") add("cop", 323 + age2 * 80, 174, "right", walk);
+    if (cue === "returned") add("mother", 337, 175, "left", 0, { hand: [10, -15] });
+    if (cue === "busker" || id === "theater" && ["route", "walk"].includes(mode)) {
+      add("friend", 246, 173, "right", 0, { hand: [6, -14], violin: true });
+    }
+    if (mode === "talk" && game2.state.stage === "arrest" && !game2.index) {
+      const approach = still2 ? 1 : Math.min(1, lineAge / 1.05);
+      add("cop", p.x + 12 + Math.round((1 - approach) * 49), p.y, "left", approach < 1 ? walk : 0);
+    }
+    if (cue === "fall") {
+      ctx2.save();
+      const angle = still2 ? 1 : Math.min(1, age2 * 4);
+      ctx2.fillStyle = "#0c0a1c80";
+      ctx2.fillRect(p.x - 16 - Math.round(23 * angle), 182, 15 + Math.round(17 * angle), 3);
+      ctx2.translate(p.x - 9, 182 - Math.round(5 * angle));
+      ctx2.rotate(-angle * Math.PI / 2);
+      drawActor(ctx2, "soapy", 0, 0, "left", 0, t2, false, { noShadow: true });
+      ctx2.restore();
+    } else if (cue === "dance") {
+      ctx2.fillStyle = "#0c0a1c80";
+      ctx2.fillRect(p.x - 7, p.y - 1, 14, 2);
+      add("soapy", p.x, p.y - Math.abs(Math.sin(age2 * 6)) * 9, ["down", "left", "up", "right"][Math.floor(age2 * 4) % 4], walk, { noShadow: true });
+    } else if (cue === "turned") {
+      add("soapy", pushedX, p.y, "left", shove < 1 ? walk : 0);
+      const release = still2 ? 1 : Math.max(0, Math.min(1, (age2 - 0.52) * 3));
+      add(
+        room.actor,
+        pushedX + 13,
+        p.y,
+        "left",
+        shove < 1 ? walk : 0,
+        release === 1 ? null : { hand: [12 - 10 * release, -14 + 6 * release] }
+      );
+    } else add("soapy", p.x, p.y, cue === "busker" ? "left" : ["arrest", "offer", "answer"].includes(cue) ? "right" : p.dir, p.step, cue === "reflection" ? { hand: [10, -13] } : null);
+    const reach = still2 ? 1 : Math.min(1, age2 / 0.32);
+    if (cue === "arm") add("lady", p.x + 13, p.y, "left", 0, { hand: [2 + 10 * reach, -8 - 3 * reach] });
+    if (cue === "arrest") add("cop", p.x + 12, p.y, "left", 0, { hand: [2 + 10 * reach, -8 - 7 * reach] });
+    if (cue === "offer" || cue === "answer") add("cop", p.x + 18, p.y, "left");
+    people.sort((a, b) => a.y - b.y);
+    const cold = night >= 2 && mode === "walk" && !p.step && p.dir !== "up" && t2 % 4 < 1 + night * 0.17;
+    for (const a of people) {
+      const shiver = cold && a.role === "soapy";
+      const shake = shiver && night >= 4 ? Math.round(Math.sin(t2 * 31)) : 0;
+      if (a.role === "soapy" && cue === "take") carryUmbrella(ctx2, a.x, a.y, "right", 0, t2);
+      else if (a.role === "mother" && cue === "returned") carryUmbrella(ctx2, a.x, a.y, "left", 0, t2, 0, "mother");
+      else drawActor(ctx2, a.role, a.x + shake, a.y, a.dir, a.step, t2, shiver, a.pose);
+      if (a.pose?.violin) violin(ctx2, a.x, a.y, still2 ? 0 : t2);
+      if (a.role === "soapy" && mode === "walk") breath(ctx2, p, t2, night);
+    }
+    if (cue === "wind") {
+      for (let i = 0; i < 3; i++) {
+        ctx2.fillStyle = "#f0ddb3";
+        ctx2.fillRect(Math.floor(289 + age2 * (35 + i * 15)), Math.floor(145 - age2 * 29 + Math.sin(age2 * 6 + i) * 6), 12, 5);
+      }
+    }
+  }
+
+  // src/sound.js
+  var harmony = [
+    [48, 55, 60, 64],
+    [43, 55, 59, 62],
+    [45, 52, 57, 60],
+    [41, 53, 57, 60],
+    [50, 53, 57, 62],
+    [40, 52, 55, 59],
+    [43, 53, 59, 62],
+    [48, 52, 55, 60]
+  ];
+  var themes = {
+    dusk: [
+      [64, 0, 67, 0, 72, 0, 71, 69],
+      [67, 0, 0, 0, 62, 0, 0, 0],
+      [60, 0, 64, 0, 69, 0, 67, 64],
+      [65, 0, 0, 0, 60, 0, 0, 0],
+      [62, 0, 65, 0, 69, 0, 72, 0],
+      [71, 0, 67, 0, 64, 0, 0, 0],
+      [65, 0, 62, 0, 59, 0, 62, 0],
+      [60, 0, 0, 0, 0, 0, 0, 0]
+    ],
+    street: [
+      [0, 64, 67, 0, 72, 0, 67, 64],
+      [0, 62, 67, 0, 71, 0, 67, 0],
+      [0, 60, 64, 0, 69, 0, 76, 0],
+      [72, 0, 69, 0, 65, 0, 0, 0],
+      [62, 65, 0, 69, 0, 65, 62, 0],
+      [64, 0, 67, 0, 71, 0, 64, 0],
+      [62, 0, 59, 0, 65, 0, 67, 0],
+      [64, 0, 60, 0, 0, 0, 0, 0]
+    ],
+    hymn: [
+      [60, 0, 0, 0, 64, 0, 67, 0],
+      [71, 0, 0, 0, 67, 0, 0, 0],
+      [69, 0, 72, 0, 76, 0, 0, 0],
+      [72, 0, 0, 0, 69, 0, 0, 0],
+      [65, 0, 69, 0, 74, 0, 72, 0],
+      [71, 0, 67, 0, 64, 0, 0, 0],
+      [62, 0, 0, 0, 65, 0, 59, 0],
+      [60, 0, 0, 0, 0, 0, 0, 0]
+    ]
+  };
+  var scores = {
+    menu: ["dusk", 78, 0, 0.74],
+    park: ["dusk", 72, -2, 0.69],
+    restaurant: ["street", 92, 3, 0.6],
+    window: ["street", 99, 0, 0.56],
+    diner: ["street", 104, 2, 0.59],
+    lady: ["street", 90, 0, 0.61],
+    theater: ["street", 112, 5, 0.65],
+    umbrella: ["dusk", 77, -4, 0.6],
+    homeward: ["dusk", 62, -5, 0.35],
+    church: ["hymn", 63, 2, 0.72]
+  };
+  var hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
+  var prelude = [
+    [45, 64, 0, 67, 0, 0, 0, 0, 0],
+    [40, 0, 0, 0, 0, 59, 62, 64, 0],
+    [45, 69, 0, 0, 67, 64, 0, 59, 0],
+    [41, 60, 0, 64, 0, 67, 0, 0, 0],
+    [48, 72, 0, 71, 67, 64, 0, 0, 0]
+  ];
+  var Sound = class {
+    constructor() {
+      this.id = "menu";
+      this.muted = false;
+      this.onVisible = () => this.sync();
+    }
+    // Call synchronously inside a click/keydown handler. An unsupported audio
+    // backend or denied autoplay must never block the story.
+    unlock() {
+      const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!Audio) return;
+      try {
+        if (!this.ctx) {
+          const ctx2 = new Audio();
+          this.ctx = ctx2;
+          this.master = ctx2.createGain();
+          this.master.gain.value = 0.55;
+          this.master.connect(ctx2.destination);
+          this.noise = ctx2.createBuffer(1, Math.ceil(ctx2.sampleRate * 0.6), ctx2.sampleRate);
+          const wave = this.noise.getChannelData(0);
+          for (let i = 0; i < wave.length; ++i) wave[i] = 2 * Math.random() - 1;
+          globalThis.document?.addEventListener("visibilitychange", this.onVisible);
+          this.sync();
+        }
+        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {
+        });
+      } catch {
+        this.dispose();
+      }
+    }
+    mute(value) {
+      if (this.muted !== Boolean(value)) {
+        this.muted = Boolean(value);
+        this.sync();
+      }
+    }
+    scene(id) {
+      if (this.id === id) return;
+      this.id = id;
+      this.sync();
+    }
+    sync() {
+      const ctx2 = this.ctx;
+      if (!ctx2) return;
+      const now = ctx2.currentTime;
+      const quiet = this.muted || this.id === "silent" || globalThis.document?.hidden;
+      this.master.gain.setTargetAtTime(quiet ? 0 : 0.55, now, 0.01);
+      clearInterval(this.timer);
+      if (this.music) this.music.gain.setTargetAtTime(0, now, 0.045);
+      this.music = null;
+      if (quiet || !scores[this.id] && this.id !== "opening") return;
+      this.music = ctx2.createGain();
+      this.music.connect(this.master);
+      if (this.id === "opening") return;
+      const [tune, bpm, shift, level] = scores[this.id];
+      this.music.gain.value = level;
+      let tick = 0, at = now + 0.05;
+      const period = 30 / bpm;
+      const schedule = () => {
+        const time = ctx2.currentTime;
+        if (at < time) at = time + 0.02;
+        while (at < time + 0.2) {
+          this.beat(tune, shift, tick, at, period);
+          tick = (tick + 1) % 64;
+          at += period;
+        }
+      };
+      schedule();
+      this.timer = setInterval(schedule, 100);
+    }
+    openingBeat(tick) {
+      if (this.id !== "opening" || !this.music || !prelude[tick >> 3]) return;
+      const [bass, ...melody] = prelude[tick >> 3], n = tick % 8;
+      const at = this.ctx.currentTime, organ = tick >= 24 && tick < 34;
+      const voice = (m, d, g, attack) => this.tone(hz(m), at, d, g, "sine", this.music, attack);
+      if (!n || n === 4 && tick >= 12) {
+        voice(bass, 2.4, 0.088, 0.12);
+        voice(bass + 7, 2, 0.044, 0.15);
+      }
+      if (melody[n]) {
+        voice(melody[n], organ ? 1.63 : 1.23, 0.108, organ ? 0.12 : 0.012);
+        voice(melody[n] + 12, organ ? 1.48 : 0.67, 0.036, organ ? 0.14 : 6e-3);
+        if (organ) voice(melody[n] - 12, 1.68, 0.048, 0.15);
+      }
+    }
+    beat(tune, shift, tick, time, period) {
+      const bar = Math.floor(tick / 8), n = tick % 8;
+      const chord = harmony[bar], notes = themes[tune][bar];
+      const note = (midi, len, gain, type = "sine", swell = 0.015) => this.tone(hz(midi + shift), time, period * len, gain, type, this.music, swell);
+      if (tune === "hymn") {
+        if (!n) {
+          chord.forEach((m, i) => note(m - 12, 8.55, i ? 0.05 : 0.088, "sine", 0.22));
+          note(chord[1], 8.3, 0.027, "triangle", 0.2);
+        }
+        if (notes[n]) {
+          const duration3 = notes.slice(n + 1).findIndex(Boolean) + 1 || 8 - n;
+          note(notes[n], duration3 + 0.46, 0.103, "sine", 0.09);
+          note(notes[n] + 12, duration3 + 0.36, 0.042, "sine", 0.11);
+          note(notes[n] + 19, duration3 + 0.26, 0.012, "sine", 0.12);
+        }
+      } else {
+        const jaunty = tune === "street";
+        if (n % 4 === 0) note(chord[n ? 1 : 0], jaunty ? 1.55 : 4.2, 0.078);
+        if (n % 4 === 2) {
+          note(chord[2], jaunty ? 1 : 3, 0.033);
+          note(chord[3], jaunty ? 1 : 3, 0.031);
+        }
+        if (notes[n]) note(
+          notes[n] + (jaunty ? 0 : 12),
+          jaunty ? 1.15 : 3.15,
+          jaunty ? 0.063 : 0.044,
+          jaunty ? "triangle" : "sine"
+        );
+      }
+    }
+    tone(freq, at, duration3, level, type = "sine", bus = this.master, attack = 5e-3, endFreq = 0) {
+      const ctx2 = this.ctx;
+      const osc = ctx2.createOscillator(), env = ctx2.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, at);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, at + duration3);
+      env.gain.setValueAtTime(0, at);
+      env.gain.linearRampToValueAtTime(level, at + attack);
+      if (attack > 0.06) env.gain.linearRampToValueAtTime(level * 0.83, at + duration3 - 0.22);
+      env.gain.exponentialRampToValueAtTime(1e-4, at + duration3);
+      osc.connect(env);
+      env.connect(bus);
+      osc.start(at);
+      osc.stop(at + duration3 + 0.01);
+    }
+    rustle(frequency, duration3, gain) {
+      const ctx2 = this.ctx, at = ctx2.currentTime;
+      const source = ctx2.createBufferSource(), env = ctx2.createGain(), filter = ctx2.createBiquadFilter();
+      source.buffer = this.noise;
+      filter.type = "bandpass";
+      filter.frequency.value = frequency;
+      env.gain.setValueAtTime(0, at);
+      env.gain.linearRampToValueAtTime(gain, at + 6e-3);
+      env.gain.exponentialRampToValueAtTime(1e-4, at + duration3);
+      source.connect(filter);
+      filter.connect(env);
+      env.connect(this.master);
+      source.start(at);
+      source.stop(at + duration3);
+    }
+    play(name) {
+      if (!this.ctx || this.muted || this.id === "silent" || globalThis.document?.hidden) return;
+      const now = this.ctx.currentTime;
+      const fx = (f, d, v, offset = 0, end = 0, type = "sine") => this.tone(f, now + offset, d, v, type, this.id === "opening" ? this.music : this.master, 5e-3, end);
+      switch (name) {
+        case "chime":
+          [1, 2.03, 2.42, 3.07, 4.21].forEach((h, i) => fx(196 * h, 4.7 / (1 + i * 0.48), 0.13 / (i + 1)));
+          break;
+        case "boot":
+        case "bootNear": {
+          const gain = name === "boot" ? 0.085 : 0.165;
+          this.rustle(840, 0.16, gain);
+          fx(156, 0.125, gain, 0, 60, "triangle");
+          fx(225, 0.08, gain * 0.47, 0.07, 96);
+          break;
+        }
+        case "gavel":
+          this.rustle(1370, 0.11, 0.34);
+          fx(291, 0.19, 0.3, 0, 114, "triangle");
+          fx(656, 0.09, 0.12, 0, 490);
+          fx(174, 0.32, 0.076, 0.08, 98);
+          break;
+        case "click":
+          fx(750, 0.075, 0.055, 0, 500);
+          break;
+        case "bite":
+          this.rustle(1350, 0.08, 0.046);
+          fx(280, 0.055, 0.029, 0, 170);
+          break;
+        case "gulp":
+          fx(168, 0.085, 0.043, 0, 90);
+          fx(105, 0.07, 0.028, 0.06, 142);
+          break;
+        case "hooves":
+          fx(166, 0.075, 0.065, 0, 92, "triangle");
+          fx(204, 0.067, 0.05, 0.09, 121, "triangle");
+          break;
+        case "step":
+          if (now - this.lastStep < 0.115) return;
+          this.lastStep = now;
+          this.rustle(700, 0.09, 0.068);
+          fx(110, 0.068, 0.044, 0, 56);
+          break;
+        case "glass":
+          this.rustle(4100, 0.37, 0.22);
+          [1847, 2601, 1142, 3291, 2538, 1754, 6170].forEach((f, i) => fx(f, 0.24, 0.041, i * i * 9e-3));
+          break;
+        case "door":
+          fx(175, 0.27, 0.09, 0, 94, "triangle");
+          this.rustle(400, 0.25, 0.14);
+          fx(990, 0.52, 0.04, 0.09);
+          fx(1488, 0.45, 0.12 / 3, 0.115);
+          break;
+        case "coin":
+          fx(1319, 0.1, 0.06);
+          fx(1760, 0.29, 0.055, 0.085);
+          break;
+        case "fall":
+          this.rustle(420, 0.42, 0.29);
+          fx(207, 0.35, 0.16, 0, 46, "triangle");
+          break;
+        case "pencil":
+          this.rustle(2600, 0.32, 0.09);
+          this.rustle(1250, 0.23, 0.045);
+          break;
+        case "bell":
+          [1, 2.01, 3.04, 4.17].forEach((h, i) => fx(330 * h, 2.6 / (i + 1), 0.124 / (i + 1)));
+          break;
+        case "note":
+          this.index = ((this.index ?? -1) + 1) % 5;
+          fx(hz([62, 66, 69, 73, 69][this.index]), 0.94, 0.113);
+          break;
+        case "confirm":
+          [523, 659, 784].forEach((f, i) => fx(f, 0.415, 0.082, i * 0.07));
+          break;
+      }
+    }
+    coda(midi) {
+      if (!this.ctx || this.muted) return;
+      const at = this.ctx.currentTime, f = hz(midi + 2);
+      this.tone(f, at, 1.65, 0.105, "sine", this.master, 0.09);
+      this.tone(2 * f, at, 1.2, 0.045, "sine", this.master, 0.08);
+    }
+    dispose() {
+      clearInterval(this.timer);
+      globalThis.document?.removeEventListener("visibilitychange", this.onVisible);
+      this.ctx?.close().catch(() => {
+      });
+      this.ctx = this.music = this.master = this.noise = null;
+      this.lastStep = void 0;
+    }
+  };
+
+  // src/minigames/touch.js
+  function touch({ canvas, on }, { start: start3, move: move2, end, cancel, hover }) {
+    let active2 = null;
+    function point2(e) {
+      const r = canvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * 480 / r.width, y: (e.clientY - r.top) * 270 / r.height };
+    }
+    on(canvas, "pointerdown", (e) => {
+      if (active2 !== null || e.button !== 0) return;
+      const pos = point2(e);
+      if (!start3(pos)) return;
+      e.preventDefault();
+      active2 = e.pointerId;
+      canvas.setPointerCapture(active2);
+    });
+    on(canvas, "pointermove", (e) => {
+      if (active2 === e.pointerId) move2(point2(e));
+      else if (active2 === null && e.pointerType !== "touch") hover(point2(e));
+    });
+    on(canvas, "pointerleave", () => {
+      if (active2 === null) hover(null);
+    });
+    on(canvas, "pointerup", (e) => {
+      if (active2 !== e.pointerId) return;
+      active2 = null;
+      end(point2(e));
+    });
+    function abort(e) {
+      if (active2 === null || e.pointerId != null && e.pointerId !== active2) return;
+      active2 = null;
+      cancel();
+    }
+    for (const name of ["lostpointercapture", "pointercancel"]) on(canvas, name, abort);
+    on(window, "blur", abort);
+  }
+  function sparkle(c, x, y, age2, radius = 23) {
+    const v = age2 / 0.72;
+    if (v < 0 || v > 1) return;
+    c.save();
+    c.globalAlpha = 1 - v * v;
+    for (let i = 0; i < 10; i++) {
+      const a = i * 2.4, d = (1 - (1 - v) ** 3) * radius * (0.65 + i % 3 * 0.24);
+      const u = Math.round(x + Math.cos(a) * d), w = Math.round(y + Math.sin(a) * d - v * v * 4);
+      const s = Math.round((i % 3 + 1) * (1 - v));
+      c.fillStyle = i % 2 ? "#ffe690" : "#fffee6";
+      c.fillRect(u - s, w, 1 + s * 2, 1);
+      c.fillRect(u, w - s, 1, 1 + s * 2);
+    }
+    c.restore();
+  }
+
+  // src/minigames/foley.js
+  function createFoley(sound2, signal) {
+    const voices = /* @__PURE__ */ new Set();
+    signal?.addEventListener("abort", () => {
+      for (const source of voices) {
+        source.stop();
+        source.disconnect();
+      }
+      voices.clear();
+    }, { once: true });
+    return function fx(name, pitch = 0) {
+      const ctx2 = sound2?.ctx;
+      if (signal?.aborted || !ctx2?.createGain || !ctx2.createOscillator || !sound2.master || sound2.muted || sound2.id === "silent" || globalThis.document?.hidden || ctx2.state === "closed" || ctx2.state === "suspended") return;
+      const now = ctx2.currentTime;
+      const ratio = 2 ** ((Number.isFinite(pitch) ? pitch : 0) / 12);
+      const hz2 = (value) => Math.max(20, Math.min(ctx2.sampleRate * 0.45, value * ratio));
+      const root = sound2.id === "park" ? 233.08 : 311.13;
+      function voice(source, output, delay, length, level, attack, offset = 0) {
+        const at = now + delay;
+        const env = ctx2.createGain();
+        env.gain.setValueAtTime(0, at);
+        env.gain.linearRampToValueAtTime(level, at + attack);
+        if (attack > 0.02) {
+          env.gain.linearRampToValueAtTime(level * 0.66, at + (length + attack) / 2);
+          env.gain.linearRampToValueAtTime(0, at + length);
+        } else {
+          env.gain.exponentialRampToValueAtTime(1e-4, at + length);
+        }
+        output.connect(env);
+        env.connect(sound2.master);
+        source.onended = () => voices.delete(source);
+        source.start(at, offset);
+        source.stop(at + length);
+        voices.add(source);
+      }
+      function tone(delay, length, startHz, endHz, level, type = "sine") {
+        const osc = ctx2.createOscillator();
+        osc.type = type;
+        osc.frequency.setValueAtTime(hz2(startHz), now + delay);
+        osc.frequency.exponentialRampToValueAtTime(hz2(endHz), now + delay + length);
+        voice(osc, osc, delay, length, level, 4e-3);
+      }
+      function sweep(delay, length, startHz, endHz, level, attack = 6e-3, q = 1) {
+        if (!sound2.noise || !ctx2.createBufferSource || !ctx2.createBiquadFilter) return;
+        const src = ctx2.createBufferSource();
+        src.buffer = sound2.noise;
+        src.loop = true;
+        const band = ctx2.createBiquadFilter();
+        band.type = "bandpass";
+        band.Q.value = q;
+        band.frequency.setValueAtTime(hz2(startHz), now + delay);
+        band.frequency.exponentialRampToValueAtTime(hz2(endHz), now + delay + length);
+        src.connect(band);
+        voice(src, band, delay, length, level, attack, Math.random() * src.buffer.duration);
+      }
+      switch (name) {
+        case "doorbell":
+          for (const f of [330, 665, 1003]) tone(0, 0.8, f, f, 0.05);
+          break;
+        case "organ":
+          for (const [multiple, level] of [[1, 0.16], [2, 0.054], [3, 0.02]]) {
+            const f = 440 * multiple;
+            tone(0, 0.96, f, f, level);
+          }
+          break;
+        case "pick":
+          sweep(0, 0.12, 860, 2870, 0.21, 0.032);
+          sweep(0.064, 0.09, 3600, 1900, 0.17);
+          break;
+        case "turn":
+          sweep(0, 0.16, 1650, 4e3, 0.15, 0.052);
+          sweep(0.109, 0.14, 2670, 600, 0.25);
+          break;
+        case "lay":
+          sweep(0, 0.21, 2100, 340, 0.21, 0.035);
+          tone(0.035, 0.16, 195, 75, 0.072);
+          sweep(0.106, 0.095, 3200, 1200, 0.095);
+          break;
+        case "gust":
+          sweep(0, 1.8, 230, 840, 0.3, 0.81, 0.68);
+          sweep(0.15, 1.65, 2900, 670, 0.11, 0.71, 1.3);
+          sweep(0.2, 1.4, 460, 830, 0.22, 0.63, 13);
+          for (const at of [0.69, 0.82, 1.01, 1.22]) sweep(at, 0.19, 2500, 730, 0.21);
+          break;
+        case "miss":
+          tone(0, 0.2, 188, 69, 0.11, "triangle");
+          sweep(0, 0.13, 560, 170, 0.22);
+          break;
+        case "shine":
+          tone(0, 0.34, root * 4, root * 4, 0.057);
+          tone(0.082, 0.42, root * 6, root * 6, 0.042);
+          break;
+        case "brim":
+          sweep(0, 0.14, 1130, 390, 0.23, 0.035);
+          tone(0.067, 0.13, 296, 176, 0.075, "triangle");
+          break;
+        case "brush":
+          sweep(0, 0.17, 3900, 670, 0.17, 0.03, 0.75);
+          break;
+        case "comb":
+          for (let i = 0; i < 7; i++) {
+            sweep(i * 0.023, 0.042, 2200 + i * 186, 1060, 0.15, 2e-3, 1.9);
+          }
+          break;
+        case "slide":
+          sweep(0, 0.23, 370, 2790, 0.19, 0.072, 1.6);
+          sweep(0.144, 0.08, 1480, 820, 0.19);
+          break;
+        case "button":
+          tone(0, 0.065, 790, 670, 0.058, "triangle");
+          tone(0.049, 0.086, 1350, 1200, 0.069);
+          sweep(0.048, 0.074, 3900, 1900, 0.18);
+          break;
+        case "sole":
+          sweep(0, 0.17, 700, 220, 0.12, 0.04);
+          tone(0.045, 0.11, 298, 471, 0.044, "triangle");
+          tone(0.124, 0.24, 423, 128, 0.052, "triangle");
+          break;
+        case "tick":
+          tone(0, 0.081, 940, 774, 0.039);
+          sweep(0, 0.057, 2050, 900, 0.095);
+          break;
+        case "win":
+          [0, 4, 7, 9, 14].forEach((n, i) => {
+            const f = root * 2 ** (n / 12);
+            tone(i * 0.048, 0.65, f, f, 0.058, "triangle");
+          });
+          break;
+        case "timeout":
+          tone(0, 0.155, 393, 366, 0.075, "triangle");
+          tone(0.13, 0.48, 349, 147, 0.091, "triangle");
+          break;
+      }
+    };
+  }
+
   // src/minigames/park/papers.js
   var sheets = [
     {
@@ -6898,7 +7462,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       <button class="btn primary onward">继续 <kbd>空格</kbd></button>
     </div>
   </section>`;
-  var css = `
+  var css2 = `
 .warmth,.paper-tags span {position:absolute;pointer-events:none;color:var(--paper);background:#151929f2;
   border:1px solid #d7b16d;box-shadow:0 .3cqw #140f1c8a}
 .warmth {display:flex;align-items:center;gap:1.25cqw;left:40%;top:3.5%;padding:.75cqw 1.45cqw;font-size:1.44cqw}
@@ -6921,8 +7485,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .paper-controls .instruction {height:3.32cqw;font-size:1.63cqw;line-height:1.45;color:#ffebc4}
 .paper-controls .keys {font-size:1.27cqw;color:#dbc9b0;margin-top:1.07cqw}
 .wind .msg {margin-top:.55cqw}`;
-  function mount(host) {
-    const field = stage(host, "昨夜，苏比用三份旧报纸御寒", content, css);
+  function mount2(host) {
+    const field = stage(host, "昨夜，苏比用三份旧报纸御寒", content, css2);
     const { find, canvas, on, run } = field;
     const fx = createFoley(host.sound, host.signal);
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -7141,7 +7705,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const { x, y } = tasks[i];
     return { x, y: i === 4 ? y + Math.min(2, Math.round(state.buttons * 3)) * 13 : y };
   }
-  function hit(state, { x, y }) {
+  function hit2(state, { x, y }) {
     const inside = (l, t2, r, b) => x >= l && y >= t2 && x <= r && y <= b;
     if (state.buttons < 1 && inside(154, 179, 199, 222)) return 4;
     if (state.tie < 1 && inside(158, 140, 213, 184)) return 2;
@@ -7204,7 +7768,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       <button class="btn primary action"></button>
     </div>
   </section>`;
-  var css2 = `
+  var css3 = `
 .valet {position:absolute;right:3%;top:14.2%;width:31.6%;height:66%;padding:1.8cqw 2.12cqw;
   color:#fff6de;background:linear-gradient(145deg,#302436fa,#151729 48%,#1f1a29f7);
   border:.18cqw solid #f6c979;box-shadow:0 0 0 .38cqw #301c25,0 1.2cqw 1.5cqw #100d1b70,
@@ -7326,11 +7890,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   }
 
   // src/minigames/restaurant.js
-  function mount2(host) {
+  function mount3(host) {
     const field = stage({ ...host, skip: () => {
       if (view.phase === "door") finish();
       else host.skip();
-    } }, "对着玻璃整理仪表，每项 20 分", content2, css2);
+    } }, "对着玻璃整理仪表，每项 20 分", content2, css3);
     const { canvas, find, on, run } = field;
     const fx = createFoley(host.sound, host.signal);
     const clock = find(".clockface"), number = find(".clockface strong"), hand2 = find(".clockface .hand");
@@ -7489,7 +8053,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     touch(field, {
       start(pos) {
         if (!playing()) return false;
-        const i = hit(view.state, pos);
+        const i = hit2(view.state, pos);
         if (i < 0) return false;
         choose2(i);
         if (i === 4 && Math.abs(pos.y - target(view.state, 4).y) > 9) {
@@ -7508,13 +8072,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         move2(pos);
         const { index, value, base } = drag;
         clear();
-        if (index === 4 && hit(view.state, pos) !== 4) return;
+        if (index === 4 && hit2(view.state, pos) !== 4) return;
         apply(index, index === 4 ? nextButton(base) : value);
       },
       cancel: clear,
       hover(pos) {
         if (!playing()) return;
-        view.over = pos ? hit(view.state, pos) : -1;
+        view.over = pos ? hit2(view.state, pos) : -1;
         canvas.style.cursor = view.over < 0 ? "default" : view.over === 4 ? "pointer" : "grab";
       }
     });
@@ -7567,299 +8131,6 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       view.flashes = view.flashes.filter((f) => t2 - f.time < 0.75);
       feedback(c, t2, view);
     }, input);
-  }
-
-  // src/minigames/window.js
-  var origin = { x: 100, y: 154 };
-  var glass2 = { left: 259, right: 341, top: 89, bottom: 135 };
-  var flight = 1.12;
-  var gravity = 325;
-  function trajectory(angle, power, seconds = flight) {
-    const a = angle * Math.PI / 180, speed = power * 3.2;
-    return {
-      x: origin.x + speed * Math.cos(a) * seconds,
-      y: origin.y - speed * Math.sin(a) * seconds + gravity * seconds ** 2 / 2
-    };
-  }
-  function hit2({ x, y }) {
-    return x >= glass2.left && x <= glass2.right && y >= glass2.top && y <= glass2.bottom;
-  }
-  function advice({ x, y }) {
-    if (y > glass2.bottom && x < glass2.left) return "还差一点儿才够得着橱窗，再用点力。";
-    if (y < glass2.top && x > glass2.right) return "扔过头了，减小一点力度。";
-    if (y > glass2.bottom) return "扔低了，把角度调高些，或多用点力。";
-    if (y < glass2.top) return "扔高了，把角度调低些，或少用点力。";
-    return x < glass2.left ? "落点偏左，把角度调低些。" : "落点偏右，把角度调高些。";
-  }
-  var controls = `
-  <div class="deck aim">
-    <div class="row">
-      <div class="msg" role="status"></div>
-      <div class="push note"><kbd>↑</kbd> <kbd>↓</kbd> 角度　<kbd>←</kbd> <kbd>→</kbd> 力度</div>
-    </div>
-    <div class="row adjust">
-      <span>角度</span><button aria-label="减小角度" data-step="down">−</button>
-      <b class="angle"></b><button aria-label="增大角度" data-step="up">＋</button>
-      <span>力度</span><button aria-label="减小力度" data-step="left">−</button>
-      <b class="power"></b><button aria-label="增大力度" data-step="right">＋</button>
-      <button class="btn primary push">投掷<kbd>空格</kbd></button>
-    </div>
-  </div>`;
-  var css3 = `
-.episode .aim .adjust {margin-top:.86cqw;gap:.7cqw}
-.episode .aim .adjust b {width:6.2cqw;text-align:center;font-family:Georgia,serif;letter-spacing:0}
-.episode .aim .adjust span {color:var(--gold);margin-right:.6cqw}
-.episode .aim .adjust span:nth-of-type(2) {margin-left:4.3cqw}
-.episode .aim [data-step] {width:4.3cqw;height:3.8cqw;border:1px solid #967352;background:#282b41;font:bold 1.9cqw Georgia}
-.episode .aim .primary {width:19cqw}
-`;
-  function stone(ctx2, x, y) {
-    ctx2.save();
-    ctx2.translate(Math.round(x), Math.round(y));
-    ctx2.fillStyle = "#17152b";
-    ctx2.fillRect(-5, -2, 10, 5);
-    ctx2.fillRect(-3, -4, 6, 8);
-    ctx2.fillStyle = "#897d79";
-    ctx2.fillRect(-4, -1, 8, 3);
-    ctx2.fillRect(-2, -3, 5, 5);
-    ctx2.fillStyle = "#e2c5a1";
-    ctx2.fillRect(-2, -3, 4, 1);
-    ctx2.fillRect(-3, -2, 2, 2);
-    ctx2.restore();
-  }
-  function sight(ctx2, t2) {
-    const gap = 3 + Math.round(Math.sin(t2 * 4));
-    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
-      ctx2.save();
-      ctx2.translate(300 + sx * (41 + gap), 112 + sy * (23 + gap));
-      ctx2.scale(-sx, -sy);
-      ctx2.fillStyle = "#26192a";
-      ctx2.fillRect(-1, -1, 12, 4);
-      ctx2.fillRect(-1, -1, 4, 12);
-      ctx2.fillStyle = "#ffdb75";
-      ctx2.fillRect(0, 0, 10, 2);
-      ctx2.fillRect(0, 0, 2, 10);
-      ctx2.restore();
-    }
-    ctx2.fillStyle = "#fff2ac";
-    ctx2.fillRect(299, 107, 2, 10);
-    ctx2.fillRect(295, 111, 10, 2);
-  }
-  function shard(point2, i, age2) {
-    const vx = Math.sin(i * 5) * (20 + i % 11 * 9), vy = -(i * 29 % 103);
-    const floor = 155 + i % 5 * 3, speed = Math.sqrt(vy * vy + 660 * (floor - point2.y));
-    const land = (speed - vy) / 330, rebound = speed * (0.18 + i % 4 * 0.055);
-    const after = clamp2(age2 - land, 0, rebound / 165);
-    return {
-      x: point2.x + vx * (Math.min(age2, land) + after * 0.48),
-      y: age2 < land ? point2.y + vy * age2 + 165 * age2 * age2 : floor - rebound * after + 165 * after * after,
-      settled: age2 >= land + rebound / 165
-    };
-  }
-  function fragments(ctx2, point2, age2) {
-    for (let i = 0; i < 35; i++) {
-      const p = shard(point2, i, age2), x = Math.round(p.x), y = Math.round(p.y);
-      const tilt = Math.round(Math.sin(i + age2 * 18));
-      ctx2.fillStyle = ["#fbffff", "#99dbed", "#c3ebff"][(i + Math.floor(age2 * 9)) % 3];
-      ctx2.fillRect(x, y, 2 + i % 3, p.settled ? 1 : 2);
-      if (!p.settled) {
-        ctx2.fillRect(x + 1 + tilt, y - 2, 1, 2);
-        ctx2.fillRect(x + 1 - tilt, y + 2, 1, 1);
-      } else if (i % 6 === 0 && Math.sin(age2 * 16 + i) > 0.72) {
-        ctx2.fillRect(x - 2, y, 7, 1);
-        ctx2.fillRect(x + 1, y - 3, 1, 7);
-      }
-    }
-  }
-  function witness(ctx2, t2, age2) {
-    const startle = clamp2(age2 / 0.35, 0, 1), retreat = clamp2((age2 - 0.35) / 0.6, 0, 1);
-    const jump = Math.sin(Math.PI * startle);
-    ctx2.save();
-    ctx2.translate(388 + Math.round(12 * startle + 27 * retreat), 180);
-    ctx2.fillStyle = "#0c0a1c80";
-    ctx2.fillRect(-14, -2, 28, 4);
-    ctx2.translate(0, -Math.round(jump * 10));
-    ctx2.scale(2, 2);
-    drawActor(
-      ctx2,
-      "gent",
-      0,
-      0,
-      "left",
-      retreat > 0 && retreat < 1 ? 1 + Math.floor(age2 * 9) % 2 : 0,
-      t2,
-      false,
-      age2 > 0 ? { noShadow: true, hatLift: jump * 4, hand: [5, -17] } : { noShadow: true }
-    );
-    if (age2 > 0.04 && age2 < 0.72) {
-      ctx2.fillStyle = "#ffe190";
-      ctx2.fillRect(-12, -38, 2, 5);
-      ctx2.fillRect(-12, -32, 2, 2);
-    }
-    ctx2.restore();
-  }
-  function mount3(host) {
-    const { find, canvas, on, run } = stage(host, "用石头砸碎商店的橱窗玻璃", controls, css3);
-    const message = find(".msg"), fire = find(".primary");
-    const hint2 = "向左下方拖动，瞄准后松手。也可用按钮微调。";
-    const knobs = [...host.root.querySelectorAll("[data-step]"), fire];
-    let angle = 45, power = 71, phase = "aim", age2 = 0, drag = null, shots2 = 0;
-    let impact2;
-    canvas.style.cursor = "crosshair";
-    function update() {
-      find(".angle").textContent = angle + "°";
-      find(".power").textContent = power + "%";
-      message.textContent = drag?.ready ? "把金色方块对准橱窗，再松手。" : hint2;
-    }
-    update();
-    function adjust(dir) {
-      if (phase !== "aim" || drag) return;
-      angle = clamp2(angle + (dir === "up" ? 2 : dir === "down" ? -2 : 0), 28, 67);
-      power = clamp2(power + (dir === "right" ? 2 : dir === "left" ? -2 : 0), 55, 100);
-      update();
-    }
-    function launch() {
-      if (phase !== "aim" || drag) return;
-      age2 = 0;
-      phase = "flight";
-      shots2++;
-      knobs.forEach((b) => b.disabled = true);
-      host.sound.play("step");
-      message.textContent = "石头朝橱窗飞去。";
-    }
-    for (const button of knobs) {
-      on(button, "click", button === fire ? launch : () => adjust(button.dataset.step));
-    }
-    on(canvas, "pointerdown", (e) => {
-      if (phase !== "aim" || drag || e.button !== 0) return;
-      const b = canvas.getBoundingClientRect();
-      const scale = 480 / b.width;
-      drag = {
-        id: e.pointerId,
-        x: e.clientX,
-        y: e.clientY,
-        scale,
-        angle,
-        power,
-        startX: (e.clientX - b.left) * scale,
-        startY: (e.clientY - b.top) * scale
-      };
-      canvas.setPointerCapture(e.pointerId);
-    });
-    function pull(e) {
-      if (e.pointerId !== drag?.id) return;
-      const dx = (drag.x - e.clientX) * drag.scale, dy = (e.clientY - drag.y) * drag.scale;
-      drag.ready = dx > 3 && dy > 3 && Math.hypot(dx, dy) > 12;
-      drag.dx = dx;
-      drag.dy = dy;
-      if (!drag.ready) {
-        angle = drag.angle;
-        power = drag.power;
-      } else {
-        angle = clamp2(Math.round(Math.atan2(dy, dx) * 180 / Math.PI), 28, 67);
-        power = clamp2(Math.round(Math.hypot(dx, dy) * 1.5), 55, 100);
-      }
-      update();
-    }
-    function resetDrag() {
-      if (!drag) return;
-      angle = drag.angle;
-      power = drag.power;
-      drag = null;
-      update();
-    }
-    on(canvas, "pointermove", pull);
-    on(canvas, "pointerup", (e) => {
-      if (e.pointerId !== drag?.id) return;
-      pull(e);
-      const ready = drag.ready;
-      drag = null;
-      if (ready) launch();
-    });
-    on(canvas, "lostpointercapture", resetDrag);
-    on(window, "blur", resetDrag);
-    function frame3(ctx2, t2, dt) {
-      age2 += dt;
-      if (phase === "flight") {
-        impact2 = trajectory(angle, power, Math.min(age2, flight));
-        if (age2 >= flight || impact2.y >= 186) {
-          phase = hit2(impact2) ? "broken" : "miss";
-          age2 = 0;
-          if (phase === "broken") host.impact?.(shots2);
-          host.sound.play(phase === "broken" ? "glass" : "fall");
-          message.textContent = phase === "broken" ? "玻璃碎了一地。" : advice(impact2);
-        }
-      } else if (phase === "miss" && age2 > 0.64) {
-        phase = "aim";
-        knobs.forEach((b) => b.disabled = false);
-      } else if (phase === "broken" && age2 > 1.42) {
-        host.complete({ shots: shots2 });
-        return;
-      }
-      drawStreet(ctx2, "window", t2, { brokenWindow: phase === "broken" });
-      witness(ctx2, t2, phase === "broken" ? age2 : 0);
-      if (phase !== "broken") sight(ctx2, t2);
-      const throwing = phase === "flight" && age2 < 0.32;
-      ctx2.save();
-      ctx2.translate(throwing ? 89 : 84, 181);
-      ctx2.scale(2, 2);
-      const hand2 = throwing ? [10 + 3 * Math.sin(age2 * 10), -13 - 6 * Math.sin(age2 * 10)] : [8, -13];
-      drawActor(ctx2, "soapy", 0, 0, "right", throwing ? 1 : 0, t2, false, throwing || phase === "aim" ? { hand: hand2 } : null);
-      ctx2.restore();
-      if (phase === "aim") {
-        const end = trajectory(angle, power);
-        for (let i = 1; i < 22; i++) {
-          const p = trajectory(angle, power, (i + t2 * 2 % 1) * flight / 22);
-          if (p.y > 186) break;
-          const x2 = Math.round(p.x), y2 = Math.round(p.y);
-          ctx2.fillStyle = "#1613279c";
-          ctx2.fillRect(x2 - 1, y2 - 1, 4, 4);
-          ctx2.fillStyle = i > 17 ? "#ffe6a8b0" : "#ffe6a8";
-          ctx2.fillRect(x2, y2, 2, 2);
-        }
-        const x = Math.round(end.x), y = Math.min(186, Math.round(end.y));
-        ctx2.fillStyle = "#241c2c";
-        ctx2.fillRect(x - 4, y - 4, 9, 9);
-        ctx2.fillStyle = "#ffcd73";
-        ctx2.fillRect(x - 3, y - 3, 7, 7);
-        ctx2.fillStyle = "#392739";
-        ctx2.fillRect(x - 1, y - 1, 3, 3);
-        stone(ctx2, origin.x, origin.y);
-        if (drag?.ready) {
-          const n = Math.ceil(Math.hypot(drag.dx, drag.dy) / 4);
-          for (let i = 0; i <= n; i++) {
-            const px = Math.round(drag.startX - drag.dx * i / n), py = Math.round(drag.startY + drag.dy * i / n);
-            ctx2.fillStyle = "#211728";
-            ctx2.fillRect(px - 1, py - 1, 4, 4);
-            ctx2.fillStyle = "#ffca72";
-            ctx2.fillRect(px, py, 2, 2);
-          }
-          stone(ctx2, drag.startX - drag.dx, drag.startY + drag.dy);
-        }
-      } else if (phase === "flight") {
-        for (let i = 1; i <= 4; i++) {
-          const p = trajectory(angle, power, Math.max(0, age2 - i * 0.018));
-          ctx2.fillStyle = ["", "#ffe3aa99", "#ffe3aa66", "#ffe3aa44", "#ffe3aa22"][i];
-          ctx2.fillRect(Math.round(p.x), Math.round(p.y), 5 - i, 5 - i);
-        }
-        stone(ctx2, impact2.x, impact2.y);
-      } else if (phase === "broken") {
-        if (age2 < 0.08) {
-          ctx2.fillStyle = "#f5ffffad";
-          ctx2.fillRect(259, 89, 83, 47);
-        }
-        fragments(ctx2, impact2, age2);
-      } else {
-        const bounce = Math.abs(Math.sin(age2 * 9)) * (1 - age2 / 0.65);
-        stone(ctx2, impact2.x + age2 * 19, Math.min(186, impact2.y + 350 * age2 * age2) - bounce * 10);
-      }
-    }
-    return run(frame3, (key, confirm) => {
-      if (confirm) launch();
-      else if (key.startsWith("arrow")) adjust(key.slice(5));
-      else return false;
-      return true;
-    });
   }
 
   // src/minigames/diner/table.js
@@ -8440,6 +8711,131 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     });
   }
 
+  // src/minigames/diner/wash.js
+  var spots = [
+    [[-24, -9], [14, -22], [14, 17]],
+    [[0, 0], [-29, 17], [28, -12]],
+    [[-14, -23], [24, 7], [-9, 25]]
+  ];
+  var controls3 = `<div class="deck wash"><div class="row">
+  <b aria-live="polite"></b><span class="msg">点按或划过污渍，擦净三个盘子</span>
+  <button class="btn primary push">擦洗一处 <kbd>空格</kbd></button>
+</div></div>`;
+  function wash(host) {
+    const { find, on, canvas, run } = stage(host, "替伙计洗碗，换一顿热饭", controls3, "", "热汤的价钱");
+    const status = find(".wash b"), message = find(".msg");
+    let count = 0, marks = spots[0].slice(), wait = 0, drag, foam;
+    const update = () => {
+      status.textContent = "洗净　" + count + " / 3";
+    };
+    update();
+    function scrub(i) {
+      if (wait || i < 0 || !marks.length) return;
+      const [x, y] = marks.splice(i, 1)[0];
+      foam = { x, y, age: 0 };
+      host.sound.play("bite");
+      if (!marks.length) {
+        count++;
+        update();
+        wait = 0.65;
+        host.sound.play("confirm");
+        message.textContent = count === 3 ? "干干净净！汤和煎饼都上桌了。" : "洗好了，再换一只。";
+      }
+    }
+    function wipe(e) {
+      if (e.pointerId !== drag || wait) return;
+      const b = canvas.getBoundingClientRect();
+      const x = (e.clientX - b.left) * 480 / b.width - 240, y = (e.clientY - b.top) * 270 / b.height - 125;
+      scrub(marks.findIndex(([u, v]) => Math.hypot(x - u, y - v) < 17));
+    }
+    on(canvas, "pointerdown", (e) => {
+      if (e.button !== 0 || drag !== void 0) return;
+      drag = e.pointerId;
+      canvas.setPointerCapture(drag);
+      wipe(e);
+    });
+    on(canvas, "pointermove", wipe);
+    on(canvas, "lostpointercapture", () => {
+      drag = void 0;
+    });
+    on(canvas, "pointerup", () => {
+      drag = void 0;
+    });
+    on(find(".wash button"), "click", () => scrub(0));
+    canvas.style.cursor = "crosshair";
+    function frame3(c, t2, dt) {
+      if (wait) {
+        wait = Math.max(0, wait - dt);
+        if (!wait) {
+          if (count === 3) return host.complete({ washed: count });
+          marks = spots[count].slice();
+          message.textContent = "点按或划过污渍，擦净三个盘子";
+        }
+      }
+      const { box, oval: oval2, glow, path } = brushes2(c);
+      drawDining(c, t2);
+      box("#1a102576", 0, 0, 480, 270);
+      for (let i = 0; i < 8; i++) {
+        const y = 84 + i * 24;
+        box("#371e2d", 0, y, 480, 24);
+        box(i % 2 ? "#804039" : "#914535", 0, y + 2, 480, 21);
+        for (let j = 0; j < 17; j++) box(j % 2 ? "#b05e3c" : "#6f3430", (i * 37 + j * 73) % 475, y + 4 + j % 16, 7 + j * 2);
+      }
+      for (const [r, color] of [[137, "#251b2d"], [134, "#a04c31"], [129, "#f9bf70"], [125, "#633438"], [120, "#244557"], [112, "#407185"]])
+        oval2(color, 240, 131, r, Math.round(r * 0.63));
+      for (let i = 0; i < 38; i++) {
+        const x = 240 + Math.sin(i * 17 + t2 * 0.32) * (89 + i % 16), y = 132 + Math.cos(i * 17 + t2 * 0.32) * (51 + i % 9);
+        oval2("#81bdc5", x, y, 3 + i % 3);
+        oval2("#457f94", x, y, 2 + i % 3);
+        box("#d8efdb", x - 2, y - 2, 2);
+      }
+      for (let i = 0; i < count; i++) {
+        const y = 166 - 9 * i;
+        oval2("#301d32", 421, y + 5, 34, 12);
+        oval2("#b8a997", 421, y + 2, 33, 12);
+        oval2("#fff1c5", 421, y, 34, 12);
+        oval2("#c4b5a3", 421, y, 25, 8);
+        oval2("#f8dfb8", 421, y + 1, 23, 7);
+      }
+      oval2("#18334795", 241, 131, 65, 63);
+      for (const [r, color] of [[62, "#38263c"], [60, "#cdbdad"], [58, "#ffedc1"], [54, "#347b82"], [52, "#ffe7bc"], [44, "#ceac8d"], [42, "#f7d9ae"]])
+        oval2(color, 240, 125, r);
+      for (const [x, y] of marks) {
+        oval2("#963e27", 240 + x, 125 + y, 10, 6);
+        oval2("#ae5630", 235 + x, 121 + y, 5, 6);
+        oval2("#713137", 245 + x, 128 + y, 4, 3);
+        oval2("#dd8032", 240 + x, 124 + y, 5, 2);
+        oval2("#aa4624", 250 + x, 117 + y, 2);
+        box("#6c3631", 229 + x, 132 + y, 3, 2);
+      }
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3;
+        oval2("#42767a", 240 + 48 * Math.cos(a), 125 + 48 * Math.sin(a), 2);
+      }
+      if (foam && foam.age < 0.55) {
+        const f = foam.age += dt;
+        for (let i = 0; i < 12; i++) oval2(
+          "#fff8e0",
+          240 + foam.x + Math.sin(i * 9) * (4 + f * 23),
+          125 + foam.y + Math.cos(i * 9) * (4 + f * 22) - f * 24,
+          Math.max(1, Math.round(4 - 7 * f))
+        );
+      }
+      if (wait) {
+        glow("#fff3b480", 240, 125, 78);
+        for (const x of [199, 275]) {
+          const y = x === 199 ? 98 : 156;
+          path("#ffffff", [x - 7, y, x + 7, y]);
+          path("#ffffff", [x, y - 8, x, y + 8]);
+        }
+      }
+    }
+    return run(frame3, (_, confirm) => {
+      if (confirm) scrub(0);
+      return confirm;
+    });
+  }
+
   // src/minigames/lady.js
   var directions = [
     ["姑娘", "您要问路吗？"],
@@ -8723,7 +9119,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   var instructions = "白线滑进金色区域时，按对应的方向键或空格。";
   var measure = 120 / 112;
   var target3 = 0.76;
-  var controls3 = `
+  var controls4 = `
   <div class="bill"><span>街头加演</span><strong></strong><div class="upcoming"></div></div>
   <div class="deck dance">
     <div class="row"><b class="count"></b><span class="msg" role="status"></span>
@@ -8804,7 +9200,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     sparkle(c, 300 + (kick ? sign * 21 : 0), move2 === 1 ? 101 : 162, age2, 28);
   }
   function mount6(host) {
-    const { find, on, run } = stage(host, "装醉闹一场，引起警察的注意", controls3, css6);
+    const { find, on, run } = stage(host, "装醉闹一场，引起警察的注意", controls4, css6);
     const fx = createFoley(host.sound, host.signal);
     const buttons = steps.map((_, i) => find(".move" + i));
     const message = find(".msg"), cursor = find(".rail em"), zone = find(".rail i");
@@ -8899,7 +9295,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const result = gap < 1 ? "caught" : gap > 3 ? "lost" : pos === goal && gap <= 2 ? "win" : "walk";
     return { pos, gap, turn: state.turn + 1, result };
   }
-  var controls4 = `
+  var controls5 = `
   <aside class="forecast"><span>拿雪茄的先生</span><b></b><p></p></aside>
   <div class="deck chase">
     <div class="row"><b class="distance"></b><span class="msg push" role="status"></span></div>
@@ -8963,7 +9359,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
   }
   function mount7(host) {
-    const { find, on, run } = stage(host, "拿走绸伞，把那位先生引到警察跟前", controls4, css7);
+    const { find, on, run } = stage(host, "拿走绸伞，把那位先生引到警察跟前", controls5, css7);
     const fx = createFoley(host.sound, host.signal);
     const single = find(".single"), double = find(".double"), tap = find(".tap");
     let state = start(), prev = state, phase = "ready", age2 = 0, tapped = false, tries = 0;
@@ -9051,7 +9447,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   var pitches = [62, 64, 66, 69, 73];
   var phrases = [[1, 3, 4], [5, 4, 3, 2], [4, 5, 4, 3, 1]];
   var colors = ["#ffbb90", "#ffe399", "#9fe7d5", "#a4cffb", "#e1abff"];
-  var controls5 = `
+  var controls6 = `
   <div class="deck hymn">
     <div class="row">
       <b class="phrase"></b><span class="msg" role="status"></span>
@@ -9110,7 +9506,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
   }
   function mount8(host) {
-    const { find, on, run } = stage(host, "跟着琴声，在心里哼这首赞美诗", controls5, css8);
+    const { find, on, run } = stage(host, "跟着琴声，在心里哼这首赞美诗", controls6, css8);
     const fx = createFoley(host.sound, host.signal);
     const keys2 = pitches.map((_, i) => find(".key" + (i + 1)));
     const msg = find(".msg"), hint2 = find(".hint"), again = find(".again");
@@ -9231,7 +9627,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   }
 
   // src/minigames/index.js
-  var registry = { park: mount, restaurant: mount2, window: mount3, diner: mount4, lady: mount5, theater: mount6, umbrella: mount7, church: mount8 };
+  var registry = { park: mount2, restaurant: mount3, window: mount, diner: mount4, lady: mount5, theater: mount6, umbrella: mount7, church: mount8 };
   var active = /* @__PURE__ */ new WeakMap();
   function runCleanup(cleanup) {
     if (!cleanup) return;
@@ -9242,7 +9638,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       report(error);
     }
   }
-  function startMinigame(id, { root, sound: sound2, onComplete, onSkip, onCancel, onError, onImpact }) {
+  function startMinigame(id, { root, sound: sound2, onComplete, onSkip, onCancel, onError, onImpact, variant }) {
     const controller = new AbortController();
     let container, cleanup, pending;
     let mounting = false, finished = false;
@@ -9276,7 +9672,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       fail(new Error(`未注册的小游戏：${id}`));
       return dispose2;
     }
-    const mount9 = registry[id];
+    const mount9 = id === "diner" && variant === "wash" ? wash : registry[id];
     if (mount9 === null) {
       finish(onSkip);
       return dispose2;
@@ -9325,7 +9721,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       else if (lines2 === room.before || lines2 === room.after || cue === "take") mood = "proud";
       else if (["away", "stop"].includes(cue)) mood = "awkward";
     } else if (speaker === "小男孩" && !["parents", "door"].includes(cue)) mood = "hurt";
-    else if (role === "judge" || role === "cop") mood = cue === "salute" ? "happy" : cue === "stop" ? "proud" : "stern";
+    else if (role === "judge" || role === "cop") mood = cue === "salute" || cue === "offer" ? "happy" : cue === "stop" ? "proud" : "stern";
     else if (role === "gent" && cue === "take") mood = index ? "awkward" : "angry";
     else if (role === "lady" || role === "boy") mood = "happy";
     else if (role === "waiter" && lines2 === room.after) mood = "angry";
@@ -9639,7 +10035,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       if (spotIds.includes(id)) {
         const [key] = corners[game2.room.id][spotIds.indexOf(id)];
         const seen2 = game2.state.found?.includes(key);
-        const duck2 = key === "duck" && game2.done && !game2.state.secrets?.includes("duck");
+        const duck2 = key === "duck" && game2.done && !kind(game2.state, "restaurant") && !game2.state.secrets?.includes("duck");
         return `<button class="glint ${seen2 && !duck2 ? "seen" : ""}" data-go="${id}" title="${label}" aria-label="${label}"
         style="left:${x / 4.8}%;top:${(y - 12) / 2.7}%"><i></i></button>`;
       }
@@ -9647,13 +10043,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       return `<button class="mark ${gate ? "gate" : id === "npc" ? "side" : ""}" data-go="${id}" title="${label}" aria-label="${label}" style="left:${x / 4.8}%;top:${(y - (gate ? 0 : 8)) / 2.7}%"><i>${sign}</i></button>`;
     }).join("");
     const planned = game2.state.chapter > 0 || game2.done;
-    const thoughts = ["这张长椅，今晚上可真不肯留客。", "坐下以后，谁还看得见我的鞋呢？", "这回他总该跑过来了吧。", "我只想要张能睡到早晨的床。", "他分明看见我了。", "怎么，连犯个错也这么难？", "走慢点。别又只剩我一个人。", "这句琴声，我会哼。"];
+    const thoughts = ["这张长椅，今晚上可真不肯留客。", "坐下以后，谁还看得见我的鞋呢？", "这块石头，倒是正合手。", "也许我有别的办法付账。", "该怎么开口呢？", "这阵琴声，倒有几分耳熟。", "这把伞到底是谁的？", "这句琴声，我会哼。"];
     if (side) return `<section class="hud"><b>${sidePlace(game2)}</b><time>支线</time>
     <p>${side === "shop" ? "五分一张，九点停售" : "送男孩回家，找两盏灯下的蓝门"}</p></section>
     <nav class="hudnav">${side === "shop" ? shortcut("street", "返回街区", "") : ""}${shortcut("pause", "菜单", "Esc")}</nav>
     ${icons2}<div id="hint"></div>`;
     return `<section class="hud"><b>${game2.room.place}</b><time>${game2.chapter.time}</time><p>${game2.goal}</p>
-    ${planned ? `<div class="purpose">${oldGoal}</div>` : ""}</section>
+    ${planned ? `<div class="purpose">${changed(game2.state) ? "天越来越冷了，得找个地方过冬。" : oldGoal}</div>` : ""}</section>
     <nav class="hudnav">${shortcut("map", "地图", "M")}${shortcut("journal", "手记", "J")}${shortcut("bag", "随身物品", "I")}${shortcut("pause", "菜单", "Esc")}</nav>
     ${icons2}
     ${!game2.done ? `<aside class="murmur">${game2.location === 2 && lead(game2.state) || thoughts[game2.location]}</aside>` : ""}
@@ -9669,8 +10065,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const [speaker] = game2.line;
     const who = portraitFor(game2);
     const memory = ["memory", "merchant", "friends"].includes(game2.cue);
-    const name = speaker || (memory ? "往事" : sidePlace(game2));
-    const where = game2.room.id === "court" ? game2.room.time + "，" + game2.room.place : memory ? "回忆" : speaker ? sidePlace(game2) : game2.room.time;
+    const name = speaker || (memory ? "往事" : game2.cue === "morning" ? "街角小饭馆" : sidePlace(game2));
+    const where = game2.cue === "morning" ? "第二天清晨" : game2.room.id === "court" ? game2.room.time + "，" + game2.room.place : memory ? "回忆" : speaker ? sidePlace(game2) : game2.room.time;
     host.innerHTML = `<div class="talk-area" data-do="next" role="button" tabindex="0" aria-label="继续">
     <article class="talk" aria-live="polite">
       ${who ? '<div class="head"><canvas width="48" height="48" aria-hidden="true"></canvas></div>' : ""}
@@ -9718,24 +10114,40 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function failed() {
     return '<div class="veil">' + panel("小游戏未能启动", `<p>可以重新加载，也可以跳过这一关，继续看故事。</p><div class="actions">${btn("retry", "重试")}${btn("skip", "跳过这一关", true)}</div>`, "", false) + "</div>";
   }
+  var changed = (s) => s && Object.keys(routes).some((id) => peaceful(s, id));
+  function routeChoice(g) {
+    const r = routes[g.room.id];
+    return `<section class="crossroads paths" aria-label="选择接下来的行动">
+    <h2>${r.title}</h2><p>${r.prompt}</p>
+    <div class="actions">${[r.original, r.peaceful, r.pass].filter(Boolean).map((label, i) => btn("route" + i, "<kbd>" + (i + 1) + "</kbd> " + label)).join("")}</div>
+    <button class="rethink" data-do="rethink">再想想　Esc</button>
+    <small>选择后继续剧情　·　小游戏里的「仅跳过操作」仍会执行所选行动</small>
+  </section>`;
+  }
+  function graceEnding(unlocked2) {
+    const [kind2, title2, copy] = endings.grace;
+    return `<section class="branch-end"><article><small>✦　${kind2}　✦</small><h2>${title2}</h2>
+    <p>${copy}</p><div class="actions">${btn("review", "回看这一夜", true)}${btn("collection", "结局图鉴")}
+    ${unlocked2 ? btn("arcade", "小游戏选关") : ""}${btn("home", "返回标题")}</div></article></section>`;
+  }
   function crossroads(g) {
     const [title2, note, options] = choices[g.question];
     return `<section class="crossroads"><h2>${title2}</h2><p>${note}</p>
     <div class="actions">${options.map((label, i) => btn("choose" + i, "<kbd>" + (i + 1) + "</kbd> " + label, !i)).join("")}</div></section>`;
   }
   function epilogue(g) {
-    const id = g.state.side, [kind, title2, copy] = endings[id];
-    return `<section class="branch-end"><article><small>✦　${kind}　✦</small><h2>${title2}</h2>
+    const id = g.state.side, [kind2, title2, copy] = endings[id];
+    return `<section class="branch-end"><article><small>✦　${kind2}　✦</small><h2>${title2}</h2>
     <p>${copy}</p><div class="actions">${btn("fork", id === "trade" ? "回到教堂外" : "回到买票前", true)}
     ${btn("collection", "结局图鉴")}${btn("retell", "回看结局")}${btn("home", "返回标题")}</div></article></section>`;
   }
   function collection(seen2) {
-    const hints2 = ["听完教堂的赞美诗，翻到手记的最后一页。", "排队的人都在看售票窗。有人在看别处吗？", "先去找五分钱，再考虑要不要捡起石头。", "一张彩票能把刚刚发生的事一笔勾销吗？", "雪茄店旁有人招工。教堂外的车辙有什么不对？"];
-    return panel("结局图鉴　" + seen2.size + " / " + hints2.length, `<div class="entries">${Object.entries(endings).map(([key, [kind, title2, copy]], i) => seen2.has(key) ? `<article><h3>${kind}　·　${title2}</h3><p>${copy}</p></article>` : `<article class="locked"><h3>0${i + 1}　尚未解锁</h3><p>${hints2[i]}</p></article>`).join("")}</div>
+    const hints2 = ["听完教堂的赞美诗，翻到手记的最后一页。", "排队的人都在看售票窗。有人在看别处吗？", "带着五分钱和一份清白的记录去兑奖。", "一张彩票能把刚刚发生的事一笔勾销吗？", "雪茄店旁有人招工。教堂外的车辙有什么不对？", "整晚别惹麻烦。小饭馆的盘子、雪茄店的黑伞，有人记得你的好意。"];
+    return panel("结局图鉴　" + seen2.size + " / " + hints2.length, `<div class="entries">${Object.entries(endings).map(([key, [kind2, title2, copy]], i) => seen2.has(key) ? `<article><h3>${kind2}　·　${title2}</h3><p>${copy}</p></article>` : `<article class="locked"><h3>0${i + 1}　尚未解锁</h3><p>${hints2[i]}</p></article>`).join("")}</div>
     <div class="actions">${btn("close", "返回", true)}</div>`);
   }
   function replayResult(room, result, error = false) {
-    const [field, unit2] = metrics[room.id];
+    const [field, unit2] = room.variant === "wash" ? ["washed", "只盘子洗净"] : metrics[room.id];
     const score2 = result?.[field];
     const line = error ? "小游戏未能启动。" : Number.isSafeInteger(score2) ? "本次成绩　" + score2 + " " + unit2 : "本次挑战完成。";
     return panel(room.game, `<p>${line}</p><div class="actions">${btn("again", error ? "重试" : "再玩一次", true)}${btn("arcade", "返回选关")}</div>`, "", false);
@@ -9747,11 +10159,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       case "classroom":
         return panel("课堂演示", `<p>按 1–9 选场，P 切换场景。演示不会写入存档，返回标题即可退出。</p>
         <div class="route">${chapters.map((room, i) => `<button data-scene="${i}"><small>${names[i]}</small>${room.place}</button>`).join("")}</div>
-        <div class="actions">${btn("reel", "精彩片段连播")}${btn("sideDemo", "彩票店支线")}${btn("final", "直达结局", true)}${btn("preview", "第二年春天")}</div>`, "spread");
+        <div class="actions">${btn("reel", "片段连播")}${btn("sideDemo", "彩票店支线")}${btn("final", "原著结局", true)}${btn("graceDemo", "善意结局")}${btn("preview", "第二年春天")}</div>`, "spread");
       case "arcade":
         return panel("小游戏选关", `<p>任选一关重玩。这里的成绩不会改动主线手记和存档。</p>
-        <div class="route arcade">${playable.map((room, i) => `<button data-play="${room.id}"><small>0${i + 1}　${room.place}</small>${room.game}</button>`).join("")}</div>
-        <p class="hint">按数字键 1 至 8 选关　 ·　 Esc 返回</p>`, "spread");
+        <div class="route arcade">${arcadeRooms.map((room, i) => `<button data-play="${room.variant || room.id}"><small>0${i + 1}　${room.place}</small>${room.game}</button>`).join("")}</div>
+        <p class="hint">按数字键 1 至 9 选关　 ·　 Esc 返回</p>`, "spread");
       case "finale":
         return panel("夜已经深了", `<p>铁栏杆那边，教堂里传来了琴声。</p>
         ${openShop(g.state) ? "<p>九点的钟声一响，金星彩票店也要关窗了。</p>" : ""}
@@ -9782,7 +10194,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         return panel("纽约街区", `<p>${g.goal}</p><div class="route">${cells}</div><p class="hint">${lead(g.state) || "点击去过的地方，就能回去看看。"}</p>`);
       }
       case "journal": {
-        const task = g.mode === "end" ? "那天晚上，苏比一共试了六回。" : g.state.chapter === 0 && !g.done ? "天气一天比一天冷，得找个地方过冬了。" : oldGoal;
+        const task = changed(g.state) ? "天冷了，得给自己找个去处。" : g.mode === "end" ? "那天晚上，苏比一共试了六回。" : g.state.chapter === 0 && !g.done ? "天气一天比一天冷，得找个地方过冬了。" : oldGoal;
         const items = g.records.map((v) => `<article><h3>${v.place}</h3><p>${v.record}</p></article>`);
         if (lead(g.state)) items.push(`<article><h3>街角线索　·　金星彩票</h3><p>${lead(g.state)}</p></article>`);
         const last = g.state?.secrets?.includes("tomorrow") ? `<article class="last-page"><h3>最后一页　明天一早</h3><del>${oldGoal}</del><p>${newGoal}</p></article>` : "";
@@ -9808,10 +10220,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         const { found = [], heard, results = {} } = g.state;
         const rows = chapters.filter((v) => v.game).map((v) => {
           const result = results[v.id];
-          const status = result == null ? "未记录" : result === "skip" ? "跳过" : result === "done" ? "完成" : result + " " + metrics[v.id][1];
-          return `<article><h3>${v.place}<small>${v.game}　${status}</small></h3><p>${v.record || (v.id === "park" ? "昨夜的报纸，挡不住今晚的风。" : "铁栏杆很凉。我想起家里的玫瑰。")}</p></article>`;
+          const status = result == null ? "未记录" : result === "skip" ? "跳过操作" : result === "done" ? "完成" : result + " " + metrics[v.id][1];
+          const label = peaceful(g.state, v.id) ? kind(g.state, v.id) ? routes[v.id].peaceful : routes[v.id].pass : v.game + "　" + status;
+          return `<article><h3>${v.place}<small>${label}</small></h3><p>${noteFor(g.state, v) || (v.id === "park" ? "昨夜的报纸，挡不住今晚的风。" : "铁栏杆很凉。我想起家里的玫瑰。")}</p></article>`;
         });
-        return panel("这一夜的纽约", `<p>六次尝试　 交谈过的路人 ${heard.length} 位　 街角见闻 ${found.length} / ${allDetails.length}　 成就 ${achievements(g.state).length} / ${badgeCount}</p>
+        return panel("这一夜的纽约", `<p>六次选择　 交谈过的路人 ${heard.length} 位　 街角见闻 ${found.length} / ${allDetails.length}　 成就 ${achievements(g.state).length} / ${badgeCount}</p>
         <div class="entries review">${rows.join("")}</div>
         <div class="actions">${btn("journal", "翻看手记")}${btn("details", "街角见闻")}${btn("awards", "隐藏成就")}</div>`, "spread");
       }
@@ -9905,10 +10318,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   };
   var fade = (t2, a, b, d) => ease2((t2 - a) / d) * ease2((b - t2) / d);
   function credits(t2) {
+    if (t2 >= 0.2 && t2 < street) return ["line", "「要是我砸了这块玻璃……」", fade(t2, 0.2, street, 0.28)];
     if (t2 >= 4.15 && t2 < smile) return ["line", "「谁砸的？人呢？」", fade(t2, 4.15, smile, 0.26)];
     if (t2 >= 6.92 && t2 < match) return ["line", "苏比最怕的，是警察放他走。", fade(t2, 6.92, match, 0.38)];
     if (t2 >= 12 && t2 < dusk) return ["title", "警察与赞美诗", fade(t2, 12, dusk, 0.82)];
-    if (t2 >= dusk) return ["place", "几小时前　·　麦迪逊广场", fade(t2, dusk, duration2, 0.46)];
+    if (t2 >= dusk) return ["place", "傍晚　·　麦迪逊广场", fade(t2, dusk, duration2, 0.46)];
     return ["", "", 0];
   }
   var effects = [
@@ -10013,11 +10427,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       frame(c, 300 - 114 * pull / z, 72 + 15 * pull, z, () => drawPlace(c, "church", still2 ? 0 : t2));
       c.restore();
     }
-    const wash = c.createLinearGradient(0, 0, 359, 0);
-    wash.addColorStop(0, "#0e1024fa");
-    wash.addColorStop(0.48, "#11142aeb");
-    wash.addColorStop(1, "#11142a00");
-    cover(c, wash, ease2((t2 - 11.44) / 1.05));
+    const wash2 = c.createLinearGradient(0, 0, 359, 0);
+    wash2.addColorStop(0, "#0e1024fa");
+    wash2.addColorStop(0.48, "#11142aeb");
+    wash2.addColorStop(1, "#11142a00");
+    cover(c, wash2, ease2((t2 - 11.44) / 1.05));
     const { box, glow } = brushes2(c);
     glow("#ffd6a950", 240 + 114 * pull, 135 - 15 * pull * (3.12 - 1.57 * pull), 88);
     for (let i = 0; i < 44; i++) {
@@ -10109,7 +10523,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
   } catch {
   }
-  if (unlocked) seen.add("original");
+  if (saved?.stage === "end") seen.add(kindEnding(saved) ? "grace" : "original");
+  if (unlocked && !seen.has("grace")) seen.add("original");
   if (saved?.side && Object.hasOwn(endings, saved.side)) seen.add(saved.side);
   function remember(id) {
     if (classroom || demo !== -1) return;
@@ -10191,6 +10606,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       age = 0;
       ui.innerHTML = title(saved, unlocked, spring || unlocked, seen.size);
     } else if (mode === "choice") ui.innerHTML = crossroads(game);
+    else if (mode === "route") ui.innerHTML = routeChoice(game);
     else if (mode === "epilogue") {
       remember(game.state.side);
       ui.innerHTML = epilogue(game);
@@ -10212,6 +10628,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       if (added.length) toast("解锁成就　" + added.join("、"));
       lastBadges = earned;
     } else if (mode === "end") {
+      if (kindEnding(game.state)) {
+        remember("grace");
+        sound.scene("church");
+        ui.innerHTML = graceEnding(unlocked);
+        return;
+      }
       remember("original");
       age = 0;
       closing = true;
@@ -10237,7 +10659,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   }
   function leaveReplay(result, error = false) {
     mini.hidden = true;
-    sound.scene(game.mode === "title" ? "menu" : "court");
+    sound.scene(game.mode === "title" ? "menu" : game.room.id);
     if (result || error) openPanel("score", replayResult(replay, result, error));
     else openPanel("arcade");
   }
@@ -10251,6 +10673,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     dispose = startMinigame(room.id, {
       root: mini,
       sound,
+      variant: room.variant,
       onComplete: (result) => leaveReplay(result ?? {}),
       onSkip: () => leaveReplay(),
       onCancel: () => leaveReplay(),
@@ -10379,6 +10802,14 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       return;
     }
     switch (action) {
+      case "route0":
+      case "route1":
+      case "route2":
+        game.chooseRoute(Number(action.at(-1)));
+        break;
+      case "rethink":
+        if (game.mode === "route") game.walk();
+        break;
       case "choose0":
       case "choose1":
       case "choose2":
@@ -10408,6 +10839,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         break;
       case "final":
         start2({ ...initial(7), stage: "decision" }, true);
+        break;
+      case "graceDemo":
+        start2({ ...initial(7), stage: "decision", results: Object.fromEntries(Object.keys(routes).map((id) => [id, "peace"])) }, true);
         break;
       case "reel":
         start2({ ...initial(0), stage: "after" }, true);
@@ -10475,14 +10909,14 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         break;
       case "next":
         if (reading.skip(t)) return;
-        if (game.cue === "sentence" && age < 1.65 || game.cue === "arrest" && age < 0.55 || game.lines === game.room.arrest && game.index === 0 && t - lineAt < 1.1) return;
+        if (game.cue === "sentence" && age < 1.65 || game.cue === "arrest" && age < 0.55 || game.state.stage === "arrest" && game.index === 0 && t - lineAt < 1.1) return;
         advance2();
         break;
       case "act":
         if (!interact()) toast("走到标记旁再按一次，或直接点击标记。");
         break;
       case "retry":
-        game.launch();
+        game.launch(game.variant);
         break;
       case "skip":
         game.finishActivity(true);
@@ -10549,7 +10983,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         const elapsed = t - lineAt;
         const crossed = (at) => elapsed >= at && elapsed - dt < at;
         if (game.cue === "sentence" && crossed(0.95)) sound.play("gavel");
-        if (game.lines === game.room.arrest && !game.index) {
+        if (game.state.stage === "arrest" && !game.index) {
           if (crossed(0.24)) sound.play("boot");
           if (crossed(0.81)) sound.play("bootNear");
         }
@@ -10604,7 +11038,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const b = e.target.closest("[data-do],[data-go],[data-visit],[data-play],[data-scene]");
     if (!b || popup && !panel2.contains(b)) return;
     if (b.dataset.scene !== void 0) start2(initial(Number(b.dataset.scene)), true);
-    else if (b.dataset.play) playAgain(playable.find((room) => room.id === b.dataset.play));
+    else if (b.dataset.play) playAgain(arcadeRooms.find((room) => (room.variant || room.id) === b.dataset.play));
     else if (b.dataset.go) go(b.dataset.go);
     else if (b.dataset.visit !== void 0) {
       openPanel(null);
@@ -10648,8 +11082,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         openPanel(null);
         return;
       }
-      if (popup === "arcade" && /^[1-8]$/.test(k)) {
-        playAgain(playable[Number(k) - 1]);
+      if (popup === "arcade" && /^[1-9]$/.test(k)) {
+        playAgain(arcadeRooms[Number(k) - 1]);
         return;
       }
       if (popup === "score") {
@@ -10666,6 +11100,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     if (k === "p") {
       act("classroom");
+      return;
+    }
+    if (game.mode === "route") {
+      if (/^[1-3]$/.test(k)) game.chooseRoute(Number(k) - 1);
+      if (k === "escape") game.walk();
       return;
     }
     if (game.mode === "epilogue") {
