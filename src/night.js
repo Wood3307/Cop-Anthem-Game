@@ -143,7 +143,7 @@ export function detailLines(game, spot) {
     const line=seen.includes(key)?(coin?'硬币还在口袋里。':'这张剪报已经折好收在了口袋里。'):text;
     const ready=seen.includes(coin?'mat':'fountain');
     return [['',line,coin&&!seen.includes(key)?'coin':''],['苏比心想',ready?
-      (game.visiting?'钱和地址都有了。回到刚才那条街，去金星彩票店看看。':'五分，恰好一张。到了第六大道，先去彩票店看看？'):
+      '钱和地址都有了。第六大道拐角的金星彩票店，九点以前还赶得上。':
       coin?'五分钱能做什么？去百老汇西餐厅门前找份晚报瞧瞧。':'偏偏少五分。广场喷泉边那点亮光，会不会是枚硬币？']];
   }
   if(key==='duck'&&game.done)return [

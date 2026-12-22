@@ -82,6 +82,7 @@ test('a clean player can cash out at church, but skipping only the original meal
   for(const meal of ['peace','pass','skip',0]){
     const {go,game,read,log}=story({chapter:7,stage:'task',heard:[],found:['fountain','mat'],results:{...clean,diner:meal}});
     const unpaid=meal==='skip'||meal===0;
+    assert.ok(game.visit(2));
     go('lottery');go('queue');choose(game,0);read();
     assert.equal(game.state.side,unpaid?'seized':'rich');
     assert.equal(log.some(line=>line.includes('吃饭拒付账款')),unpaid);

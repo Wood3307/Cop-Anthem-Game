@@ -3,7 +3,7 @@ import { drawPrint } from './art/prints.js';
 
 const ids=Object.keys(endings);
 const ticket='在广场喷泉边拾五分硬币，在西餐厅地毯下找到晚报。';
-const shop='到达第六大道后，听赞美诗前，去金星彩票店。';
+const shop='听赞美诗前，到第六大道的金星彩票店。走过了可以从地图返回。';
 const notes={
   original:{
     place:'布莱克韦尔岛', time:'入冬的第一场雪', alt:'铁窗外的夜航船，窗台上的旧帽子和红围巾',
@@ -13,7 +13,7 @@ const notes={
   job:{
     place:'市政厅', time:'来年冬天，下午五点', alt:'夕阳下，小男孩在市政厅的台阶前等信差苏比下班',
     hint:'金星彩票店前，人人都踮起脚尖望着窗口。只有一个人低着头。',
-    steps:[ticket,'到第六大道后，听琴前去彩票店。先「问问男孩」，选「送他回家」。','在榆树街，敲两盏灯下的蓝门。']
+    steps:[ticket,'听琴前去第六大道的金星彩票店。先「问问男孩」，选「送他回家」。','在榆树街，敲两盏灯下的蓝门。']
   },
   rich:{
     place:'苏比的旅馆', time:'深夜，仍有空房', alt:'旅馆前台的黄铜钥匙和一只金色的铃',

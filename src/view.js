@@ -1,7 +1,7 @@
 import { chapters, arcadeRooms } from './story.js';
 import { point } from './game.js';
 import { routes, peaceful, kind, noteFor } from './routes.js';
-import { endings, sidePlace, sidePoints, lead, choices, openShop } from './detour.js';
+import { endings, sidePlace, sidePoints, lead, choices, openShop, shopStreet } from './detour.js';
 import { portraitFor } from './art/portrait.js';
 import { benchArea } from './art/spring.js';
 import { achievements, allDetails, badgeCount, corners, inventory, lockedHints, metrics, newGoal, oldGoal, spotIds } from './night.js';
@@ -70,13 +70,13 @@ export function hud(game) {
   const thoughts=['这张长椅，今晚上可真不肯留客。','坐下以后，谁还看得见我的鞋呢？','这块石头，倒是正合手。','也许我有别的办法付账。','该怎么开口呢？','这阵琴声，倒有几分耳熟。','这把伞到底是谁的？','这句琴声，我会哼。'];
   if(side)return `<section class="hud"><b>${sidePlace(game)}</b><time>支线</time>
     <p>${side==='shop'?'五分一张，九点停售':'送男孩回家，找两盏灯下的蓝门'}</p></section>
-    <nav class="hudnav">${side==='shop'?shortcut('street','返回街区',''):''}${shortcut('pause','菜单','Esc')}</nav>
+    <nav class="hudnav">${side==='shop'?shortcut('street','返回第六大道',''):''}${shortcut('pause','菜单','Esc')}</nav>
     ${icons}<div id="hint"></div>`;
   return `<section class="hud"><b>${game.room.place}</b><time>${game.chapter.time}</time><p>${game.goal}</p>
     ${planned?`<div class="purpose">${changed(game.state)?'天越来越冷了，得找个地方过冬。':oldGoal}</div>`:''}</section>
     <nav class="hudnav">${shortcut('map','地图','M')}${shortcut('journal','手记','J')}${shortcut('bag','随身物品','I')}${shortcut('pause','菜单','Esc')}</nav>
     ${icons}
-    ${!game.done?`<aside class="murmur">${game.location===2&&lead(game.state)||thoughts[game.location]}</aside>`:''}
+    ${!game.done?`<aside class="murmur">${game.location===shopStreet&&lead(game.state)||thoughts[game.location]}</aside>`:''}
     <div id="hint"></div>`;
 }
 export function hint(game) {
@@ -207,7 +207,7 @@ export function overlay(type,g,saveProblem=false,preview=false) {
         <p class="hint">点击任一关卡　 ·　 前九关也可按 1 至 9　 ·　 Esc 返回</p>`,'spread');
     case 'finale':
       return panel('夜已经深了',`<p>铁栏杆那边，教堂里传来了琴声。</p>
-        ${openShop(g.state)?'<p>九点的钟声一响，金星彩票店也要关窗了。</p>':''}
+        ${openShop(g.state)?'<p>第六大道的金星彩票店九点停售。想买票，可以选「再走走」，从地图回去。</p>':''}
         <p class="rule">街角见闻　${g.state.found?.length||0} / ${allDetails.length}　　 隐藏成就　${achievements(g.state).length} / ${badgeCount}</p>
         <p>听完或跳过这首赞美诗，就会进入尾声，无法再回街区。还有想去的地方吗？</p>
         <div class="actions">${btn('close','再走走')}${btn('listen','听听赞美诗',true)}</div>`);
@@ -230,7 +230,8 @@ export function overlay(type,g,saveProblem=false,preview=false) {
         const future=i>g.state.chapter;
         const state=future?'还没去过':i===g.location?'你在这里':i===g.state.chapter?'回到这里继续':'去过了';
         const found=corners[v.id]?.filter(([k])=>g.state.found?.includes(k)).length;
-        return `<button class="${i===g.location?'here':''}" data-visit="${i}" ${future?'disabled':''}><small>${names[i]}　${state}${!future?'　'+found+'/2':''}</small>${future?'？':v.place}</button>`;
+        const shop=i===shopStreet&&openShop(g.state)?' · 彩票店':'';
+        return `<button class="${i===g.location?'here':''}" data-visit="${i}" ${future?'disabled':''}><small>${names[i]}　${state}${!future?'　'+found+'/2':''}</small>${future?'？':v.place}${shop}</button>`;
       }).join('');
       return panel('纽约街区',`<p>${g.goal}</p><div class="route">${cells}</div><p class="hint">${lead(g.state)||'点击去过的地方，就能回去看看。'}</p>`);
     }

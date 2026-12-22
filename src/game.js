@@ -1,6 +1,6 @@
 import { chapters, attempts, alternatives } from './story.js';
 import { routes, peaceful, kind, mainEnding, routeLines, originalLines, offer, farewell, noteFor } from './routes.js';
-import { canRepair, openShop, readSide, enterSide, useSide, sidePoints, sideTargets } from './detour.js';
+import { canRepair, openShop, shopStreet, readSide, enterSide, useSide, sidePoints, sideTargets } from './detour.js';
 import { corners, detailLines, metrics, readNight, spotIds, umbrellaClue, yaleClue } from './night.js';
 
 export const SAVE_KEY = 'cop-anthem.story.v1';
@@ -58,7 +58,7 @@ export class Game {
     if (this.location) t.push(['back', '返回' + chapters[this.location-1].place]);
     if (this.room.npc && !(this.done && this.room.id === 'window'&&!kind(this.state,'window'))) t.push(['npc', this.room.npc[1]]);
     for(const [i,[,name]] of corners[this.room.id].entries()) t.push([spotIds[i], '细看'+name]);
-    if(!this.visiting && openShop(this.state))t.push(['lottery','彩票店']);
+    if(this.location===shopStreet && openShop(this.state))t.push(['lottery','彩票店']);
     if(!this.visiting && canRepair(this.state))t.push(['cart','帮车夫']);
     return t;
   }
