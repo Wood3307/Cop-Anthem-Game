@@ -1,7 +1,8 @@
-import { chapters, cast, playable } from './story.js';
+import { chapters, playable } from './story.js';
 import { point } from './game.js';
-import { drawActor } from './art/actors.js';
-import { achievements, allDetails, badgeCount, corners, inventory, metrics, newGoal, oldGoal, spotIds } from './night.js';
+import { portraitFor } from './art/portrait.js';
+import { benchArea } from './art/spring.js';
+import { achievements, allDetails, badgeCount, corners, inventory, lockedHints, metrics, newGoal, oldGoal, spotIds } from './night.js';
 
 const btn = (id,txt,primary=false) =>
   `<button class="btn ${primary?'primary':''}" data-do="${id}">${txt}</button>`;
@@ -9,8 +10,11 @@ const shortcut = (id,txt,key) => `<button data-do="${id}">${txt}<small>${key}</s
 const menuChoice = (id, label, right, primary) => btn(id,label+'<span>'+right+'</span>',primary);
 const names = ['序章','第一章','第二章','第三章','第四章','第五章','第六章','第七章','终章'];
 
-export function title(hasSave, unlocked=false) {
+export function title(hasSave, unlocked=false, spring=unlocked) {
+  const {x,y,w,h}=benchArea;
   return `<div class="splash">
+    <nav class="hudnav">${shortcut('classroom','课堂演示','P')}</nav>
+    ${spring?`<button class="bench" data-do="spring" aria-label="第二年春天，看看长椅" style="left:${x/4.8}%;top:${y/2.7}%;width:${w/4.8}%;height:${h/2.7}%"></button>`:''}
     <div class="home">
       <div class="overline">THE COP AND THE ANTHEM</div>
       <h1>警察与赞美诗</h1>
@@ -56,21 +60,26 @@ export function hint(game) {
   return `<div class="ribbon"><span><kbd>W A S D</kbd> 移动　 <kbd>Shift</kbd> 快走</span><span>点击标记自动走近　寻找街角的闪光，细看身边的小事</span></div>`;
 }
 export function showLine(host, game) {
-  const [speaker,line]=game.line;
-  const who=cast[speaker];
+  const [speaker]=game.line;
+  const who=portraitFor(game);
   const memory=['memory','merchant','friends'].includes(game.cue);
   const name=speaker || (memory?'往事':game.room.place);
   const where=game.room.id==='court'?game.room.time+'，'+game.room.place:
     memory?'回忆':speaker?game.room.place:game.room.time;
   host.innerHTML=`<div class="talk-area" data-do="next" role="button" tabindex="0" aria-label="继续">
     <article class="talk" aria-live="polite">
-      ${who?'<div class="head"><canvas width="25" height="25"></canvas></div>':''}
+      ${who?'<div class="head"><canvas width="48" height="48" aria-hidden="true"></canvas></div>':''}
       <div class="words"><b>${name}</b><small>${where}</small><p></p></div>
       <div class="next">按空格或点击继续</div>
     </article>
-  </div>`;
-  if(who) drawActor(host.querySelector('canvas').getContext('2d'),who,12,33,'down');
-  host.querySelector('p').textContent=line;
+  </div>
+  <nav class="hudnav reading"><button data-do="history" title="回看对白 L">回看</button>
+    <button data-do="speed" title="切换文字速度 V">常速</button>
+    <button data-do="auto" title="自动播放 A">自动</button>${shortcut('pause','菜单','Esc')}</nav>`;
+}
+export function history(log) {
+  return panel('对白回看',`<div class="entries" tabindex="0">${log.map(([name,text])=>
+    `<article><h3>${name}</h3><p>${text}</p></article>`).join('')}</div>`,'spread');
 }
 export function plan(g) {
   const step=g.state.stage;
@@ -112,8 +121,14 @@ export function replayResult(room,result,error=false) {
   const line=error?'小游戏未能启动。':Number.isSafeInteger(score)?'本次成绩　'+score+' '+unit:'本次挑战完成。';
   return panel(room.game,`<p>${line}</p><div class="actions">${btn('again',error?'重试':'再玩一次',true)}${btn('arcade','返回选关')}</div>`,'',false);
 }
-export function overlay(type,g,saveProblem=false) {
+export function overlay(type,g,saveProblem=false,preview=false) {
   switch(type) {
+    case 'spring':
+      return `<button class="spring-note" data-do="close">${newGoal}</button>`;
+    case 'classroom':
+      return panel('课堂演示',`<p>按 1–9 选场，P 切换场景。演示不会写入存档，返回标题即可退出。</p>
+        <div class="route">${chapters.map((room,i)=>`<button data-scene="${i}"><small>${names[i]}</small>${room.place}</button>`).join('')}</div>
+        <div class="actions">${btn('reel','精彩片段连播')}${btn('final','直达结局',true)}${btn('preview','第二年春天')}</div>`,'spread');
     case 'arcade':
       return panel('小游戏选关',`<p>任选一关重玩。这里的成绩不会改动主线手记和存档。</p>
         <div class="route arcade">${playable.map((room,i)=>
@@ -129,14 +144,15 @@ export function overlay(type,g,saveProblem=false) {
       <p>用方向键或 WASD 移动，按住 Shift 可以快走。也可以点击地面，直接走到想去的地方。</p>
       <p>走近金色感叹号，按 E、空格或回车继续。省略号可以和路人聊天。街角的两处闪光藏着小故事，听赞美诗前可以回去看看。</p>
       <p>M 地图　 J 手记　 I 随身物品　 Esc 暂停或返回</p>
-      <p class="hint">${saveProblem?'浏览器无法保存进度，请先别关闭这个页面。':'游戏会自动存档，下次可以接着玩。'}</p>
+      <p>对白中按空格补全或继续，A 自动播放，V 切换字速，L 回看。P 进入课堂演示。</p>
+      <p class="hint">${preview?'演示不会改动存档。':saveProblem?'浏览器无法保存进度，请先别关闭这个页面。':'游戏会自动存档，下次可以接着玩。'}</p>
       <div class="actions">${btn('close','知道了',true)}</div>`);
     case 'restart':
       return panel('重新开始？',`<p>重新开始会覆盖当前的存档。确定要从头开始吗？</p><div class="actions">${btn('close','保留进度',true)}${btn('restart','重新开始')}</div>`);
     case 'pause':
       return panel('暂停',`<p>${names[g.location]}　${g.room.title}</p>
-      <p class="hint">${saveProblem?'浏览器无法保存进度。':'进度已自动保存。'}</p>
-      <div class="actions">${btn('close','继续',true)}${btn('help','操作说明')}${btn('home','返回标题')}</div>`);
+      <p class="hint">${preview?'演示不会改动存档。':saveProblem?'浏览器无法保存进度。':'进度已自动保存。'}</p>
+      <div class="actions">${btn('close','继续',true)}${btn('help','操作说明')}${btn('classroom','课堂演示')}${btn('home','返回标题')}</div>`);
     case 'map': {
       const cells=chapters.map((v,i)=>{
         const future=i>g.state.chapter;
@@ -170,7 +186,8 @@ export function overlay(type,g,saveProblem=false) {
     case 'awards': {
       const earned=achievements(g.state);
       return panel('隐藏成就　'+earned.length+' / '+badgeCount,`<div class="entries">${earned.map(([name,how])=>
-        `<article><h3>${name}</h3><p>${how}</p></article>`).join('')||'<p>听听报童在喊什么，或是离开餐厅后再去看看橱窗。</p>'}</div>
+        `<article><h3>${name}</h3><p>${how}</p></article>`).join('')}${lockedHints(earned).map(hint=>
+          `<article class="locked"><h3>？　尚未解锁</h3><p>${hint}</p></article>`).join('')}</div>
         <div class="actions">${btn('journal','手记')}${btn('details','街角见闻')}</div>`,'spread');
     }
     case 'review': {

@@ -143,5 +143,35 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .credits .actions{margin-top:3.5cqw;animation:appear 2s both}
 @keyframes appear{0%,75%{opacity:0}100%{opacity:1}}
 .fade{animation:fade .48s ease-out}
+.reading [aria-pressed=true]{color:var(--ink);background:var(--gold)}
+.bench{position:absolute}
+.spring-note{font:600 2.56cqw/2 var(--serif);padding:4cqw 5cqw;letter-spacing:.08em;color:#503229;
+  background:repeating-linear-gradient(transparent 0 5cqw,#94683b47 5cqw 5.1cqw) 0 3.5cqw,
+  linear-gradient(110deg,#dbae72,#f8e4b8 23%,#edd2a0 49%,#fff0c9 50%,#eac894);
+  box-shadow:0 1cqw 4cqw #0b0d1c99;transform:rotate(-4deg);animation:appear .6s both}
+.spring-note:hover:not(:disabled){color:#503229}
+.demo-tag{position:absolute;top:3.5%;left:2.4%;background:#12192de6;color:#f6c87d;padding:.75cqw 1cqw;font-size:1.2cqw}
+[data-mode=walk] .demo-tag{top:25%}
+.entries .locked h3,.entries .locked p{color:#b7b6bc}
+@media (orientation:portrait){
+  body::after{content:"↻　横过手机，画面和文字会更清楚";position:fixed;top:calc(50% + 31vw);font:14px/2 sans-serif;color:#f7cc8a;pointer-events:none}
+}
+@media (pointer:coarse), (max-width:900px){
+  #utilities button,.panel .close{width:4.7cqw;height:4.7cqw;font-size:2.6cqw}
+  .hudnav{right:13.2cqw}
+  .hudnav button,.demo-tag,.btn,.route button{min-height:4.7cqw;font-size:1.65cqw}
+  .hudnav button{min-width:6.5cqw}
+  .hudnav small{display:none}
+  .hud p,.murmur,.interact{font-size:1.75cqw}
+  .hud .purpose,.ribbon{font-size:1.42cqw}
+  .interact{min-height:4.9cqw}
+  .words p,.words b{font-size:1.95cqw;line-height:1.48}
+  .talk{padding-bottom:2.55cqw}
+  .next,.words small,.route small{font-size:1.4cqw}
+  .entries p,.entries h3,.panel p{font-size:1.6cqw}
+  .home{top:10%}
+  .mark,.glint{min-width:6.5cqw;min-height:6.5cqw}
+  .mark i,.glint i{scale:1.24}
+}
 @keyframes fade{from{filter:brightness(0)}to{filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

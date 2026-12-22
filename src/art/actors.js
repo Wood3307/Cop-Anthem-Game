@@ -4,7 +4,7 @@ const actorInk = '#111627';
 const actorCream = '#ffedc9';
 const actorGold = '#ffc65f';
 // coat shadow, coat, light, hair, hat, distinguishing accessory
-const costumes = {
+export const costumes = {
   soapy:    ['#20223a','#35425a','#596883','#452b2c','bowler','scarf'],
   cop:      ['#16233e','#254886','#4678b8','#573129','helmet','badge'],
   host:     ['#232136','#3e3447','#735063','#442729','hair','bow'],

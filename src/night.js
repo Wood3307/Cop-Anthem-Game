@@ -51,18 +51,32 @@ const badges = {
   plates:['端得稳，付不起','四只空盘子一次也没放偏。至于账单，还是交给伙计吧。'],
   impolite:['无礼得恰到好处','三句冒失话一气呵成，苏比一次也没改口。'],
   yale:['耶鲁荣誉学生','先听报童卖报，后在剧院门前被警察送进大学。'],
+  encore:['再来一场','剧院门前八拍全准，连警察都舍不得打断。'],
+  swift:['顺手牵伞','第一次伸手就带走了绸伞。'],
   umbrella:['这到底是谁的伞','把饭馆的招领单、伞架上的铜屑和店员的证词对上了。'],
   tomorrow:['明天一早','在铁栏杆旁，给明天留了一行字。'],
   street:['纽约夜班记者','找齐八个街区的十六桩小事。'],
   tune:['一音不差','在教堂一次也没唱走调。'],
 };
 export const badgeCount=Object.keys(badges).length;
+const hints={
+  duck:'被请出西餐厅之后，橱窗里有什么动静？',stone:'帽店门口，只有第一块石头算数。',
+  plates:'把四只空盘子一次放稳。',impolite:'搭讪时别改口。',yale:'剧院门前的误会，报童早就知道了。',
+  encore:'在剧院门前，每一拍都踩在正中。',swift:'雪茄店里，别再伸第二次手。',
+  umbrella:'把饭馆的招领单带给雪茄店的店员，再细看伞架。',
+  tomorrow:'在老教堂外改一改原来的打算。',street:'每条街都藏着两桩小事。',tune:'听准教堂里的每一个音。'
+};
+export function lockedHints(earned) {
+  return Object.keys(badges).filter(key=>!earned.includes(badges[key])).map(key=>hints[key]);
+}
 
 export function achievements(state) {
   const keys=[...(state.secrets||[])];
   if(state.results?.window===1)keys.push('stone');
   if(state.results?.diner===0)keys.push('plates');
   if(state.results?.lady===0)keys.push('impolite');
+  if(state.results?.theater===8)keys.push('encore');
+  if(state.results?.umbrella===1)keys.push('swift');
   if(state.found?.length===allDetails.length)keys.push('street');
   if(state.results?.church===0)keys.push('tune');
   return keys.map(k=>badges[k]);

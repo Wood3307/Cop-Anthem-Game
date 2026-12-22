@@ -13,6 +13,12 @@ export function twilight(ctx,chapter,t) {
     ctx.fillRect(x,y,3,1);ctx.fillRect(x+1,y-1,2,1);
   }
   const gust=chapter===7 ? .23 : 1;
+  for(let i=0;i<(chapter-3)*10;i++){
+    const x=Math.floor((37+i*71+t*3+Math.sin(t+i)*5)%480);
+    const y=Math.floor((i*131+t*(8+i%9))%255);
+    ctx.fillStyle=i%4?'#ffefda88':'#e5eeffc9';
+    ctx.fillRect(x,y,i%4?1:2,1);
+  }
   for(let i=0;i<4+chapter*2;i++){
     const speed=(11+i%5*4)*gust;
     const x=Math.round((i*137+speed*t+Math.sin(t*1.7+i)*7+480)%480);

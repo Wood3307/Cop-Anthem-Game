@@ -5,12 +5,17 @@ import { Sound } from './sound.js';
 import { startMinigame } from './minigames/index.js';
 import * as view from './view.js';
 import { achievements } from './night.js';
+import { Reading } from './reading.js';
+import { drawSpring } from './art/spring.js';
 
 const $ = id => document.getElementById(id);
 const world = $('world'), ctx = world.getContext('2d', {alpha:false});
 const ui = $('ui'), panel = $('overlay'), mini = $('mini');
 const held = new Set();
 const sound = new Sound();
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reading=new Reading(still);
+let classroom=false, spring=false, reel=[], lineAt=0;
 const demo = chapters.findIndex(s => s.id === new URLSearchParams(location.search).get('scene'));
 let destination, popup, toastTimer, dispose, saved, lastNear;
 let renderedRoom, lastCue, age = 0, t = 0, previous = 0, noStorage = false;
@@ -26,7 +31,7 @@ try {
 
 const game = new Game({
   save(raw) {
-    if (demo !== -1) return; // A chapter preview never touches the regular checkpoint.
+    if (demo !== -1 || classroom) return;
     saved = readCheckpoint(raw);
     if(saved.stage==='end') unlocked=true;
     try {
@@ -78,8 +83,17 @@ function render() {
   $('game').dataset.room = room.id;
   $('toast').hidden = true;
   mini.hidden = mode !== 'mini';
-  if (mode === 'title') ui.innerHTML = view.title(saved,unlocked);
-  else if (mode === 'talk') view.showLine(ui,game);
+  if(mode!=='talk')reading.auto=false;
+  if (mode === 'title') {
+    age=0;
+    ui.innerHTML = view.title(saved,unlocked,spring||unlocked);
+  }
+  else if (mode === 'talk') {
+    lineAt=t;
+    view.showLine(ui,game);
+    reading.begin(ui,game,t);
+    if(room.id==='church' && game.lines===room.before && !game.index)sound.play('chime');
+  }
   else if (mode === 'decision') {
     ui.innerHTML=view.plan(game);
     if(game.state.stage!=='written')bindDraft(ui.querySelector('.draft'));
@@ -100,12 +114,18 @@ function render() {
   }
   else if (mode === 'error') ui.innerHTML = view.failed();
   else ui.replaceChildren();
+  if(classroom && ['talk','walk','decision'].includes(mode))
+    ui.insertAdjacentHTML('beforeend','<button class="demo-tag" data-do="classroom">演示 · P</button>');
 }
 function openPanel(name,content) {
   stop(); popup = name;
   panel.hidden = !name;
   ui.inert=!!name;
-  panel.innerHTML = name ? content ?? view.overlay(name,game,noStorage) : '';
+  panel.innerHTML = name ? content ?? view.overlay(name,game,noStorage,classroom||demo!==-1) : '';
+  if(name==='history'){
+    const log=panel.querySelector('.entries');
+    log.scrollTop=log.scrollHeight;
+  }
   $('toast').hidden = true;
   $('game').focus({preventScroll:true});
 }
@@ -137,11 +157,35 @@ function interact() {
   }
   return game.interact();
 }
-function start(state) {
+function start(state,preview=false) {
   openPanel(null);
+  classroom=preview;
+  spring=false;
+  reel=[];
+  reading.reset();
+  lastCue=null;
   lastBadges=achievements(state||{}).map(([name])=>name);
   game.start(state);
-  if (noStorage) toast('浏览器无法保存进度，关闭页面后需要重新开始。');
+  if (noStorage&&!preview) toast('浏览器无法保存进度，关闭页面后需要重新开始。');
+}
+
+function home(showSpring=false) {
+  spring=showSpring;
+  classroom=false;
+  reel=[];
+  reading.reset();
+  openPanel(null);
+  game.title();
+  render();
+}
+// Each clip uses the same scripted lines, staging and sound as the story.
+function advance() {
+  if(reel.length && game.index+1>=reel[0][1]) {
+    reel.shift();
+    lastCue=null;
+    const chapter=reel[0]?.[0]??7;
+    game.start({...initial(chapter),stage:!reel.length?'decision':chapter>=5?'bridge':'after'});
+  } else game.advance();
 }
 // The pencil follows a horizontal stroke. A tap, Space or Enter works as well.
 function bindDraft(button) {
@@ -184,19 +228,33 @@ function toggleMute(change) {
 function act(action) {
   if(closing)return;
   switch(action) {
+    case 'classroom': openPanel('classroom');break;
+    case 'final': start({...initial(7),stage:'decision'},true);break;
+    case 'reel':
+      start({...initial(0),stage:'after'},true);
+      reel=[[0,4],[1,3],[5,4],[6,9],[7,7]];
+      reading.toggle(t);
+      break;
+    case 'preview': home(true);break;
+    case 'spring': if(spring||unlocked){sound.play('pencil');openPanel('spring');}break;
+    case 'history': openPanel('history',view.history(reading.log));break;
+    case 'auto': reading.toggle(t);break;
+    case 'speed': reading.faster(t);break;
     case 'arcade': if(unlocked) openPanel('arcade'); break;
     case 'again': playAgain(replay); break;
     case 'listen': if(popup==='finale'){openPanel(null);game.interact();} break;
     case 'continue': if (saved) start(saved); break;
     case 'new': if (saved) openPanel('restart'); else start(); break;
     case 'restart': start(); break;
-    case 'home': openPanel(null); game.title(); render(); break;
+    case 'home': home(game.mode==='end'); break;
     case 'close': openPanel(null); break;
     case 'details': case 'awards': case 'review':
     case 'help': case 'map': case 'journal': case 'bag': case 'pause': openPanel(action); break;
     case 'next':
-      if(game.cue==='sentence'&&age<1.65 || game.cue==='arrest'&&age<.42)return;
-      game.advance();break;
+      if(reading.skip(t))return;
+      if(game.cue==='sentence'&&age<1.65 || game.cue==='arrest'&&age<.55 ||
+         game.lines===game.room.arrest && game.index===0 && t-lineAt<1.1)return;
+      advance();break;
     case 'act': if (!interact()) toast('走到标记旁再按一次，或直接点击标记。'); break;
     case 'retry': game.launch(); break;
     case 'skip': game.finishActivity(true); break;
@@ -245,7 +303,18 @@ function frame(ms) {
   if (!popup && mini.hidden && !document.hidden) {
     age+=dt; t+=dt;
     if(game.mode==='walk') move(dt);
-    paint(ctx,game,t,age,destination);
+    if(game.mode==='talk') {
+      const elapsed=t-lineAt;
+      const crossed=at=>elapsed>=at && elapsed-dt<at;
+      if(game.cue==='sentence'&&crossed(.95))sound.play('gavel');
+      if(game.lines===game.room.arrest && !game.index){
+        if(crossed(.24))sound.play('boot');
+        if(crossed(.81))sound.play('bootNear');
+      }
+      if(reading.update(t))advance();
+    }
+    if(game.mode==='title' && (spring||unlocked))drawSpring(ctx,age,still);
+    else paint(ctx,game,t,age,destination,still,t-lineAt);
     if(closing) {
       // Keep the court, wish, and silent punchline separate even with animations disabled.
       if(age>=7.4) {
@@ -288,9 +357,10 @@ $('screen').onclick=async()=>{
 };
 $('game').addEventListener('click',e=>{
   if (mini.contains(e.target)) return;
-  const b=e.target.closest('[data-do],[data-go],[data-visit],[data-play]');
+  const b=e.target.closest('[data-do],[data-go],[data-visit],[data-play],[data-scene]');
   if (!b || (popup && !panel.contains(b))) return;
-  if (b.dataset.play) playAgain(playable.find(room=>room.id===b.dataset.play));
+  if(b.dataset.scene!==undefined)start(initial(Number(b.dataset.scene)),true);
+  else if (b.dataset.play) playAgain(playable.find(room=>room.id===b.dataset.play));
   else if (b.dataset.go) go(b.dataset.go);
   else if (b.dataset.visit!==undefined) {
     openPanel(null); game.visit(Number(b.dataset.visit));
@@ -320,11 +390,17 @@ window.addEventListener('keydown',e=>{
   if(movement.includes(k)||confirm||k==='escape') e.preventDefault();
   if(e.repeat) return;
   if(popup) {
+    if(popup==='classroom'&&/^[1-9]$/.test(k)){start(initial(Number(k)-1),true);return;}
+    if((popup==='classroom'&&k==='p')||(popup==='history'&&k==='l')){openPanel(null);return;}
     if(popup==='arcade' && /^[1-8]$/.test(k)) {playAgain(playable[Number(k)-1]);return;}
     if(popup==='score') {if(k==='escape')act('arcade');else if(confirm)act('again');return;}
     if(popup==='finale' && confirm) {act('listen');return;}
     if(k==='escape'||(['m','j','i'].includes(k))||confirm) openPanel(null);
     return;
+  }
+  if(k==='p'){act('classroom');return;}
+  if(game.mode==='talk'&&['a','v','l'].includes(k)){
+    act({a:'auto',v:'speed',l:'history'}[k]);return;
   }
   if(k==='escape') {
     if(game.mode==='talk'||game.mode==='walk'||game.mode==='decision') openPanel('pause');

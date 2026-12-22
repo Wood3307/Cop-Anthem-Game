@@ -180,6 +180,18 @@ export class Sound {
     const fx = (f,d,v,offset=0,end=0,type='sine') =>
       this.tone(f,now+offset,d,v,type,this.master,.005,end);
     switch (name) {
+      case 'chime':
+        [1,2.03,2.42,3.07,4.21].forEach((h,i)=>fx(196*h,4.7/(1+i*.48),.13/(i+1)));
+        break;
+      case 'boot': case 'bootNear': {
+        const gain=name==='boot' ? .085 : .165;
+        this.rustle(840,.16,gain);
+        fx(156,.125,gain,0,60,'triangle');fx(225,.08,gain*.47,.07,96);
+        break;
+      }
+      case 'gavel':
+        this.rustle(1370,.11,.34);fx(291,.19,.3,0,114,'triangle');
+        fx(656,.09,.12,0,490);fx(174,.32,.076,.08,98);break;
       case 'click': fx(750,.075,.055,0,500); break;
       case 'bite': this.rustle(1350,.08,.046);fx(280,.055,.029,0,170);break;
       case 'gulp': fx(168,.085,.043,0,90);fx(105,.07,.028,.06,142);break;

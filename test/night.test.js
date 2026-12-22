@@ -89,6 +89,8 @@ for(const [chapter,field,score,name] of [
   [2,'shots',1,'一石破窗'],
   [3,'slips',0,'端得稳，付不起'],
   [4,'mistakes',0,'无礼得恰到好处'],
+  [5,'perfect',8,'再来一场'],
+  [6,'tries',1,'顺手牵伞'],
 ]) {
   test(playable[chapter].id+' awards only a perfect story result, including on reload',()=>{
     for(const [skip,result,expected] of [
@@ -108,11 +110,11 @@ for(const [chapter,field,score,name] of [
   });
 }
 
-test('all nine achievements appear together in the notebook and review',()=>{
+test('all eleven achievements appear together in the notebook and review',()=>{
   const {game}=run({chapter:8,stage:'end',heard:[],found:allDetails.map(([id])=>id),
-    secrets:['duck','yale','umbrella','tomorrow'],results:{window:1,diner:0,lady:0,church:0}});
-  assert.equal(new Set(achievements(game.state).map(([name])=>name)).size,9);
-  for(const page of ['awards','review'])assert.match(overlay(page,game),/9 \/ 9/);
+    secrets:['duck','yale','umbrella','tomorrow'],results:{window:1,diner:0,lady:0,theater:8,umbrella:1,church:0}});
+  assert.equal(new Set(achievements(game.state).map(([name])=>name)).size,11);
+  for(const page of ['awards','review'])assert.match(overlay(page,game),/11 \/ 11/);
 });
 
 test('the church reminder shows current progress and both ways out',()=>{
@@ -120,7 +122,7 @@ test('the church reminder shows current progress and both ways out',()=>{
   use('leftDetail');
   const page=overlay('finale',game);
   assert.match(page,/1 \/ 16/);
-  assert.match(page,/0 \/ 9/);
+  assert.match(page,/0 \/ 11/);
   assert.match(page,/再走走/);assert.match(page,/听听赞美诗/);
   assert.equal(game.state.stage,'task');
   assert.ok(game.visit(3));

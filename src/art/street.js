@@ -552,6 +552,11 @@ function makeStreet(id, brokenWindow, umbrellaTaken) {
   rect(lamp-2,86,4,68,ink);rect(lamp-1,86,1,63,'#805e4b');
   rect(lamp-6,151,12,3,ink);rect(lamp-4,142,8,10,ink);rect(lamp-5,141,10,2,'#735144');
   lampGlass(lamp,81,2);
+  // A different handbill tied to each gas lamp.
+  rect(lamp-7,110,15,21,'#382738');rect(lamp-6,110,13,19,'#e1bd83');
+  rect(lamp-5,111,11,3,'#963e33');rect(lamp-4,116,9,7,seed%2?'#37445c':'#935041');
+  for(let i=0;i<4;i++)rect(lamp-3+i*2,118+(seed+i)%3,1,2,'#e1bd83');
+  rect(lamp-4,124,9,1,ink);rect(lamp-3,126,7,1,ink);
   return {canvas,flames,bulbs,steam};
 }
 
@@ -562,6 +567,10 @@ export function drawStreet(ctx,id,t=0,{brokenWindow=false, umbrellaTaken=false}=
   const {canvas,flames,bulbs,steam}=cache.get(key);
   ctx.save();
   ctx.drawImage(canvas,0,0);
+  const x=scenes[id].lamp;
+  const light=ctx.createRadialGradient(x,81,3,x,81,32+3*Math.sin(t*2+x));
+  light.addColorStop(0,'#ffc05a66');light.addColorStop(1,'#ffc05a00');
+  ctx.fillStyle=light;ctx.fillRect(x-36,45,72,72);
   flames.forEach(([x,y,s],i) => {
     ctx.fillStyle=Math.sin(5*t+3*i)+Math.sin(9*t-i)>.7?'#fffce3':'#ffdd88';
     ctx.fillRect(x-s,y-s,2*s,3*s);
