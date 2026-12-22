@@ -1,5 +1,9 @@
 # 警察与赞美诗
 
+[在线试玩](https://htmlpreview.github.io/?https://github.com/Wood3307/Cop-Anthem-Game/blob/gh-pages/index.html) · [课堂投屏二维码](./docs/play.png)
+
+扫码通过第三方 HTML Preview 加载 `gh-pages` 分支的单文件版。手机建议横屏。课堂放映可提前下载 [离线版 index.html](https://raw.githubusercontent.com/Wood3307/Cop-Anthem-Game/gh-pages/index.html)，保存到电脑后双击运行。线上与离线版的存档各自独立。
+
 改编自欧·亨利同名小说的中文 2D 叙事 RPG。纽约的冬天就要到了。苏比想去布莱克韦尔岛的监狱住上三个月，可整整一个晚上，竟没有一个警察肯抓他。回麦迪逊广场的路上，他在一座老教堂前听见了熟悉的赞美诗。
 
 [阅读九场主线剧本](./剧本.md)。八个小游戏都已接入，既可以单独练习一关，也可以从开场一路玩到法庭结局。
@@ -20,6 +24,8 @@ npm start
 npm ci
 npm run build
 ```
+
+更新试玩版时，将构建后的 `dist/index.html` 同步到 `gh-pages` 分支根目录，保留 `.nojekyll`。仓库管理员也可在 Settings → Pages 选择从 `gh-pages` 的 `/(root)` 发布。
 
 ## 操作
 
