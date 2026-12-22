@@ -847,7 +847,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     dawn: ["守法结局", "明天见", "昨晚，苏比在街上等人来敲他的肩膀。今天一早，轮到他自己去敲门了。"]
   };
   var sidePoints = {
-    lottery: { x: 237, y: 165 },
+    lottery: { x: 176, y: 165 },
     cart: { x: 78, y: 166 },
     child: { x: 139, y: 176 },
     queue: { x: 269, y: 199 },
@@ -861,8 +861,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     if (g.state.side === "escort" || g.state.side === "late" && g.cue === "door") return "榆树街";
     return "金星彩票店";
   }
+  var shopStreet = 2;
   function openShop(s) {
-    return s.chapter >= 2 && s.chapter <= 7 && ["task", "exit"].includes(s.stage) && s.found?.includes("fountain") && s.found.includes("mat");
+    return s.chapter >= shopStreet && s.chapter <= 7 && ["task", "exit"].includes(s.stage) && s.found?.includes("fountain") && s.found.includes("mat");
   }
   function canRepair(s) {
     return s.chapter === 7 && s.stage === "task" && s.found?.includes("pit") && s.found.includes("wheel");
@@ -876,11 +877,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function lead(s = {}) {
     const coin = s.found?.includes("fountain"), news = s.found?.includes("mat");
     if (s.chapter > 7 || !["task", "exit"].includes(s.stage)) return "";
-    if (openShop(s)) return "五分硬币和晚报都在。去当前街区的「彩票店」，九点停售。";
+    if (openShop(s)) return "五分硬币和晚报都在。金星彩票店在第六大道拐角，九点停售。";
     if (coin && news) return "五分硬币和晚报都在。到了第六大道，先找金星彩票店。";
     if (news) return "彩票五分一张。麦迪逊广场的喷泉边好像有什么在发亮。";
     if (coin) return "五分能买什么？百老汇西餐厅门口，地毯下露出一角晚报。";
-    if (s.chapter === 2) return "广场的喷泉和西餐厅的地毯，也许值得回去看看。";
+    if (s.chapter === shopStreet) return "广场的喷泉和西餐厅的地毯，也许值得回去看看。";
     return "";
   }
   var choices = {
@@ -959,6 +960,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     scene(g, key);
     const p = g.player;
     const work = ["repair", "fix", "trade"].includes(key);
+    if (!work) g.location = shopStreet;
     g.effects.music(work ? "church" : key === "seized" ? "silent" : key === "job" ? "church" : "restaurant");
     Object.assign(p, { x: work ? 105 : key === "escort" ? 57 : 201, y: 184, step: 0, dir: work ? "left" : "right" });
     if (Object.hasOwn(endings, key)) {
@@ -975,7 +977,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   }
   function leaveSide(g) {
     scene(g, null);
-    g.enter(g.state.chapter);
+    g.enter(g.location);
   }
   function useSide(g, id) {
     if (id === "lottery") return enterSide(g, "shop", true);
@@ -1143,7 +1145,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       const coin = key === "fountain", seen2 = game2.state.found || [];
       const line = seen2.includes(key) ? coin ? "硬币还在口袋里。" : "这张剪报已经折好收在了口袋里。" : text;
       const ready = seen2.includes(coin ? "mat" : "fountain");
-      return [["", line, coin && !seen2.includes(key) ? "coin" : ""], ["苏比心想", ready ? game2.visiting ? "钱和地址都有了。回到刚才那条街，去金星彩票店看看。" : "五分，恰好一张。到了第六大道，先去彩票店看看？" : coin ? "五分钱能做什么？去百老汇西餐厅门前找份晚报瞧瞧。" : "偏偏少五分。广场喷泉边那点亮光，会不会是枚硬币？"]];
+      return [["", line, coin && !seen2.includes(key) ? "coin" : ""], ["苏比心想", ready ? "钱和地址都有了。第六大道拐角的金星彩票店，九点以前还赶得上。" : coin ? "五分钱能做什么？去百老汇西餐厅门前找份晚报瞧瞧。" : "偏偏少五分。广场喷泉边那点亮光，会不会是枚硬币？"]];
     }
     if (key === "duck" && game2.done) return [
       ["", "橱窗里那只野鸭忽然活了。它朝领班鞠了一躬，拍着翅膀跳起了舞。", "duck"],
@@ -1228,7 +1230,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       if (this.location) t2.push(["back", "返回" + chapters[this.location - 1].place]);
       if (this.room.npc && !(this.done && this.room.id === "window" && !kind(this.state, "window"))) t2.push(["npc", this.room.npc[1]]);
       for (const [i, [, name]] of corners[this.room.id].entries()) t2.push([spotIds[i], "细看" + name]);
-      if (!this.visiting && openShop(this.state)) t2.push(["lottery", "彩票店"]);
+      if (this.location === shopStreet && openShop(this.state)) t2.push(["lottery", "彩票店"]);
       if (!this.visiting && canRepair(this.state)) t2.push(["cart", "帮车夫"]);
       return t2;
     }
@@ -11250,13 +11252,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const thoughts = ["这张长椅，今晚上可真不肯留客。", "坐下以后，谁还看得见我的鞋呢？", "这块石头，倒是正合手。", "也许我有别的办法付账。", "该怎么开口呢？", "这阵琴声，倒有几分耳熟。", "这把伞到底是谁的？", "这句琴声，我会哼。"];
     if (side) return `<section class="hud"><b>${sidePlace(game2)}</b><time>支线</time>
     <p>${side === "shop" ? "五分一张，九点停售" : "送男孩回家，找两盏灯下的蓝门"}</p></section>
-    <nav class="hudnav">${side === "shop" ? shortcut("street", "返回街区", "") : ""}${shortcut("pause", "菜单", "Esc")}</nav>
+    <nav class="hudnav">${side === "shop" ? shortcut("street", "返回第六大道", "") : ""}${shortcut("pause", "菜单", "Esc")}</nav>
     ${icons2}<div id="hint"></div>`;
     return `<section class="hud"><b>${game2.room.place}</b><time>${game2.chapter.time}</time><p>${game2.goal}</p>
     ${planned ? `<div class="purpose">${changed(game2.state) ? "天越来越冷了，得找个地方过冬。" : oldGoal}</div>` : ""}</section>
     <nav class="hudnav">${shortcut("map", "地图", "M")}${shortcut("journal", "手记", "J")}${shortcut("bag", "随身物品", "I")}${shortcut("pause", "菜单", "Esc")}</nav>
     ${icons2}
-    ${!game2.done ? `<aside class="murmur">${game2.location === 2 && lead(game2.state) || thoughts[game2.location]}</aside>` : ""}
+    ${!game2.done ? `<aside class="murmur">${game2.location === shopStreet && lead(game2.state) || thoughts[game2.location]}</aside>` : ""}
     <div id="hint"></div>`;
   }
   function hint(game2) {
@@ -11375,7 +11377,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         <p class="hint">点击任一关卡　 ·　 前九关也可按 1 至 9　 ·　 Esc 返回</p>`, "spread");
       case "finale":
         return panel("夜已经深了", `<p>铁栏杆那边，教堂里传来了琴声。</p>
-        ${openShop(g.state) ? "<p>九点的钟声一响，金星彩票店也要关窗了。</p>" : ""}
+        ${openShop(g.state) ? "<p>第六大道的金星彩票店九点停售。想买票，可以选「再走走」，从地图回去。</p>" : ""}
         <p class="rule">街角见闻　${g.state.found?.length || 0} / ${allDetails.length}　　 隐藏成就　${achievements(g.state).length} / ${badgeCount}</p>
         <p>听完或跳过这首赞美诗，就会进入尾声，无法再回街区。还有想去的地方吗？</p>
         <div class="actions">${btn("close", "再走走")}${btn("listen", "听听赞美诗", true)}</div>`);
@@ -11398,7 +11400,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
           const future = i > g.state.chapter;
           const state = future ? "还没去过" : i === g.location ? "你在这里" : i === g.state.chapter ? "回到这里继续" : "去过了";
           const found = corners[v.id]?.filter(([k]) => g.state.found?.includes(k)).length;
-          return `<button class="${i === g.location ? "here" : ""}" data-visit="${i}" ${future ? "disabled" : ""}><small>${names[i]}　${state}${!future ? "　" + found + "/2" : ""}</small>${future ? "？" : v.place}</button>`;
+          const shop4 = i === shopStreet && openShop(g.state) ? " · 彩票店" : "";
+          return `<button class="${i === g.location ? "here" : ""}" data-visit="${i}" ${future ? "disabled" : ""}><small>${names[i]}　${state}${!future ? "　" + found + "/2" : ""}</small>${future ? "？" : v.place}${shop4}</button>`;
         }).join("");
         return panel("纽约街区", `<p>${g.goal}</p><div class="route">${cells}</div><p class="hint">${lead(g.state) || "点击去过的地方，就能回去看看。"}</p>`);
       }
@@ -11801,7 +11804,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   // src/album.js
   var ids = Object.keys(endings);
   var ticket2 = "在广场喷泉边拾五分硬币，在西餐厅地毯下找到晚报。";
-  var shop3 = "到达第六大道后，听赞美诗前，去金星彩票店。";
+  var shop3 = "听赞美诗前，到第六大道的金星彩票店。走过了可以从地图返回。";
   var notes = {
     original: {
       place: "布莱克韦尔岛",
@@ -11815,7 +11818,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       time: "来年冬天，下午五点",
       alt: "夕阳下，小男孩在市政厅的台阶前等信差苏比下班",
       hint: "金星彩票店前，人人都踮起脚尖望着窗口。只有一个人低着头。",
-      steps: [ticket2, "到第六大道后，听琴前去彩票店。先「问问男孩」，选「送他回家」。", "在榆树街，敲两盏灯下的蓝门。"]
+      steps: [ticket2, "听琴前去第六大道的金星彩票店。先「问问男孩」，选「送他回家」。", "在榆树街，敲两盏灯下的蓝门。"]
     },
     rich: {
       place: "苏比的旅馆",
