@@ -160,6 +160,24 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .credits h2{font:700 3.25cqw var(--serif);margin:1cqw 0;letter-spacing:.12em}
 .credits p{font-size:1.28cqw;letter-spacing:.12em}
 .credits .actions{margin-top:3.5cqw;animation:appear 2s both}
+.detour-tag{position:absolute;transform:translate(-50%,-50%);font:700 1.42cqw var(--serif);color:#ffdb91;letter-spacing:.08em;padding:.55cqw .95cqw;background:#1e1729f0;border:.12cqw solid #e6b761;box-shadow:0 .24cqw #100f1fc9;white-space:nowrap}
+.detour-tag:after{content:"";position:absolute;left:50%;bottom:-.5cqw;width:.8cqw;height:.8cqw;background:#ffdb91;transform:translateX(-50%) rotate(45deg)}
+.detour-tag:hover,.detour-tag:focus-visible{color:#211824!important;background:#ffdc94}
+.crossroads,.branch-end article{position:absolute;bottom:4%;left:10%;width:80%;padding:1.55cqw 2.5cqw;background:linear-gradient(120deg,#131629fa,#211b2afa);border:.13cqw solid #e1b677;box-shadow:0 .32cqw .8cqw #0c0c19b5,inset 0 0 0 .34cqw #111323,inset 0 0 0 .42cqw #a17b54;text-align:center}
+.crossroads h2,.branch-end h2{color:var(--gold);font:700 2.5cqw var(--serif)}
+.crossroads p,.branch-end p{margin:.65cqw auto;font:1.6cqw/1.45 var(--serif);color:#fff1d6;max-width:60cqw}
+.crossroads .actions,.branch-end .actions{margin-top:1cqw;justify-content:center}
+.crossroads .btn,.branch-end .btn{flex:none}
+.crossroads kbd{color:inherit;background:#1b142414;border-color:currentColor}
+.branch-end{position:absolute;inset:0;background:linear-gradient(transparent 33%,#07091ccc);animation:show-ending .48s ease-out both}
+@keyframes show-ending{from{opacity:0}to{opacity:1}}
+.branch-end article{bottom:3%;width:74%;left:13%}
+.branch-end small{display:block;letter-spacing:.35em;color:#fce2b5;margin-bottom:.3cqw}
+.branch-end h2{font-size:3.18cqw;letter-spacing:.18em}
+.star-ticket{position:absolute;left:6%;top:18%;background:#ffe6aa;border:.4cqw double #953d33;outline:.28cqw solid #ffe6aa;box-shadow:.2cqw .45cqw .65cqw #15131eba;color:#832d2a;transform:rotate(-7deg);text-align:center;padding:1.1cqw 1.7cqw;font:bold 1.8cqw Georgia,serif}
+.star-ticket small{font-size:1.07cqw;letter-spacing:.12em}
+.star-ticket b{display:block;font-size:3cqw;border-block:.15cqw dashed #ab714c;margin:.45cqw 0;padding:.35cqw}
+.star-ticket em{position:absolute;inset:28% 9% auto;background:#ffeabaec;font:900 3cqw var(--serif);border:.45cqw double #b12823;color:#b12823;transform:rotate(-16deg)}
 @keyframes appear{0%,75%{opacity:0}100%{opacity:1}}
 .fade{animation:fade .48s ease-out}
 .reading [aria-pressed=true]{color:var(--ink);background:var(--gold)}
@@ -176,6 +194,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   body::after{content:"↻　横过手机，画面和文字会更清楚";position:fixed;top:calc(50% + 31vw);font:14px/2 sans-serif;color:#f7cc8a;pointer-events:none}
 }
 @media (pointer:coarse), (max-width:900px){
+  .detour-tag{font-size:1.9cqw;padding:.86cqw 1.12cqw}
+  .crossroads p,.branch-end p{font-size:1.86cqw;max-width:68cqw}
+  .crossroads .btn,.branch-end .btn{padding:.62cqw 1.25cqw}
   .opening .hudnav,#game[data-mode=opening] #utilities{top:1.38%}
   .opening p{font-size:2.6cqw}
   .opening p.place{font-size:2.18cqw}
@@ -487,6 +508,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
   ];
   var cast = {
+    小男孩: "boy",
+    母亲: "mother",
+    市政局长: "gent",
+    售票员: "waiter",
+    车夫: "merchant",
     苏比: "soapy",
     苏比心想: "soapy",
     警察: "cop",
@@ -505,17 +531,183 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   var attempts = chapters.filter((c) => c.record);
   var playable = chapters.filter((c) => c.game);
 
+  // src/detour.js
+  var endings = {
+    original: ["原著结局", "如愿以偿", "他刚刚决定明早去找份工作，法官便替他安排好了三个月的住处。"],
+    job: ["完美结局", "晚了一步", "再过一个冬天，小男孩还会在五点钟来等苏比。这回，是等他下班。"],
+    rich: ["富豪结局", "五分换五万", "苏比买下了一家小旅馆。最冷的那几晚，门房总按吩咐，给没带行李的客人留两间空房。"],
+    seized: ["落网结局", "差一个签名", "奖金栏里，五万元整。领取人一栏，空白。倒是警察的登记簿上，苏比的名字写得清清楚楚。"],
+    trade: ["手艺人结局", "直了的车辙", "第二天早晨，雪地上多了两道笔直的车辙。苏比坐在车夫旁边，手里提着自己的工具箱。"]
+  };
+  var sidePoints = {
+    lottery: { x: 237, y: 165 },
+    cart: { x: 78, y: 166 },
+    child: { x: 139, y: 176 },
+    queue: { x: 269, y: 199 },
+    redDoor: { x: 126, y: 169 },
+    greenDoor: { x: 248, y: 169 },
+    blueDoor: { x: 370, y: 169 }
+  };
+  function sidePlace(g) {
+    if (!g.state?.side) return g.room.place;
+    if (["repair", "fix", "trade"].includes(g.state.side)) return "教堂外的货车";
+    if (g.state.side === "escort" || g.state.side === "late" && g.cue === "door") return "榆树街";
+    return "金星彩票店";
+  }
+  function charges(state) {
+    const actions = ["砸坏帽店橱窗", "吃饭拒付账款", "在街头纠缠路人", "在剧院门口闹事", "拿走黑绸伞"];
+    return actions.slice(0, Math.max(0, state.chapter + Number(state.stage === "exit") - 2));
+  }
+  function openShop(s) {
+    return s.chapter >= 2 && s.chapter <= 7 && ["task", "exit"].includes(s.stage) && s.found?.includes("fountain") && s.found.includes("mat");
+  }
+  function canRepair(s) {
+    return s.chapter === 7 && s.stage === "task" && s.found?.includes("pit") && s.found.includes("wheel");
+  }
+  function readSide(s, key) {
+    if (canRepair(s) && ["repair", "fix", "trade"].includes(key)) return key;
+    if (!openShop(s)) return;
+    if (["shop", "escort", "late", "job", "purchase"].includes(key)) return key;
+    if (key === (charges(s).length ? "seized" : "rich")) return key;
+  }
+  function lead(s = {}) {
+    const coin = s.found?.includes("fountain"), news = s.found?.includes("mat");
+    if (s.chapter > 7 || !["task", "exit"].includes(s.stage)) return "";
+    if (openShop(s)) return "五分硬币和晚报都在。去当前街区的「彩票店」，九点停售。";
+    if (coin && news) return "五分硬币和晚报都在。到了第六大道，先找金星彩票店。";
+    if (news) return "彩票五分一张。麦迪逊广场的喷泉边好像有什么在发亮。";
+    if (coin) return "五分能买什么？百老汇西餐厅门口，地毯下露出一角晚报。";
+    if (s.chapter === 2) return "扔石头之前，或许该回头看看广场的喷泉和西餐厅的地毯。";
+    return "";
+  }
+  var choices = {
+    child: ["哭泣的男孩", "牵起他的手，就得让出队伍里的位置。谁也不会替你留票。", ["送他回家", "先回队伍看看"]],
+    queue: ["下一张，五分", "买下这张票就会进入尾声。队伍旁边，那个孩子还在抹眼泪。", ["付五分，买一张", "先不买"]],
+    repair: ["偏斜的车辙", "车夫急着把工具运到招工的工地。车身不歪，唯独左后轮每转一圈就晃一下。", ["停稳车，检查左后轮", "替车夫把货挪到右边", "先去听琴"]]
+  };
+  function sideTargets(s) {
+    if (s.side === "shop") return [["child", "问问男孩"], ["queue", "排队买票"], ["back", "离开彩票店"]];
+    if (s.side === "escort") return [["redDoor", "敲红门"], ["greenDoor", "敲绿门"], ["blueDoor", "敲蓝门"]];
+    return [];
+  }
+  var welcome = [
+    ["", "晚报上的金星招牌就在眼前。队伍绕了半条街，卖票人把最后一卷票放上了柜台。"],
+    ["售票员", "五分一张，揭开就见分晓！头奖五万元，还没人领走。老教堂敲九点，关窗！"],
+    ["", "队尾空出一个位置。煤气灯下，一个小男孩正用袖子拼命擦眼睛。"]
+  ];
+  var boy = [
+    ["小男孩", "我一松手，妈妈就不见了。先生，您能带我回家吗？"],
+    ["苏比", "住哪条街，记得吗？"],
+    ["小男孩", "就在榆树街。门是蓝的，门口有两盏灯。爸爸留着它们等我。"],
+    ["", "身后有人问，先生，您到底排不排？"]
+  ];
+  var late = [
+    ["小男孩", "就是这儿！灯都还亮着！", "door"],
+    ["", "门开了。苏比把孩子交到管家手里，赶回彩票店时，原先站在他身后的洗衣妇已排在他前面。", "late"],
+    ["售票员", "第七三一号！五万元！太太，恭喜您！", "winner"],
+    ["", "她把围裙上的肥皂沫擦了又擦，才敢去接那张票。苏比低头看看自己掌心里的五分钱。"],
+    ["苏比心想", "好吧。今晚至少有一位不必再洗冷水衣裳了。"],
+    ["小男孩", "爸爸，就是这位先生！", "parents"],
+    ["", "孩子的父母刚从警署找回来。父亲是市政局长，母亲主持着全城的公立学校。两人沿街追了他好几条路。"],
+    ["母亲", "您带他回来时，连姓名也没留下。孩子只记得这条红围巾。"],
+    ["市政局长", "市政厅收发室正缺个可靠的信差。每星期六发薪，有间朝南的宿舍。您肯来吗？"],
+    ["苏比", "我只想打听一件事。明天，几点上班？"],
+    ["", "那枚五分硬币到底还是花出去了。第二天一早，苏比用它坐了头一班电车。", "bell"]
+  ];
+  function purchase(s) {
+    const crimes = charges(s);
+    return [
+      ["", "苏比把五分硬币推进小窗。卖票人沿着齿孔一撕，递出来一张七三一号。", "coin"],
+      ["售票员", "您把封条揭开。让我看看……金星，金星，又一颗金星！", "ticketWin"],
+      ["售票员", "头奖五万元！在这儿签个字，这张支票就是您的了。"],
+      ...crimes.length ? [
+        ["", "钢笔尖还差一根头发就落到纸上。一只戴着白手套的手先按住了彩票。", "caught"],
+        ["警察", "苏比先生，有人认出您了。" + crimes.join("、") + "。先跟我走一趟吧。"],
+        ["", "警察收走了那张还没兑付的彩票，给苏比戴上手铐。窗里的人抽回了支票。"],
+        ["苏比心想", "找了他一晚上。他可真会挑时候。"]
+      ] : [
+        ["", "门口的警察摘了帽子。苏比一哆嗦，墨水险些滴到袖口。", "salute"],
+        ["警察", "恭喜您，先生。借过一下，我也想买一张。"],
+        ["", "苏比签好名字，领走了五万元。头一晚，他向旅馆要了一张床，特意嘱咐不要叫早。"],
+        ["苏比心想", "我想睡到春天。"]
+      ]
+    ];
+  }
+  var fix = [
+    ["", "苏比请车夫拉紧手刹，用木块垫住车轮。他指着左后轮，轮毂上的销子已经松脱了。"],
+    ["车夫", "嘿，真叫你说中了！工具箱里还有一根新的。"],
+    ["", "车子重新上路，两道车辙终于平行了。", "fixed"],
+    ["车夫", "雪茄店旁那块招工牌，正是我挂的。明早跟我去车场吧，修车的活儿常年都有。"],
+    ["苏比", "劳驾，把牌子摘了吧。省得明早有人白跑一趟。"]
+  ];
+  function ask(g, key) {
+    g.question = key;
+    g.mode = "choice";
+    g.effects.update();
+  }
+  function scene(g, key) {
+    if (key) g.state.side = key;
+    else delete g.state.side;
+    g.cue = "";
+    g.line = null;
+    g.checkpoint(g.state.stage);
+  }
+  function enterSide(g, key, arriving = false) {
+    scene(g, key);
+    const p = g.player;
+    const work = ["repair", "fix", "trade"].includes(key);
+    g.effects.music(work ? "church" : key === "seized" ? "silent" : key === "job" ? "church" : "restaurant");
+    Object.assign(p, { x: work ? 105 : key === "escort" ? 57 : 201, y: 184, step: 0, dir: work ? "left" : "right" });
+    if (Object.hasOwn(endings, key)) {
+      g.mode = "epilogue";
+      g.effects.sound(key === "seized" ? "bootNear" : "bell");
+      return g.effects.update();
+    }
+    if (key === "shop") return arriving ? g.talk(welcome, () => g.walk()) : g.walk();
+    if (key === "escort") return g.walk();
+    if (key === "repair") return ask(g, "repair");
+    const result = key === "fix" ? "trade" : key === "late" ? "job" : charges(g.state).length ? "seized" : "rich";
+    const lines2 = key === "fix" ? fix : key === "late" ? late : purchase(g.state);
+    g.talk(lines2, () => enterSide(g, result));
+  }
+  function leaveSide(g) {
+    scene(g, null);
+    g.enter(g.state.chapter);
+  }
+  function useSide(g, id) {
+    if (id === "lottery") return enterSide(g, "shop", true);
+    if (id === "cart") return enterSide(g, "repair");
+    if (id === "back") return leaveSide(g);
+    if (id === "queue") return ask(g, "queue");
+    if (id === "child") {
+      Object.assign(g.player, { x: 164, y: 177, dir: "left" });
+      return g.talk(boy, () => ask(g, "child"));
+    }
+    if (id === "blueDoor") return enterSide(g, "late");
+    g.talk([["小男孩", id === "redDoor" ? "这家也是两盏灯，可门的颜色不对。" : "这里就一盏灯。我们家有两盏，门是蓝的。"]], () => g.walk());
+  }
+  function choose(g, index) {
+    if (g.mode !== "choice" || !Number.isInteger(index) || !choices[g.question][2][index]) return;
+    if (g.question === "repair") {
+      if (index === 0) return enterSide(g, "fix");
+      if (index === 1) return g.talk([["车夫", "货挪了，轮子还在晃。您再瞧瞧那道车辙。"]], () => ask(g, "repair"));
+      return leaveSide(g);
+    }
+    if (index === 1) return g.walk();
+    enterSide(g, g.question === "child" ? "escort" : "purchase");
+  }
+
   // src/night.js
   var oldGoal = "想办法被警察逮捕，去岛上度过三个月。";
   var newGoal = "明天一早，去皮货行找一份工作。";
   var corners = {
     park: [
       ["leaf", "一片枯叶", "叶子背面有一道长椅的印子。苏比把它夹进手记里，算是签收了霜神的名片。"],
-      ["fountain", "喷泉边的水", "水面映着对街旅馆的窗子。苏比数了数，今晚他有整整十二扇窗。"]
+      ["fountain", "喷泉边的五分硬币", "喷泉边的石缝里卡着一枚五分硬币。苏比把它揣进口袋，隔着布摸了两回。"]
     ],
     restaurant: [
       ["duck", "橱窗里的野鸭", "菜单上画着一只肥野鸭。苏比隔着玻璃向它点了点头。"],
-      ["mat", "门前的地毯", "毯子上绣着“欢迎光临”。苏比擦了擦鞋，两个字母险些跟鞋底一块儿走了。"]
+      ["mat", "地毯下的晚报", "地毯底下压着半页晚报。金星彩票，五分一张，头奖五万，至今无人中彩。第六大道拐角，今晚九点停售！"]
     ],
     window: [
       ["ticket", "半张车票", "车票上打了两个洞，正好够苏比透过去，瞧瞧自己走不起的那段路。"],
@@ -624,6 +816,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       ["星期日报纸", n > 0 ? "只剩大衣里那页。棕榈滩的广告倒印得暖和。" : "昨夜的三份报纸，一份护胸，一份裹脚，另一份盖膝头。"]
     ];
     if (state.found?.includes("leaf")) items.push(["压平的枯叶", "霜神的名片。背面还压着一道木纹。"]);
+    if (state.found?.includes("fountain") && !["purchase", "rich", "seized", "job"].includes(state.side)) items.push(["五分硬币", "广场喷泉旁捡到的，恰好够买一张彩票。"]);
+    if (state.found?.includes("mat")) items.push(["晚报剪页", "第六大道的金星彩票店，五分一张，九点停售。"]);
     if (state.found?.includes("tag")) items.push(["招领单抄件", state.secrets?.includes("umbrella") ? "三个认领的人，一把谁也不肯认的伞。" : "黑绸伞，铜柄上缺了一弯月牙。要去雪茄店问问。"]);
     if (state.found?.includes("petal")) items.push(["玫瑰花瓣", n >= 7 ? "颜色已经淡了，袖口还留着一点香气。" : "藏在袖口里，别让风吹跑了。"]);
     if (n >= 7) items.push(["一截黑线", "绸伞早丢进坑里了，线头却还想跟我回家。"]);
@@ -631,6 +825,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   }
   function detailLines(game2, spot) {
     const [key, , text] = spot;
+    if (key === "fountain" || key === "mat") {
+      const coin = key === "fountain", seen2 = game2.state.found || [];
+      const line = seen2.includes(key) ? coin ? "硬币还在口袋里。" : "这张剪报已经折好收在了口袋里。" : text;
+      const ready = seen2.includes(coin ? "mat" : "fountain");
+      return [["", line, coin && !seen2.includes(key) ? "coin" : ""], ["苏比心想", ready ? game2.visiting ? "钱和地址都有了。回到刚才那条街，去金星彩票店看看。" : "五分，恰好一张。到了第六大道，先去彩票店看看？" : coin ? "五分钱能做什么？去百老汇西餐厅门前找份晚报瞧瞧。" : "偏偏少五分。广场喷泉边那点亮光，会不会是枚硬币？"]];
+    }
     if (key === "duck" && game2.done) return [
       ["", "橱窗里那只野鸭忽然活了。它朝领班鞠了一躬，拍着翅膀跳起了舞。", "duck"],
       ["苏比心想", "今晚有位绅士保住了性命。他该请我吃顿饭。"]
@@ -648,6 +848,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   // src/game.js
   var SAVE_KEY = "cop-anthem.story.v1";
   var point = {
+    ...sidePoints,
     main: { x: 300, y: 173 },
     npc: { x: 132, y: 185 },
     leftDetail: { x: 203, y: 204 },
@@ -664,12 +865,15 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       const id = chapters[chapter].id;
       const stages = id === "court" ? ["entry", "end"] : ["entry", "task", "bridge", "after", ...id === "church" ? ["decision", "crossed", "written", "hope", "arrest"] : ["exit"]];
       if (!stages.includes(stage2)) return null;
-      return {
+      const state = {
         chapter,
         stage: stage2,
         heard: [...new Set(heard.filter((i) => Number.isInteger(i) && i >= 0 && i <= chapter))],
         ...readNight(data, chapter)
       };
+      const side = readSide(state, data.side);
+      if (side) state.side = side;
+      return state;
     } catch {
       return null;
     }
@@ -703,12 +907,15 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     get targets() {
       if (this.mode !== "walk") return [];
+      if (this.state.side) return sideTargets(this.state);
       const t2 = [];
       if (this.done) t2.push(["exit", this.visiting ? "前往" + chapters[this.location + 1].place : this.room.exit]);
       else t2.push(["main", this.room.action]);
       if (this.location) t2.push(["back", "返回" + chapters[this.location - 1].place]);
       if (this.room.npc && !(this.done && this.room.id === "window")) t2.push(["npc", this.room.npc[1]]);
       for (const [i, [, name]] of corners[this.room.id].entries()) t2.push([spotIds[i], "细看" + name]);
+      if (!this.visiting && openShop(this.state)) t2.push(["lottery", "彩票店"]);
+      if (!this.visiting && canRepair(this.state)) t2.push(["cart", "帮车夫"]);
       return t2;
     }
     get nearest() {
@@ -739,6 +946,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       this.line = null;
       const { id, intro } = this.room;
       this.player = { x: index < from ? 403 : 68, y: 190, dir: index < from ? "left" : "right", step: 0 };
+      if (this.state.side) return enterSide(this, this.state.side);
       this.effects.music(!this.visiting && this.state.stage === "exit" && ["theater", "umbrella"].includes(id) ? "homeward" : id);
       if (this.visiting) return this.walk();
       switch (this.state.stage) {
@@ -769,7 +977,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     walk(stage2) {
       if (stage2) this.checkpoint(stage2);
       const { found = [], heard, secrets = [] } = this.state;
-      if (this.room.id === "umbrella" && heard.includes(this.location) && found.includes("tag") && found.includes("brass") && !secrets.includes("umbrella")) {
+      if (!this.state.side && this.room.id === "umbrella" && heard.includes(this.location) && found.includes("tag") && found.includes("brass") && !secrets.includes("umbrella")) {
         return this.talk(umbrellaClue, () => {
           this.award("umbrella");
           this.walk(this.state.stage);
@@ -811,6 +1019,10 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       const target4 = this.nearest?.[0];
       if (!target4) return false;
       this.player.step = 0;
+      if (this.state.side || target4 === "lottery" || target4 === "cart") {
+        useSide(this, target4);
+        return true;
+      }
       if (spotIds.includes(target4)) {
         const spot = corners[this.room.id][spotIds.indexOf(target4)];
         this.talk(detailLines(this, spot), () => {
@@ -852,19 +1064,33 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     finishActivity(skipped, result) {
       var _a;
       if (this.mode !== "mini" && this.mode !== "error") return;
+      if (this.state.stage === "after") return this.after(false);
       const id = this.room.id;
       const metric = result?.[metrics[id][0]];
       const results = (_a = this.state).results ?? (_a.results = {});
       results[id] = skipped ? "skip" : Number.isSafeInteger(metric) && metric >= 0 ? metric : "done";
       this.after(skipped);
     }
+    cancelActivity() {
+      if (this.mode !== "mini") return;
+      if (this.state.stage === "after") this.after(false);
+      else this.walk();
+    }
     launch() {
       this.mode = "mini";
       this.effects.update();
       this.effects.play(this.room.id, {
+        // The glass is already broken during the slow-motion aftermath.
+        // Escape or reloading here must not turn the ticket into a clean win.
+        onImpact: (shots2) => {
+          var _a;
+          if (this.mode !== "mini" || this.room.id !== "window") return;
+          ((_a = this.state).results ?? (_a.results = {})).window = shots2;
+          this.checkpoint("after");
+        },
         onComplete: (result) => this.finishActivity(false, result),
         onSkip: () => this.finishActivity(true),
-        onCancel: () => this.walk(),
+        onCancel: () => this.cancelActivity(),
         onError: () => {
           this.mode = "error";
           this.effects.update();
@@ -885,7 +1111,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       });
     }
     visit(index) {
-      if (this.mode !== "walk" || !Number.isInteger(index) || index < 0 || index > this.state.chapter) return false;
+      if (this.mode !== "walk" || this.state.side || !Number.isInteger(index) || index < 0 || index > this.state.chapter) return false;
       this.enter(index);
       return true;
     }
@@ -1742,6 +1968,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 
   // src/art/street.js
   var scenes = {
+    lottery: { seed: 8, sky: ["#141838", "#493761", "#ea8469"], left: 198, right: 418, moon: 94, lamp: 111, sign: "BANK" },
+    elm: { seed: 9, sky: ["#1d2854", "#744963", "#f9aa63"], left: 65, right: 431, moon: 38, lamp: 46, sign: "INN" },
     restaurant: { seed: 1, sky: ["#372f65", "#bf6c76", "#e8a369"], left: 183, right: 416, moon: 147, lamp: 62, sign: "BOOKS" },
     window: { seed: 2, sky: ["#24274b", "#685484", "#ce8677"], left: 200, right: 388, moon: 149, lamp: 431, sign: "BAKERY" },
     diner: { seed: 3, sky: ["#161e48", "#514a79", "#ab747b"], left: 173, right: 414, moon: 119, lamp: 13, sign: "DRUGS" },
@@ -1791,8 +2019,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     "-": "00700"
   };
   function makeStreet(id, brokenWindow, umbrellaTaken) {
-    const scene2 = scenes[id];
-    const { left, right, seed, sky, moon, lamp: lamp2 } = scene2;
+    const scene3 = scenes[id];
+    const { left, right, seed, sky, moon, lamp: lamp2 } = scene3;
     const canvas = typeof OffscreenCanvas === "function" ? new OffscreenCanvas(480, 270) : document.createElement("canvas");
     canvas.width = 480;
     canvas.height = 270;
@@ -1967,7 +2195,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       const sx = edge2 - 115;
       rect2(sx, 94, 100, 58, ink2);
       frame3(sx + 3, 96, 95, 13, "#866355", "#273345");
-      sign(scene2.sign, sx + 51, 100, "#eab581");
+      sign(scene3.sign, sx + 51, 100, "#eab581");
       for (let i = 0; i < 6; i++) {
         const x = sx + 6 + i * 15;
         gradient(x, 112, 13, 29, ["#713d39", "#d4935d", "#ffd389"]);
@@ -2372,8 +2600,56 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       rect2(177, 147, 22, 2, rim);
       for (let i = 0; i < 4; i++) rect2(181 + 4 * i, 135, 1, 11, "#724d45");
     }
+    function lottery() {
+      facade("#513044", "#975147");
+      label("GOLD STAR LOTTERY", 308, 62, 190, "#7b2434", gilt);
+      for (let i = 0; i < 19; i++) bulbs.push([218 + i * 10, 60, 1]);
+      for (const x of [218, 300, 371]) {
+        const w = x === 218 ? 67 : x === 300 ? 54 : 27;
+        pane(x, 91, w, 45, ["#231f38", "#b24d39", "#faba55"]);
+        if (x === 218) {
+          frame3(222, 98, 59, 33, gilt, "#194043", 2);
+          sign("PRIZE", 251, 102, gilt);
+          sign("50000", 251, 113, light, 2);
+        } else if (x === 300) {
+          drape(x, 92, w, 34);
+          rect2(297, 132, 60, 5, "#814138");
+          rect2(296, 132, 62, 2, gilt);
+        } else {
+          sign("5", 385, 101, light, 3);
+          sign("CENTS", 385, 122, ink2);
+        }
+        sheen(x, 91, w, 45);
+      }
+      awning(210, 82, 196, ["#a33139", "#ffdb91"]);
+      for (const x of [292, 362]) lampGlass(x, 107);
+      for (const x of [226, 390]) {
+        disc(x, 70, 6, "#512333");
+        for (let i = 0; i < 5; i++) {
+          const a = i * 1.257;
+          line(x, 70, x + Math.sin(a) * 5, 70 - Math.cos(a) * 5, gilt, 2);
+        }
+      }
+    }
+    function elm() {
+      facade("#61383c", "#a16352");
+      for (const [x, wood2] of [[126, "#a02e3c"], [248, "#266452"], [370, "#285bae"]]) {
+        bricks(x - 59, 58, 118, 92, x === 248 ? "#64404c" : "#82494a");
+        cornice(x - 59, 59, 118, brass2);
+        entrance(x, 42, brass2, wood2);
+        for (const d of [-1, 1]) {
+          const u = x + d * 46;
+          pane(u - 8, 88, 16, 41, ["#673648", "#b85442", "#ffce74"]);
+          rect2(u - 1, 88, 2, 41, ink2);
+          rect2(u - 8, 102, 16, 2, ink2);
+          if (x !== 248 || d === -1) lampGlass(x + d * 31, 99);
+        }
+        frame3(x - 20, 68, 40, 11, brass2, wood2);
+        sign(x === 126 ? "11" : x === 248 ? "12" : "15", x, 71, light);
+      }
+    }
     skyline2();
-    ({ restaurant, window: () => shop2(false), diner, lady: () => shop2(true), theater, umbrella: tobacconist })[id]();
+    ({ restaurant, window: () => shop2(false), diner, lady: () => shop2(true), theater, umbrella: tobacconist, lottery, elm })[id]();
     pavement2();
     rect2(lamp2 - 2, 86, 4, 68, ink2);
     rect2(lamp2 - 1, 86, 1, 63, "#805e4b");
@@ -4347,6 +4623,122 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     ctx2.restore();
   }
 
+  // src/art/detour.js
+  function drawCart(c, x = 78, y = 165, repaired = false) {
+    const r = (u, v, w, h, color) => {
+      c.fillStyle = color;
+      c.fillRect(x + u, y + v, w, h);
+    };
+    r(-31, -1, 63, 3, "#0b102176");
+    r(-15, -25, 21, 9, "#ebae62");
+    r(-8, -25, 3, 10, "#955238");
+    r(-24, -18, 46, 14, "#181629");
+    for (let i = 0; i < 3; i++) r(-23, -17 + i * 4, 44, 3, i % 2 ? "#a25237" : "#bc6d43");
+    for (const u of [-19, 14]) r(u, -18, 3, 14, "#482e39");
+    r(21, -10, 19, 3, "#5f4335");
+    r(21, -10, 18, 1, "#ffbd6a");
+    for (const u of [-14, 13]) {
+      c.save();
+      c.translate(x + u, y - 7);
+      if (!repaired && u < 0) c.transform(1, 0, -0.32, 1, 0, 0);
+      for (const [a, color] of [[8, "#151329"], [6, "#ae744a"], [5, "#3a2934"]]) {
+        for (let j = -a; j <= a; j++) {
+          const w = Math.round(Math.sqrt(a * a - j * j));
+          c.fillStyle = color;
+          c.fillRect(-w, j, 2 * w + 1, 1);
+        }
+      }
+      c.fillStyle = "#ffca73";
+      c.fillRect(-1, -5, 2, 11);
+      c.fillRect(-5, -1, 11, 2);
+      c.restore();
+    }
+  }
+  function booth(c, t2) {
+    drawStreet(c, "lottery", t2);
+    c.save();
+    c.beginPath();
+    c.rect(302, 97, 49, 35);
+    c.clip();
+    drawActor(c, "waiter", 327, 140, "down", 0, t2);
+    c.restore();
+  }
+  function drawDetour(c, g, t2, age2, still2) {
+    if (still2) t2 = 0;
+    const { side } = g.state, p = g.player, cue = g.cue;
+    const homes = side === "escort" || side === "late" && cue === "door";
+    const workshop = ["repair", "fix", "trade"].includes(side);
+    const shop2 = side === "shop";
+    const crowd = side === "late" && ["late", "winner"].includes(cue);
+    const family = cue === "parents" || cue === "bell" || side === "job";
+    const actor2 = (role, x, y, dir, step = 0) => drawActor(c, role, Math.round(x), Math.round(y), dir, step, t2);
+    const walking = g.mode === "walk";
+    const camera2 = walking ? null : homes ? [365, 135] : workshop ? [94, 136] : shop2 && p.x < 180 ? [152, 139] : shop2 && p.x < 220 ? null : family ? [240, 139] : [306, 131];
+    c.save();
+    if (camera2) {
+      const zoom = 1.69 + (still2 ? 0 : Math.min(age2 / 3, 1) * 0.1);
+      c.imageSmoothingEnabled = false;
+      c.translate(
+        Math.round(Math.min(0, Math.max(480 * (1 - zoom), 240 - camera2[0] * zoom))),
+        Math.round((g.mode === "epilogue" ? 75 : 110) - camera2[1] * zoom)
+      );
+      c.scale(zoom, zoom);
+    }
+    if (homes) {
+      drawStreet(c, "elm", t2);
+      if (side === "late") {
+        actor2("host", 370, 158, "down");
+        actor2("boy", 369, 179, "up");
+        actor2("soapy", 348, 181, "right");
+      } else {
+        const x = Math.max(12, Math.min(468, p.x + (p.dir === "left" ? 16 : -16)));
+        actor2("boy", x, p.y - 3, p.dir, p.step);
+        actor2("soapy", p.x, p.y, p.dir, p.step);
+      }
+    } else if (workshop) {
+      drawPlace(c, "church", t2);
+      drawCart(c, 80, 166, cue === "fixed" || side === "trade");
+      actor2("merchant", 55, 174, "right");
+      actor2("soapy", 119, 176, "left");
+    } else {
+      booth(c, t2);
+      if (shop2) {
+        for (const [i, role] of ["mother", "gent", "lady", "friend", "merchant", "host", "young"].entries())
+          actor2(role, 325 - i * 15, 159 + i * 4, i === 0 ? "up" : "right");
+      }
+      if (shop2) {
+        actor2("boy", 139, 176, "right");
+        const tear = still2 ? 0 : Math.floor(t2 * 9) % 6;
+        c.fillStyle = "#91e1ff";
+        c.fillRect(143, 160 + tear, 1, 2);
+        c.fillStyle = "#e5f5ff";
+        c.fillRect(145, 159 + tear, 1, 1);
+        actor2("soapy", p.x, p.y, p.dir, p.step);
+      } else if (family) {
+        actor2("gent", 263, 173, "left");
+        actor2("mother", 281, 176, "left");
+        actor2("boy", 247, 181, "left");
+        actor2("soapy", 218, 182, "right");
+      } else if (crowd) {
+        actor2("mother", 325, 159, "up");
+        actor2("soapy", 299, 171, "right");
+      } else {
+        actor2("soapy", 317, 170, "up");
+        if (["caught", "salute"].includes(cue) || side === "seized") {
+          const q = still2 || side === "seized" ? 1 : Math.min(1, age2 / 1.2);
+          actor2("cop", 382 - 43 * q, 171, "left", q < 1 ? 1 + Math.floor(t2 * 7) % 2 : 0);
+        }
+      }
+      if (["ticketWin", "winner"].includes(cue) || ["rich", "job"].includes(side)) {
+        for (let i = 0; i < 44; i++) {
+          c.fillStyle = ["#ffde78", "#ff9277", "#fff8bc"][i % 3];
+          c.fillRect(208 + (i * 67 + Math.round(6 * Math.sin(t2 * 3 + i))) % 201, 48 + (i * 47 + Math.floor(t2 * (24 + i % 26))) % 132, 2, 2 + i % 2);
+        }
+      }
+    }
+    c.restore();
+  }
+
   // src/scene.js
   function person(ctx2, role, x, y, scale, dir, t2) {
     ctx2.save();
@@ -4370,6 +4762,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
   }
   function paint2(ctx2, game2, t2, age2, destination2, still2 = false, lineAge = age2) {
+    if (game2.mode !== "title" && game2.state.side) return drawDetour(ctx2, game2, t2, age2, still2);
     const shot = camera(game2, age2, still2);
     ctx2.save();
     if (shot) {
@@ -4442,6 +4835,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       return;
     }
     const night = game2.state.chapter || 0;
+    if (id === "church" && mode === "walk" && canRepair(game2.state)) drawCart(ctx2);
     const frozen = still2 || cue === "arrest";
     if (mode === "walk" && !frozen && !["park", "church"].includes(id)) traffic(ctx2, t2, id);
     twilight(ctx2, night, still2 ? 0 : frozen ? t2 - age2 : t2);
@@ -6990,7 +7384,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         action.innerHTML = task.title + " <kbd>" + task.key + "</kbd>";
       }
     }
-    function choose(i) {
+    function choose2(i) {
       if (!playing() || view.state[tasks[i].name] === 1 || drag) return;
       view.selected = i;
       view.over = -1;
@@ -7074,7 +7468,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         host.sound.play("door");
       }
     }
-    duties.forEach((b, i) => on(b, "click", () => choose(i)));
+    duties.forEach((b, i) => on(b, "click", () => choose2(i)));
     on(practice, "click", switchMode);
     on(action, "click", confirm);
     function clear() {
@@ -7097,7 +7491,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         if (!playing()) return false;
         const i = hit(view.state, pos);
         if (i < 0) return false;
-        choose(i);
+        choose2(i);
         if (i === 4 && Math.abs(pos.y - target(view.state, 4).y) > 9) {
           refresh("先点金框里的那颗纽扣。");
           return false;
@@ -7131,7 +7525,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         if (!playing() || view.selected === 4) confirm();
         else refresh("按住金框里的位置，沿箭头方向拖动。");
       } else if (!playing()) return false;
-      else if (["1", "2", "3", "4", "5"].includes(k)) choose(Number(k) - 1);
+      else if (["1", "2", "3", "4", "5"].includes(k)) choose2(Number(k) - 1);
       else if (stroke(view.selected, k)) oneStep();
       else return false;
       return true;
@@ -7391,6 +7785,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         if (age2 >= flight || impact2.y >= 186) {
           phase = hit2(impact2) ? "broken" : "miss";
           age2 = 0;
+          if (phase === "broken") host.impact?.(shots2);
           host.sound.play(phase === "broken" ? "glass" : "fall");
           message.textContent = phase === "broken" ? "玻璃碎了一地。" : advice(impact2);
         }
@@ -8147,13 +8542,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   }
   function mount5(host) {
     const { find, on, run } = stage(host, "猜猜苏比打算怎么跟姑娘搭话", content3, css5);
-    const bubble = find(".speech"), choices = find(".choices"), msg = find(".msg");
+    const bubble = find(".speech"), choices2 = find(".choices"), msg = find(".msg");
     let part = 0, selected = 0, spoken = "", mistakes = 0, age2 = 0;
-    let scene2 = null;
+    let scene3 = null;
     const title2 = find(".dialogue b"), note = find(".dialogue .note");
     function highlight(i) {
       selected = i;
-      [...choices.children].forEach((button, j) => {
+      [...choices2.children].forEach((button, j) => {
         button.classList.toggle("selected", i === j);
       });
     }
@@ -8169,34 +8564,34 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       if (!round) {
         msg.textContent = "话一出口，苏比便拿眼角瞟着那位警察。";
         note.textContent = "";
-        choices.innerHTML = '<button class="final">听听她怎么说　▸</button>';
+        choices2.innerHTML = '<button class="final">听听她怎么说　▸</button>';
         return;
       }
       note.textContent = "↑ ↓ 选择　回车确认";
       msg.textContent = round.prompt;
-      choices.innerHTML = round.options.map(([text], i) => `<button><kbd>${i + 1}</kbd>${text}</button>`).join("");
+      choices2.innerHTML = round.options.map(([text], i) => `<button><kbd>${i + 1}</kbd>${text}</button>`).join("");
       highlight(selected);
     }
     function imagine() {
       age2 = 0;
       bubble.classList.toggle("recalled", false);
-      const [who, text, action] = scene2.script[scene2.beat];
+      const [who, text, action] = scene3.script[scene3.beat];
       title2.textContent = "苏比的想象　" + who;
-      msg.textContent = action || "要是我说“" + scene2.phrase + "”……";
+      msg.textContent = action || "要是我说“" + scene3.phrase + "”……";
       note.textContent = "";
       bubble.textContent = text;
       bubble.style.left = who === "姑娘" ? "40%" : who === "警察" ? "44%" : 17 + part * 3.5 + "%";
       bubble.classList.toggle("spoken", who !== "苏比");
       bubble.classList.toggle("reply", who === "姑娘");
       bubble.classList.toggle("policeman", who === "警察");
-      const last = scene2.beat === scene2.script.length - 1;
-      choices.innerHTML = '<button class="final">' + (last ? "换个说法" : "继续") + "　▸</button>";
-      host.sound.play(scene2.script === cab && who === "警察" ? "bell" : "click");
+      const last = scene3.beat === scene3.script.length - 1;
+      choices2.innerHTML = '<button class="final">' + (last ? "换个说法" : "继续") + "　▸</button>";
+      host.sound.play(scene3.script === cab && who === "警察" ? "bell" : "click");
     }
-    function choose(i) {
-      if (scene2) {
-        if (++scene2.beat < scene2.script.length) return imagine();
-        scene2 = null;
+    function choose2(i) {
+      if (scene3) {
+        if (++scene3.beat < scene3.script.length) return imagine();
+        scene3 = null;
         age2 = 1;
         selected = (selected + 1) % 3;
         return render2();
@@ -8209,7 +8604,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       if (script) {
         mistakes++;
         selected = i;
-        scene2 = { phrase, script, beat: 0 };
+        scene3 = { phrase, script, beat: 0 };
         return imagine();
       }
       spoken += phrase;
@@ -8219,12 +8614,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       host.sound.play(part === lines.length ? "confirm" : "coin");
       render2();
     }
-    on(choices, "click", (e) => {
+    on(choices2, "click", (e) => {
       const button = e.target.closest("button");
-      if (button) choose([...choices.children].indexOf(button));
+      if (button) choose2([...choices2.children].indexOf(button));
     });
     on(find(".playfield"), "click", () => {
-      if (scene2 || part === lines.length) choose(0);
+      if (scene3 || part === lines.length) choose2(0);
     });
     render2();
     function frame3(c, t2, dt) {
@@ -8237,10 +8632,10 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       let copX = 398, copY = 161, ladyX = 225, ladyY = 163, face3 = "left", copStep = 0, ladyStep = 0;
       let cabX, boarded = false, copPose = null, soapyPose = null, soapyDir = "right", ladyDir = "left";
       const stride = 1 + Math.floor(age2 * 8) % 2, progress = Math.min(1, age2 / 0.65);
-      if (scene2) {
+      if (scene3) {
         c.fillStyle = "#efac5426";
         c.fillRect(0, 0, 480, 270);
-        const { script, beat } = scene2;
+        const { script, beat } = scene3;
         const leaving = script === goodnight || script === cab;
         const pulse = Math.sin(Math.PI * progress);
         if (beat > 0 && script !== cab) {
@@ -8280,8 +8675,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         }
       }
       if (copX < 500) actor(c, "cop", copX, copY, 2, face3, t2, copStep, copPose);
-      const turned = part === lines.length || scene2;
-      const walking = !scene2 && part > 0 && age2 < 0.46;
+      const turned = part === lines.length || scene3;
+      const walking = !scene3 && part > 0 && age2 < 0.46;
       const shift = walking ? (1 - age2 / 0.46) * 17 : 0;
       actor(c, "soapy", 107 + part * 17 - shift, 164, 3, soapyDir, t2, walking ? stride : 0, soapyPose);
       if (cabX !== void 0 && cabX > -54) drawCab(c, cabX, boarded, t2);
@@ -8296,7 +8691,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         ladyStep,
         ladyY < 163 ? { noShadow: true } : null
       );
-      if (part === lines.length || scene2?.beat === 0 && scene2.script === soup) {
+      if (part === lines.length || scene3?.beat === 0 && scene3.script === soup) {
         c.fillStyle = "#20162b";
         c.fillRect(238, 69, 9, 20);
         c.fillStyle = "#ffdb80";
@@ -8305,11 +8700,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       }
     }
     return run(frame3, (key, confirm, repeat) => {
-      if (confirm) choose(selected);
-      else if (scene2 || part === lines.length) return false;
+      if (confirm) choose2(selected);
+      else if (scene3 || part === lines.length) return false;
       else if (["arrowup", "w", "arrowleft"].includes(key)) highlight((selected + 2) % 3);
       else if (["arrowdown", "s", "arrowright"].includes(key)) highlight((selected + 1) % 3);
-      else if (/^[123]$/.test(key) && !repeat) choose(Number(key) - 1);
+      else if (/^[123]$/.test(key) && !repeat) choose2(Number(key) - 1);
       else return false;
       return true;
     });
@@ -8679,7 +9074,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .episode .hymn .organ:disabled{opacity:.74}
 .episode .hymn .organ.lit:disabled{opacity:1}
 `;
-  function scene(c, t2, active2, age2, round, progress, finished) {
+  function scene2(c, t2, active2, age2, round, progress, finished) {
     drawPlace(c, "church", t2);
     drawActor(c, "soapy", 249, 177, "up", 0, t2);
     const glow = c.createRadialGradient(300, 72, 5, 300, 72, finished ? 145 : 78);
@@ -8814,7 +9209,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
           } else prompt();
         }
       }
-      scene(c, t2, active2, age2, round, progress, phase === "finish");
+      scene2(c, t2, active2, age2, round, progress, phase === "finish");
       if (phase === "pause" || phase === "finish") {
         c.save();
         c.globalAlpha = Math.min(1, age2 * 4, Math.max(0, timer * 3));
@@ -8847,7 +9242,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       report(error);
     }
   }
-  function startMinigame(id, { root, sound: sound2, onComplete, onSkip, onCancel, onError }) {
+  function startMinigame(id, { root, sound: sound2, onComplete, onSkip, onCancel, onError, onImpact }) {
     const controller = new AbortController();
     let container, cleanup, pending;
     let mounting = false, finished = false;
@@ -8899,6 +9294,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         sound: sound2,
         root: container,
         signal: controller.signal,
+        impact: (shots2) => {
+          if (!finished && id === "window") onImpact?.(shots2);
+        },
         complete: (result2) => finish(onComplete, result2),
         skip: () => finish(onSkip),
         cancel: () => finish(onCancel)
@@ -8926,7 +9324,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       else if (cue === "discard" || cue === "take" && index > 1) mood = "angry";
       else if (lines2 === room.before || lines2 === room.after || cue === "take") mood = "proud";
       else if (["away", "stop"].includes(cue)) mood = "awkward";
-    } else if (role === "judge" || role === "cop") mood = cue === "stop" ? "proud" : "stern";
+    } else if (speaker === "小男孩" && !["parents", "door"].includes(cue)) mood = "hurt";
+    else if (role === "judge" || role === "cop") mood = cue === "salute" ? "happy" : cue === "stop" ? "proud" : "stern";
     else if (role === "gent" && cue === "take") mood = index ? "awkward" : "angry";
     else if (role === "lady" || role === "boy") mood = "happy";
     else if (role === "waiter" && lines2 === room.after) mood = "angry";
@@ -9200,10 +9599,10 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   var shortcut = (id, txt, key) => `<button data-do="${id}">${txt}<small>${key}</small></button>`;
   var menuChoice = (id, label, right, primary) => btn(id, label + "<span>" + right + "</span>", primary);
   var names = ["序章", "第一章", "第二章", "第三章", "第四章", "第五章", "第六章", "第七章", "终章"];
-  function title(hasSave, unlocked2 = false, spring2 = unlocked2) {
+  function title(hasSave, unlocked2 = false, spring2 = unlocked2, count = 0) {
     const { x, y, w, h } = benchArea;
     return `<div class="splash">
-    <nav class="hudnav">${shortcut("opening", "重看片头", "▶")}${shortcut("classroom", "课堂演示", "P")}</nav>
+    <nav class="hudnav">${shortcut("collection", "结局图鉴", count + "/" + Object.keys(endings).length)}${shortcut("opening", "重看片头", "▶")}${shortcut("classroom", "课堂演示", "P")}</nav>
     ${spring2 ? `<button class="bench" data-do="spring" aria-label="第二年春天，看看长椅" style="left:${x / 4.8}%;top:${y / 2.7}%;width:${w / 4.8}%;height:${h / 2.7}%"></button>` : ""}
     <div class="home">
       <div class="overline">THE COP AND THE ANTHEM</div>
@@ -9229,14 +9628,19 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   </div>`;
   }
   function hud(game2) {
+    const side = game2.state.side;
     const icons2 = game2.targets.map(([id, label]) => {
       const { x, y } = id === "main" && game2.room.actor ? { x: 306, y: 160 } : point[id];
       const gate = id === "exit" || id === "back";
+      if (Object.hasOwn(sidePoints, id)) {
+        const top = id === "queue" ? y + 9 : id.endsWith("Door") ? y + 12 : y - 42;
+        return `<button class="detour-tag" data-go="${id}" style="left:${x / 4.8}%;top:${top / 2.7}%">${label}</button>`;
+      }
       if (spotIds.includes(id)) {
         const [key] = corners[game2.room.id][spotIds.indexOf(id)];
-        const seen = game2.state.found?.includes(key);
+        const seen2 = game2.state.found?.includes(key);
         const duck2 = key === "duck" && game2.done && !game2.state.secrets?.includes("duck");
-        return `<button class="glint ${seen && !duck2 ? "seen" : ""}" data-go="${id}" title="${label}" aria-label="${label}"
+        return `<button class="glint ${seen2 && !duck2 ? "seen" : ""}" data-go="${id}" title="${label}" aria-label="${label}"
         style="left:${x / 4.8}%;top:${(y - 12) / 2.7}%"><i></i></button>`;
       }
       const sign = { main: "!", npc: "•••", exit: "›", back: "‹" }[id];
@@ -9244,24 +9648,29 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }).join("");
     const planned = game2.state.chapter > 0 || game2.done;
     const thoughts = ["这张长椅，今晚上可真不肯留客。", "坐下以后，谁还看得见我的鞋呢？", "这回他总该跑过来了吧。", "我只想要张能睡到早晨的床。", "他分明看见我了。", "怎么，连犯个错也这么难？", "走慢点。别又只剩我一个人。", "这句琴声，我会哼。"];
+    if (side) return `<section class="hud"><b>${sidePlace(game2)}</b><time>支线</time>
+    <p>${side === "shop" ? "五分一张，九点停售" : "送男孩回家，找两盏灯下的蓝门"}</p></section>
+    <nav class="hudnav">${side === "shop" ? shortcut("street", "返回街区", "") : ""}${shortcut("pause", "菜单", "Esc")}</nav>
+    ${icons2}<div id="hint"></div>`;
     return `<section class="hud"><b>${game2.room.place}</b><time>${game2.chapter.time}</time><p>${game2.goal}</p>
     ${planned ? `<div class="purpose">${oldGoal}</div>` : ""}</section>
     <nav class="hudnav">${shortcut("map", "地图", "M")}${shortcut("journal", "手记", "J")}${shortcut("bag", "随身物品", "I")}${shortcut("pause", "菜单", "Esc")}</nav>
     ${icons2}
-    ${!game2.done ? `<aside class="murmur">${thoughts[game2.location]}</aside>` : ""}
+    ${!game2.done ? `<aside class="murmur">${game2.location === 2 && lead(game2.state) || thoughts[game2.location]}</aside>` : ""}
     <div id="hint"></div>`;
   }
   function hint(game2) {
     const target4 = game2.nearest;
     if (target4) return `<button class="interact" data-do="act"><kbd>E</kbd>${target4[1]}</button>`;
+    if (game2.state.side) return '<div class="ribbon">点击金色路标前往　·　靠近后按 E 互动</div>';
     return `<div class="ribbon"><span><kbd>W A S D</kbd> 移动　 <kbd>Shift</kbd> 快走</span><span>点击标记自动走近　寻找街角的闪光，细看身边的小事</span></div>`;
   }
   function showLine(host, game2) {
     const [speaker] = game2.line;
     const who = portraitFor(game2);
     const memory = ["memory", "merchant", "friends"].includes(game2.cue);
-    const name = speaker || (memory ? "往事" : game2.room.place);
-    const where = game2.room.id === "court" ? game2.room.time + "，" + game2.room.place : memory ? "回忆" : speaker ? game2.room.place : game2.room.time;
+    const name = speaker || (memory ? "往事" : sidePlace(game2));
+    const where = game2.room.id === "court" ? game2.room.time + "，" + game2.room.place : memory ? "回忆" : speaker ? sidePlace(game2) : game2.room.time;
     host.innerHTML = `<div class="talk-area" data-do="next" role="button" tabindex="0" aria-label="继续">
     <article class="talk" aria-live="polite">
       ${who ? '<div class="head"><canvas width="48" height="48" aria-hidden="true"></canvas></div>' : ""}
@@ -9269,6 +9678,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       <div class="next">按空格或点击继续</div>
     </article>
   </div>
+  ${["ticketWin", "winner", "caught"].includes(game2.cue) ? `<aside class="star-ticket"><small>GOLD STAR　·　№ 731</small><b>★ ★ ★</b>头奖　$ 50,000${game2.cue === "caught" ? "<em>扣 押</em>" : ""}</aside>` : ""}
   <nav class="hudnav reading"><button data-do="history" title="回看对白 L">回看</button>
     <button data-do="speed" title="切换文字速度 V">常速</button>
     <button data-do="auto" title="自动播放 A">自动</button>${shortcut("pause", "菜单", "Esc")}</nav>`;
@@ -9308,6 +9718,22 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function failed() {
     return '<div class="veil">' + panel("小游戏未能启动", `<p>可以重新加载，也可以跳过这一关，继续看故事。</p><div class="actions">${btn("retry", "重试")}${btn("skip", "跳过这一关", true)}</div>`, "", false) + "</div>";
   }
+  function crossroads(g) {
+    const [title2, note, options] = choices[g.question];
+    return `<section class="crossroads"><h2>${title2}</h2><p>${note}</p>
+    <div class="actions">${options.map((label, i) => btn("choose" + i, "<kbd>" + (i + 1) + "</kbd> " + label, !i)).join("")}</div></section>`;
+  }
+  function epilogue(g) {
+    const id = g.state.side, [kind, title2, copy] = endings[id];
+    return `<section class="branch-end"><article><small>✦　${kind}　✦</small><h2>${title2}</h2>
+    <p>${copy}</p><div class="actions">${btn("fork", id === "trade" ? "回到教堂外" : "回到买票前", true)}
+    ${btn("collection", "结局图鉴")}${btn("retell", "回看结局")}${btn("home", "返回标题")}</div></article></section>`;
+  }
+  function collection(seen2) {
+    const hints2 = ["听完教堂的赞美诗，翻到手记的最后一页。", "排队的人都在看售票窗。有人在看别处吗？", "先去找五分钱，再考虑要不要捡起石头。", "一张彩票能把刚刚发生的事一笔勾销吗？", "雪茄店旁有人招工。教堂外的车辙有什么不对？"];
+    return panel("结局图鉴　" + seen2.size + " / " + hints2.length, `<div class="entries">${Object.entries(endings).map(([key, [kind, title2, copy]], i) => seen2.has(key) ? `<article><h3>${kind}　·　${title2}</h3><p>${copy}</p></article>` : `<article class="locked"><h3>0${i + 1}　尚未解锁</h3><p>${hints2[i]}</p></article>`).join("")}</div>
+    <div class="actions">${btn("close", "返回", true)}</div>`);
+  }
   function replayResult(room, result, error = false) {
     const [field, unit2] = metrics[room.id];
     const score2 = result?.[field];
@@ -9321,20 +9747,21 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       case "classroom":
         return panel("课堂演示", `<p>按 1–9 选场，P 切换场景。演示不会写入存档，返回标题即可退出。</p>
         <div class="route">${chapters.map((room, i) => `<button data-scene="${i}"><small>${names[i]}</small>${room.place}</button>`).join("")}</div>
-        <div class="actions">${btn("reel", "精彩片段连播")}${btn("final", "直达结局", true)}${btn("preview", "第二年春天")}</div>`, "spread");
+        <div class="actions">${btn("reel", "精彩片段连播")}${btn("sideDemo", "彩票店支线")}${btn("final", "直达结局", true)}${btn("preview", "第二年春天")}</div>`, "spread");
       case "arcade":
         return panel("小游戏选关", `<p>任选一关重玩。这里的成绩不会改动主线手记和存档。</p>
         <div class="route arcade">${playable.map((room, i) => `<button data-play="${room.id}"><small>0${i + 1}　${room.place}</small>${room.game}</button>`).join("")}</div>
         <p class="hint">按数字键 1 至 8 选关　 ·　 Esc 返回</p>`, "spread");
       case "finale":
         return panel("夜已经深了", `<p>铁栏杆那边，教堂里传来了琴声。</p>
+        ${openShop(g.state) ? "<p>九点的钟声一响，金星彩票店也要关窗了。</p>" : ""}
         <p class="rule">街角见闻　${g.state.found?.length || 0} / ${allDetails.length}　　 隐藏成就　${achievements(g.state).length} / ${badgeCount}</p>
         <p>听完或跳过这首赞美诗，就会进入尾声，无法再回街区。还有想去的地方吗？</p>
         <div class="actions">${btn("close", "再走走")}${btn("listen", "听听赞美诗", true)}</div>`);
       case "help":
         return panel("操作说明", `<p class="rule">纽约的冬天就要到了。陪苏比在街上走走，帮他找个过冬的地方。</p>
       <p>用方向键或 WASD 移动，按住 Shift 可以快走。也可以点击地面，直接走到想去的地方。</p>
-      <p>走近金色感叹号，按 E、空格或回车继续。省略号可以和路人聊天。街角的两处闪光藏着小故事，听赞美诗前可以回去看看。</p>
+      <p>走近金色感叹号，按 E、空格或回车继续。省略号可以和路人聊天。细看闪光处，凑齐线索会出现新的金色路标。岔路可点击选项或按数字键选择。</p>
       <p>M 地图　 J 手记　 I 随身物品　 Esc 暂停或返回</p>
       <p>对白中按空格补全或继续，A 自动播放，V 切换字速，L 回看。P 进入课堂演示。</p>
       <p class="hint">${preview ? "演示不会改动存档。" : saveProblem ? "浏览器无法保存进度，请先别关闭这个页面。" : "游戏会自动存档，下次可以接着玩。"}</p>
@@ -9342,7 +9769,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       case "restart":
         return panel("重新开始？", `<p>重新开始会覆盖当前的存档。确定要从头开始吗？</p><div class="actions">${btn("close", "保留进度", true)}${btn("restart", "重新开始")}</div>`);
       case "pause":
-        return panel("暂停", `<p>${names[g.location]}　${g.room.title}</p>
+        return panel("暂停", `<p>${g.state.side ? sidePlace(g) : names[g.location] + "　" + g.room.title}</p>
       <p class="hint">${preview ? "演示不会改动存档。" : saveProblem ? "浏览器无法保存进度。" : "进度已自动保存。"}</p>
       <div class="actions">${btn("close", "继续", true)}${btn("help", "操作说明")}${btn("classroom", "课堂演示")}${btn("home", "返回标题")}</div>`);
       case "map": {
@@ -9352,23 +9779,24 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
           const found = corners[v.id]?.filter(([k]) => g.state.found?.includes(k)).length;
           return `<button class="${i === g.location ? "here" : ""}" data-visit="${i}" ${future ? "disabled" : ""}><small>${names[i]}　${state}${!future ? "　" + found + "/2" : ""}</small>${future ? "？" : v.place}</button>`;
         }).join("");
-        return panel("纽约街区", `<p>${g.goal}</p><div class="route">${cells}</div><p class="hint">点击去过的地方，就能回去看看。</p>`);
+        return panel("纽约街区", `<p>${g.goal}</p><div class="route">${cells}</div><p class="hint">${lead(g.state) || "点击去过的地方，就能回去看看。"}</p>`);
       }
       case "journal": {
         const task = g.mode === "end" ? "那天晚上，苏比一共试了六回。" : g.state.chapter === 0 && !g.done ? "天气一天比一天冷，得找个地方过冬了。" : oldGoal;
         const items = g.records.map((v) => `<article><h3>${v.place}</h3><p>${v.record}</p></article>`);
+        if (lead(g.state)) items.push(`<article><h3>街角线索　·　金星彩票</h3><p>${lead(g.state)}</p></article>`);
         const last = g.state?.secrets?.includes("tomorrow") ? `<article class="last-page"><h3>最后一页　明天一早</h3><del>${oldGoal}</del><p>${newGoal}</p></article>` : "";
         return panel("苏比的手记", `<p>${task}</p>
         <div class="entries">${(g.mode === "end" ? items : items.reverse()).join("") || '<p class="hint">后面几页还是空白的。</p>'}${last}</div>
         <div class="actions">${btn("details", "街角见闻")}${btn("awards", "隐藏成就")}${g.mode === "end" ? btn("review", "回看这一夜") : ""}</div>`, "spread");
       }
       case "bag":
-        return panel("随身物品", `<p class="hint">口袋里一分钱也没有。点开看看，还剩下些什么。</p>
+        return panel("随身物品", `<p class="hint">${g.state.found?.includes("fountain") ? "口袋里有五分钱。" : "口袋里一分钱也没有。"}点开看看，还剩下些什么。</p>
         <div class="entries possessions">${inventory(g.state).map(([label, note]) => `<details><summary>${label}</summary><p>${note}</p></details>`).join("")}</div>`, "spread");
       case "details": {
-        const seen = g.state.found || [];
-        const items = chapters.flatMap((room) => (corners[room.id] || []).filter(([k]) => seen.includes(k)).map(([, title2, text]) => `<article><h3>${room.place}　${title2}</h3><p>${text}</p></article>`));
-        return panel("街角见闻　" + seen.length + " / " + allDetails.length, `<div class="entries">${items.join("") || "<p>走近闪光的地方看看。每条街都藏着两桩小事。</p>"}</div>
+        const seen2 = g.state.found || [];
+        const items = chapters.flatMap((room) => (corners[room.id] || []).filter(([k]) => seen2.includes(k)).map(([, title2, text]) => `<article><h3>${room.place}　${title2}</h3><p>${text}</p></article>`));
+        return panel("街角见闻　" + seen2.length + " / " + allDetails.length, `<div class="entries">${items.join("") || "<p>走近闪光的地方看看。每条街都藏着两桩小事。</p>"}</div>
         <div class="actions">${btn("journal", "手记")}${btn("awards", "隐藏成就")}</div>`, "spread");
       }
       case "awards": {
@@ -9413,7 +9841,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       this.host = host;
       this.node = host.querySelector(".words p");
       this.node.setAttribute("aria-label", text);
-      this.log.push([speaker || game2.room.place, text]);
+      this.log.push([speaker || sidePlace(game2), text]);
       if (this.log.length > 200) this.log.shift();
       this.face = portraitFor(game2);
       this.ctx = host.querySelector("canvas")?.getContext("2d");
@@ -9662,6 +10090,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   var inkReady = 0;
   var film = null;
   var unlockKey = "cop-anthem.arcade";
+  var endingKey = "cop-anthem.endings.v1";
+  var seen = /* @__PURE__ */ new Set();
   var unlocked = false;
   var replay = null;
   try {
@@ -9671,6 +10101,24 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     if (demo === -1 && saved?.stage === "end") localStorage.setItem(unlockKey, "1");
   } catch {
     noStorage = true;
+  }
+  try {
+    const ids = JSON.parse(localStorage.getItem(endingKey) || "[]");
+    if (Array.isArray(ids)) {
+      for (const id of Object.keys(endings)) if (ids.includes(id)) seen.add(id);
+    }
+  } catch {
+  }
+  if (unlocked) seen.add("original");
+  if (saved?.side && Object.hasOwn(endings, saved.side)) seen.add(saved.side);
+  function remember(id) {
+    if (classroom || demo !== -1) return;
+    seen.add(id);
+    try {
+      localStorage.setItem(endingKey, JSON.stringify([...seen]));
+    } catch {
+      noStorage = true;
+    }
   }
   var game = new Game({
     save(raw) {
@@ -9727,9 +10175,10 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function render() {
     stop();
     const { mode, cue, room } = game;
-    if (renderedRoom !== room.id || lastCue !== cue) {
-      if (mode !== "title" && (renderedRoom !== room.id || ["memory", "merchant", "present"].includes(cue))) fade2();
-      renderedRoom = room.id;
+    const place = mode === "title" ? room.place : sidePlace(game);
+    if (renderedRoom !== place || lastCue !== cue) {
+      if (mode !== "title" && (renderedRoom !== place || ["memory", "merchant", "present"].includes(cue))) fade2();
+      renderedRoom = place;
       lastCue = cue;
       age = 0;
     }
@@ -9740,7 +10189,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     if (mode !== "talk") reading.auto = false;
     if (mode === "title") {
       age = 0;
-      ui.innerHTML = title(saved, unlocked, spring || unlocked);
+      ui.innerHTML = title(saved, unlocked, spring || unlocked, seen.size);
+    } else if (mode === "choice") ui.innerHTML = crossroads(game);
+    else if (mode === "epilogue") {
+      remember(game.state.side);
+      ui.innerHTML = epilogue(game);
     } else if (mode === "talk") {
       lineAt = t;
       showLine(ui, game);
@@ -9759,6 +10212,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       if (added.length) toast("解锁成就　" + added.join("、"));
       lastBadges = earned;
     } else if (mode === "end") {
+      remember("original");
       age = 0;
       closing = true;
       $("utilities").hidden = true;
@@ -9925,8 +10379,32 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       return;
     }
     switch (action) {
+      case "choose0":
+      case "choose1":
+      case "choose2":
+        choose(game, Number(action.at(-1)));
+        break;
+      case "collection":
+        openPanel("collection", collection(seen));
+        break;
+      case "retell":
+        if (game.mode === "epilogue") enterSide(game, { job: "late", trade: "fix" }[game.state.side] || "purchase");
+        break;
+      case "street":
+        if (game.state.side === "shop") leaveSide(game);
+        break;
+      case "fork":
+        if (game.mode === "epilogue") {
+          if (game.state.side === "trade") leaveSide(game);
+          else enterSide(game, "shop");
+        }
+        break;
       case "classroom":
         openPanel("classroom");
+        break;
+      case "sideDemo":
+        start2({ ...initial(2), stage: "task", found: ["fountain", "mat"] }, true);
+        enterSide(game, "shop", true);
         break;
       case "final":
         start2({ ...initial(7), stage: "decision" }, true);
@@ -10147,7 +10625,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         e.preventDefault();
         if (e.repeat) return;
         dispose?.();
-        if (game.mode === "mini") game.walk();
+        if (game.mode === "mini") game.cancelActivity();
         else leaveReplay();
       }
       return;
@@ -10190,6 +10668,15 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       act("classroom");
       return;
     }
+    if (game.mode === "epilogue") {
+      if (k === "escape") act("home");
+      return;
+    }
+    if (game.mode === "choice") {
+      if (/^[1-3]$/.test(k)) choose(game, Number(k) - 1);
+      if (k === "escape") openPanel("pause");
+      return;
+    }
     if (game.mode === "talk" && ["a", "v", "l"].includes(k)) {
       act({ a: "auto", v: "speed", l: "history" }[k]);
       return;
@@ -10204,7 +10691,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         if (k !== "shift") destination = null;
         held.add(k);
       } else if (confirm) act("act");
-      else if (["j", "i", "m"].includes(k)) act({ j: "journal", i: "bag", m: "map" }[k]);
+      else if (!game.state.side && ["j", "i", "m"].includes(k)) act({ j: "journal", i: "bag", m: "map" }[k]);
     } else if (confirm) {
       if (game.mode === "title") act(saved ? "continue" : "new");
       else if (game.mode === "talk") act("next");
