@@ -50,7 +50,7 @@ const css = `
 .episode .aim .primary {width:19cqw}
 `;
 
-function stone(ctx, x, y) {
+export function stone(ctx, x, y) {
   ctx.save();
   ctx.translate(Math.round(x),Math.round(y));
   ctx.fillStyle='#17152b';
@@ -88,7 +88,7 @@ export function shard(point,i,age) {
   };
 }
 
-function fragments(ctx, point, age) {
+export function fragments(ctx, point, age) {
   for (let i=0; i<35; i++) {
     const p=shard(point,i,age),x=Math.round(p.x),y=Math.round(p.y);
     const tilt=Math.round(Math.sin(i+age*18));

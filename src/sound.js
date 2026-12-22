@@ -39,6 +39,14 @@ const scores = {
 };
 const hz = midi => 440 * 2 ** ((midi - 69) / 12);
 
+// One beat per half second. The glass interrupts the first phrase.
+// The same three notes return in the upper voice of the church organ.
+const prelude = [
+  [45,64,0,67,0,0,0,0,0], [40,0,0,0,0,59,62,64,0],
+  [45,69,0,0,67,64,0,59,0], [41,60,0,64,0,67,0,0,0],
+  [48,72,0,71,67,64,0,0,0],
+];
+
 export class Sound {
   constructor() {
     this.id = 'menu';
@@ -93,11 +101,12 @@ export class Sound {
     clearInterval(this.timer);
     if (this.music) this.music.gain.setTargetAtTime(0, now, .045);
     this.music = null;
-    if (quiet || !scores[this.id]) return;
-    const [tune, bpm, shift, level] = scores[this.id];
+    if (quiet || (!scores[this.id] && this.id!=='opening')) return;
     this.music = ctx.createGain();
-    this.music.gain.value = level;
     this.music.connect(this.master);
+    if(this.id==='opening')return; // Driven by the film clock, including pauses.
+    const [tune, bpm, shift, level] = scores[this.id];
+    this.music.gain.value = level;
     let tick = 0, at = now + .05;
     const period = 30 / bpm;
     // A short lookahead keeps notes on the audio clock, independent of FPS.
@@ -112,6 +121,22 @@ export class Sound {
     };
     schedule();
     this.timer = setInterval(schedule, 100);
+  }
+
+  openingBeat(tick) {
+    if(this.id!=='opening'||!this.music||!prelude[tick>>3])return;
+    const [bass,...melody]=prelude[tick>>3], n=tick%8;
+    const at=this.ctx.currentTime, organ=tick>=24 && tick<34;
+    const voice=(m,d,g,attack)=>this.tone(hz(m),at,d,g,'sine',this.music,attack);
+    if(!n || n===4 && tick>=12) {
+      voice(bass,2.4,.088,.12);
+      voice(bass+7,2,.044,.15);
+    }
+    if(melody[n]) {
+      voice(melody[n],organ?1.63:1.23,.108,organ ? .12 : .012);
+      voice(melody[n]+12,organ?1.48:.67,.036,organ ? .14 : .006);
+      if(organ)voice(melody[n]-12,1.68,.048,.15);
+    }
   }
 
   beat(tune, shift, tick, time, period) {
@@ -178,7 +203,7 @@ export class Sound {
     if (!this.ctx || this.muted || this.id === 'silent' || globalThis.document?.hidden) return;
     const now = this.ctx.currentTime;
     const fx = (f,d,v,offset=0,end=0,type='sine') =>
-      this.tone(f,now+offset,d,v,type,this.master,.005,end);
+      this.tone(f,now+offset,d,v,type,this.id==='opening'?this.music:this.master,.005,end);
     switch (name) {
       case 'chime':
         [1,2.03,2.42,3.07,4.21].forEach((h,i)=>fx(196*h,4.7/(1+i*.48),.13/(i+1)));

@@ -34,6 +34,16 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .hudnav{position:absolute;right:10.05cqw;top:3.5%;display:flex;gap:.65cqw}
 .hudnav button{font-size:1.17cqw;width:auto;min-width:3.2cqw;padding:0 .8cqw;gap:.5cqw;display:flex;justify-content:center}
 .hudnav small{font:1.02cqw Georgia;color:var(--gold)}
+#game[data-mode=opening] #world{cursor:default}
+.opening .hudnav,#game[data-mode=opening] #utilities{top:2.75%}
+.opening .hudnav button{background:transparent;border-color:transparent;box-shadow:none}
+.opening p{position:absolute;left:0;bottom:0;width:100%;text-align:center;font:700 2.12cqw/6.25cqw var(--serif);letter-spacing:.14em;color:#ffedce}
+.opening p.place{font-size:1.82cqw;letter-spacing:.28em;color:var(--gold)}
+.op-card{position:absolute;top:33%;left:6.2%;width:47%;text-align:center;text-shadow:0 .25cqw .15cqw #110d24}
+.op-card div{font:1.14cqw Georgia,serif;color:#ffd48b;letter-spacing:.305em}
+.op-card strong{display:block;margin:.72cqw 0 1.34cqw;font:900 6.8cqw/1.25 var(--serif);color:#fff0c9;letter-spacing:.045em;text-shadow:0 .2cqw #7b4232,0 .45cqw #100f21}
+.op-card span{display:flex;align-items:center;justify-content:center;gap:1.4cqw;font:700 1.66cqw var(--serif);letter-spacing:.18em;color:#ffd48b}
+.op-card span::before,.op-card span::after{content:"";height:1px;width:5cqw;background:#f5b663b0}
 .hud{position:absolute;left:2.4%;top:3.5%;padding:.74cqw 1.25cqw 1cqw;background:linear-gradient(98deg,#111627f5,#15192de6);border-left:.25cqw solid var(--gold);box-shadow:0 .2cqw #10112566}
 .hud b{font:700 1.65cqw var(--serif);letter-spacing:.06em}
 .hud time{font:1.16cqw Georgia,"Microsoft YaHei",sans-serif;color:var(--gold);margin-left:1.4cqw}
@@ -157,6 +167,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   body::after{content:"↻　横过手机，画面和文字会更清楚";position:fixed;top:calc(50% + 31vw);font:14px/2 sans-serif;color:#f7cc8a;pointer-events:none}
 }
 @media (pointer:coarse), (max-width:900px){
+  .opening .hudnav,#game[data-mode=opening] #utilities{top:1.38%}
+  .opening p{font-size:2.6cqw}
+  .opening p.place{font-size:2.18cqw}
   #utilities button,.panel .close{width:4.7cqw;height:4.7cqw;font-size:2.6cqw}
   .hudnav{right:13.2cqw}
   .hudnav button,.demo-tag,.btn,.route button{min-height:4.7cqw;font-size:1.65cqw}

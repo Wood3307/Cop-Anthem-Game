@@ -7,6 +7,7 @@ import * as view from './view.js';
 import { achievements } from './night.js';
 import { Reading } from './reading.js';
 import { drawSpring } from './art/spring.js';
+import { credits, drawOpening, duration, effects } from './art/opening.js';
 
 const $ = id => document.getElementById(id);
 const world = $('world'), ctx = world.getContext('2d', {alpha:false});
@@ -20,6 +21,7 @@ const demo = chapters.findIndex(s => s.id === new URLSearchParams(location.searc
 let destination, popup, toastTimer, dispose, saved, lastNear;
 let renderedRoom, lastCue, age = 0, t = 0, previous = 0, noStorage = false;
 let closing=false, lastBadges=[], inkReady=0;
+let film=null;
 const unlockKey='cop-anthem.arcade';
 let unlocked=false, replay=null;
 try {
@@ -225,8 +227,49 @@ function toggleMute(change) {
   $('mute').title = label;
   $('mute').setAttribute('aria-label',label);
 }
+// Do not enter the story or touch its checkpoint until a new game's OP ends.
+function beginOpening(preview) {
+  openPanel(null);
+  $('toast').hidden=true;
+  $('game').dataset.mode='opening';
+  ui.innerHTML=view.opening(preview);
+  film={preview,time:0,beat:-1,line:ui.querySelector('p'),card:ui.querySelector('.op-card')};
+  sound.scene('opening');
+  playOpening(0);
+}
+function finishOpening() {
+  const {preview}=film;
+  film=null;
+  if(preview)home(spring);
+  else start();
+}
+function playOpening(dt) {
+  const from=film.time, now=film.time+=dt;
+  if(now>=duration)return finishOpening();
+  const beat=Math.floor(now*2);
+  if(beat!==film.beat) {
+    sound.openingBeat(beat);
+    film.beat=beat;
+  }
+  for(const [at,name] of effects)if(from<at && now>=at)sound.play(name);
+  drawOpening(ctx,now,still);
+  const [type,text,opacity]=credits(now);
+  const {line,card}=film;
+  card.hidden=type!=='title';
+  line.hidden=!card.hidden;
+  if(card.hidden) {
+    if(line.textContent!==text)line.textContent=text;
+    line.className=type;
+    line.style.opacity=opacity;
+  } else card.style.opacity=opacity;
+}
+
 function act(action) {
   if(closing)return;
+  if(film) {
+    if(action==='skipOpening')finishOpening();
+    return;
+  }
   switch(action) {
     case 'classroom': openPanel('classroom');break;
     case 'final': start({...initial(7),stage:'decision'},true);break;
@@ -244,8 +287,9 @@ function act(action) {
     case 'again': playAgain(replay); break;
     case 'listen': if(popup==='finale'){openPanel(null);game.interact();} break;
     case 'continue': if (saved) start(saved); break;
-    case 'new': if (saved) openPanel('restart'); else start(); break;
-    case 'restart': start(); break;
+    case 'opening': beginOpening(true); break;
+    case 'new': if (saved) openPanel('restart'); else beginOpening(false); break;
+    case 'restart': beginOpening(false); break;
     case 'home': home(game.mode==='end'); break;
     case 'close': openPanel(null); break;
     case 'details': case 'awards': case 'review':
@@ -300,7 +344,9 @@ function move(dt) {
 function frame(ms) {
   const dt=previous?Math.min(.05,(ms-previous)/1000):0;
   previous=ms;
-  if (!popup && mini.hidden && !document.hidden) {
+  if(film) {
+    if(!document.hidden)playOpening(dt);
+  } else if (!popup && mini.hidden && !document.hidden) {
     age+=dt; t+=dt;
     if(game.mode==='walk') move(dt);
     if(game.mode==='talk') {
@@ -389,6 +435,10 @@ window.addEventListener('keydown',e=>{
       (!popup || panel.contains(e.target))) return;
   if(movement.includes(k)||confirm||k==='escape') e.preventDefault();
   if(e.repeat) return;
+  if(film) {
+    if(k==='escape'||confirm)finishOpening();
+    return;
+  }
   if(popup) {
     if(popup==='classroom'&&/^[1-9]$/.test(k)){start(initial(Number(k)-1),true);return;}
     if((popup==='classroom'&&k==='p')||(popup==='history'&&k==='l')){openPanel(null);return;}

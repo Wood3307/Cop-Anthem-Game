@@ -9,7 +9,7 @@ const taupe = '#716672', grey = '#95837e', fold = '#494255';
 
 // Polygon edges are scan-converted to whole pixels even for the sloping
 // surfaces of the hat, cuffs and paving. Only the distant haze is soft.
-function brushes(c) {
+export function brushes(c) {
   let seed = 83;
   function rand(n) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -391,8 +391,12 @@ function scarf({poly,path,box}) {
 function head(p,lift,awake) {
   // Portrait axes are tipped onto his sleeve, chin toward the collar.
   // Transform the vertices rather than rotating a raster at runtime.
-  const angle=1.134-.465*lift, s=Math.sin(angle), c=Math.cos(angle);
-  const project=(a,b)=>[Math.round(79+11*lift+c*a+s*b),Math.round(113-23*lift-s*a+c*b)];
+  drawHead(p,79+11*lift,113-23*lift,1.134-.465*lift,awake);
+}
+
+export function drawHead(p,x,y,angle,awake,smile=null) {
+  const s=Math.sin(angle), c=Math.cos(angle);
+  const project=(a,b)=>[Math.round(x+c*a+s*b),Math.round(y-s*a+c*b)];
   const shape=pts=>{
     const out=[];
     for(let j=0;j<pts.length;j+=2)out.push(...project(pts[j],pts[j+1]));
@@ -442,7 +446,12 @@ function head(p,lift,awake) {
   fill(cheek,[6,-3,9,0,12,6,8,9,4,8,4,6]);
   edge(sun,[8,-2,9,3,11,5],2);
   edge(rust,[4,7,7,8,11,7]);
-  if (awake) {
+  if (smile!==null) {
+    const lift=Math.round(3*smile);
+    if(lift>1)fill('#ffefc8',[0,13,7,14,14,12,10,15,6,15]);
+    edge(hair,[-1,14-lift,4,14,9,15,14,14-lift]);
+    edge('#ffce87',[5,16,9,17,12,16]);
+  } else if (awake) {
     fill('#692738',[3,14,5,12,10,12,13,14,12,17,10,17,8,16,4,17],hair);
     edge('#fff1cb',[5,13,10,13]);
     edge('#f8c179',[6,18,10,18]);

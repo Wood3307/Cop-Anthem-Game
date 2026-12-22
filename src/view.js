@@ -13,7 +13,7 @@ const names = ['序章','第一章','第二章','第三章','第四章','第五�
 export function title(hasSave, unlocked=false, spring=unlocked) {
   const {x,y,w,h}=benchArea;
   return `<div class="splash">
-    <nav class="hudnav">${shortcut('classroom','课堂演示','P')}</nav>
+    <nav class="hudnav">${shortcut('opening','重看片头','▶')}${shortcut('classroom','课堂演示','P')}</nav>
     ${spring?`<button class="bench" data-do="spring" aria-label="第二年春天，看看长椅" style="left:${x/4.8}%;top:${y/2.7}%;width:${w/4.8}%;height:${h/2.7}%"></button>`:''}
     <div class="home">
       <div class="overline">THE COP AND THE ANTHEM</div>
@@ -28,6 +28,15 @@ export function title(hasSave, unlocked=false, spring=unlocked) {
     </div>
     <div class="meta">改编自小说集《四百万》中的同名短篇</div>
     <div class="corner">NEW YORK　·　1900s</div>
+  </div>`;
+}
+
+export function opening(preview) {
+  return `<div class="opening">
+    <nav class="hudnav">${shortcut('skipOpening',preview?'返回标题':'跳过片头','Esc')}</nav>
+    <div class="op-card"><div>THE COP AND THE ANTHEM</div><strong>警察与赞美诗</strong>
+      <span>原著　欧·亨利</span></div>
+    <p aria-live="polite"></p>
   </div>`;
 }
 
