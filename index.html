@@ -43,6 +43,16 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .hudnav{position:absolute;right:10.05cqw;top:3.5%;display:flex;gap:.65cqw}
 .hudnav button{font-size:1.17cqw;width:auto;min-width:3.2cqw;padding:0 .8cqw;gap:.5cqw;display:flex;justify-content:center}
 .hudnav small{font:1.02cqw Georgia;color:var(--gold)}
+#game[data-mode=opening] #world{cursor:default}
+.opening .hudnav,#game[data-mode=opening] #utilities{top:2.75%}
+.opening .hudnav button{background:transparent;border-color:transparent;box-shadow:none}
+.opening p{position:absolute;left:0;bottom:0;width:100%;text-align:center;font:700 2.12cqw/6.25cqw var(--serif);letter-spacing:.14em;color:#ffedce}
+.opening p.place{font-size:1.82cqw;letter-spacing:.28em;color:var(--gold)}
+.op-card{position:absolute;top:33%;left:6.2%;width:47%;text-align:center;text-shadow:0 .25cqw .15cqw #110d24}
+.op-card div{font:1.14cqw Georgia,serif;color:#ffd48b;letter-spacing:.305em}
+.op-card strong{display:block;margin:.72cqw 0 1.34cqw;font:900 6.8cqw/1.25 var(--serif);color:#fff0c9;letter-spacing:.045em;text-shadow:0 .2cqw #7b4232,0 .45cqw #100f21}
+.op-card span{display:flex;align-items:center;justify-content:center;gap:1.4cqw;font:700 1.66cqw var(--serif);letter-spacing:.18em;color:#ffd48b}
+.op-card span::before,.op-card span::after{content:"";height:1px;width:5cqw;background:#f5b663b0}
 .hud{position:absolute;left:2.4%;top:3.5%;padding:.74cqw 1.25cqw 1cqw;background:linear-gradient(98deg,#111627f5,#15192de6);border-left:.25cqw solid var(--gold);box-shadow:0 .2cqw #10112566}
 .hud b{font:700 1.65cqw var(--serif);letter-spacing:.06em}
 .hud time{font:1.16cqw Georgia,"Microsoft YaHei",sans-serif;color:var(--gold);margin-left:1.4cqw}
@@ -166,6 +176,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   body::after{content:"↻　横过手机，画面和文字会更清楚";position:fixed;top:calc(50% + 31vw);font:14px/2 sans-serif;color:#f7cc8a;pointer-events:none}
 }
 @media (pointer:coarse), (max-width:900px){
+  .opening .hudnav,#game[data-mode=opening] #utilities{top:1.38%}
+  .opening p{font-size:2.6cqw}
+  .opening p.place{font-size:2.18cqw}
   #utilities button,.panel .close{width:4.7cqw;height:4.7cqw;font-size:2.6cqw}
   .hudnav{right:13.2cqw}
   .hudnav button,.demo-tag,.btn,.route button{min-height:4.7cqw;font-size:1.65cqw}
@@ -1824,7 +1837,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         }
       });
     }
-    function frame2(x, y, w, h, edge2, inner, s = 1) {
+    function frame3(x, y, w, h, edge2, inner, s = 1) {
       rect2(x, y, w, h, edge2);
       rect2(x + s, y + s, w - 2 * s, h - 2 * s, inner);
     }
@@ -1871,7 +1884,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         for (let j = y + 13; j < 127; j += 30) {
           const u = a + Math.floor(bay / 2) - 6, on = rnd(4) === 0;
           rect2(u - 2, j - 2, 17, 23, "#15152964");
-          frame2(u, j, 12, 18, ink2, on ? "#f3b05c" : "#292b48", 2);
+          frame3(u, j, 12, 18, ink2, on ? "#f3b05c" : "#292b48", 2);
           rect2(u + 2, j + 2, 8, 6, on ? "#bc653d" : "#465079");
           rect2(u + 2, j + 3, 2, 5, on ? "#fff1a1" : "#58618b");
           rect2(u + 5, j, 1, 17, ink2);
@@ -1953,7 +1966,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       }
       const sx = edge2 - 115;
       rect2(sx, 94, 100, 58, ink2);
-      frame2(sx + 3, 96, 95, 13, "#866355", "#273345");
+      frame3(sx + 3, 96, 95, 13, "#866355", "#273345");
       sign(scene2.sign, sx + 51, 100, "#eab581");
       for (let i = 0; i < 6; i++) {
         const x = sx + 6 + i * 15;
@@ -2045,8 +2058,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       }
     }
     function label(text, center, y, w, color, trim = brass2) {
-      frame2(center - w / 2 - 2, y - 2, w + 4, 21, ink2, trim, 2);
-      frame2(center - w / 2, y, w, 17, trim, color);
+      frame3(center - w / 2 - 2, y - 2, w + 4, 21, ink2, trim, 2);
+      frame3(center - w / 2, y, w, 17, trim, color);
       sign(text, center, y + 4, ink2, 2);
       sign(text, center, y + 3, gilt, 2);
       for (const i of [-1, 1]) disc(center + i * (w / 2 - 8), y + 8, 2, trim);
@@ -2065,7 +2078,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       }
     }
     function pane(x, y, w, h, colors2) {
-      frame2(x - 3, y - 3, w + 6, h + 6, brass2, rim);
+      frame3(x - 3, y - 3, w + 6, h + 6, brass2, rim);
       gradient(x, y, w, h, colors2);
       rect2(x - 4, y + h + 3, w + 8, 2, brass2);
     }
@@ -2089,15 +2102,15 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     function entrance(x, w, trim, wood2) {
       const start3 = x - w / 2;
-      frame2(start3 - 3, 82, w + 6, 69, trim, ink2, 2);
+      frame3(start3 - 3, 82, w + 6, 69, trim, ink2, 2);
       for (const i of [start3, start3 + w / 2]) {
         const k = w / 2;
-        frame2(i, 84, k, 62, ink2, wood2);
-        frame2(i + 3, 87, k - 6, 34, trim, ink2);
+        frame3(i, 84, k, 62, ink2, wood2);
+        frame3(i + 3, 87, k - 6, 34, trim, ink2);
         gradient(i + 4, 89, k - 8, 30, ["#753840", "#ee9044", "#ffe095"]);
         rect2(i + k / 2, 87, 1, 34, wood2);
         rect2(i + 4, 94, k - 8, 1, wood2);
-        frame2(i + 3, 128, k - 6, 14, trim, "#332131");
+        frame3(i + 3, 128, k - 6, 14, trim, "#332131");
         rect2(i + 4, 130, k - 9, 1, ink2);
       }
       rect2(x - 5, 120, 2, 7, gilt);
@@ -2178,7 +2191,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       lampGlass(326, 105);
       rect2(284, 154, 32, 1, "#ce4850");
     }
-    function shop(lady) {
+    function shop2(lady) {
       facade(lady ? "#214547" : "#6e3942", lady ? "#709386" : "#ac7060");
       const wood2 = lady ? "#204450" : "#432c39";
       label(lady ? "GREEN & CO" : "FINE HATS", 298, 61, 154, wood2);
@@ -2195,7 +2208,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
           if (lady) {
             const color = pick(["#f7e1ba", "#a5d1c1", "#fff0d9"]);
             if ((n + i) % 2) {
-              frame2(x + 2, y - 7, 6, 5, color, "#a96d49");
+              frame3(x + 2, y - 7, 6, 5, color, "#a96d49");
               rect2(x - 4, y - 8, 8, 8, color);
               rect2(x - 4, y - 7, 1, 6, "#a4714e");
               rect2(x - 4, y - 2, 8, 1, brass2);
@@ -2267,7 +2280,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
           rect2(x + i - 3, 129, 8, 1, "#fab763");
         }
         for (let i = 13; i < w; i += 25) {
-          frame2(x + i + 3, 117, 4, 4, light, "#eb8645");
+          frame3(x + i + 3, 117, 4, 4, light, "#eb8645");
           rect2(x + i - 3, 117, 7, 6, "#fff0c4");
           steam.push([x + i, 116]);
         }
@@ -2290,7 +2303,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         drape(x - 23, 84, 46, 59);
       }
       for (const x of [177, 397]) {
-        frame2(x, 93, 19, 43, brass2, "#f4cd8c", 2);
+        frame3(x, 93, 19, 43, brass2, "#f4cd8c", 2);
         disc(x + 9, 104, 5, "#ae5145");
         rect2(x + 5, 112, 9, 14, "#653750");
         rect2(x + 4, 130, 11, 2, "#653750");
@@ -2301,8 +2314,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         rect2(279 - i * 2, 144 + i * 3, 42 + i * 4, 3, "#ac3140");
       }
       for (const x of [201, 266, 333, 390]) lampGlass(x, 104, 2);
-      frame2(165, 50, 268, 33, ink2, "#833544", 2);
-      frame2(172, 57, 254, 19, gilt, "#531e34", 2);
+      frame3(165, 50, 268, 33, ink2, "#833544", 2);
+      frame3(172, 57, 254, 19, gilt, "#531e34", 2);
       sign("LYRIC THEATRE", 299, 59, light, 3);
       for (let x = 170; x < 431; x += 5) for (const y of [54, 79]) {
         rect2(x, y, 2, 2, gilt);
@@ -2331,7 +2344,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         for (let y = 104; y < 135; y += 14) {
           rect2(x, y, w, 3, "#442335");
           for (let i = x + 2; i < x + w - 9; i += 12) {
-            frame2(i, y - 8, 10, 8, "#894632", "#e3a051");
+            frame3(i, y - 8, 10, 8, "#894632", "#e3a051");
             rect2(i + 1, y - 5, 8, 2, "#9e4436");
             rect2(i + 4, y - 6, 2, 4, gilt);
           }
@@ -2341,7 +2354,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       }
       lampGlass(278, 104);
       lampGlass(323, 104);
-      frame2(320, 113, 10, 31, brass2, "#99603d");
+      frame3(320, 113, 10, 31, brass2, "#99603d");
       if (!umbrellaTaken) {
         line(322, 150, 327, 122, ink2, 2);
         line(327, 122, 330, 121, ink2, 2);
@@ -2360,7 +2373,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       for (let i = 0; i < 4; i++) rect2(181 + 4 * i, 135, 1, 11, "#724d45");
     }
     skyline2();
-    ({ restaurant, window: () => shop(false), diner, lady: () => shop(true), theater, umbrella: tobacconist })[id]();
+    ({ restaurant, window: () => shop2(false), diner, lady: () => shop2(true), theater, umbrella: tobacconist })[id]();
     pavement2();
     rect2(lamp2 - 2, 86, 4, 68, ink2);
     rect2(lamp2 - 1, 86, 1, 63, "#805e4b");
@@ -2445,16 +2458,16 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         r(x - half, y + i, half * 2 + 1, 1, c);
       }
     }
-    function frame2(x, y, w, h, edge2, fill, width = 2) {
+    function frame3(x, y, w, h, edge2, fill, width = 2) {
       r(x, y, w, h, edge2);
       r(x + width, y + width, w - 2 * width, h - 2 * width, fill);
     }
     function beam(x, y, w, dx, height2, color) {
       for (let i = 0; i < height2; i++) r(x + dx * i / height2, y + i, w, 1, color);
     }
-    return { r, line, gradient, glow, oval: oval2, frame: frame2, beam, rnd };
+    return { r, line, gradient, glow, oval: oval2, frame: frame3, beam, rnd };
   }
-  function home({ r, line, gradient, glow, oval: oval2, frame: frame2, beam, rnd }) {
+  function home({ r, line, gradient, glow, oval: oval2, frame: frame3, beam, rnd }) {
     gradient(0, 0, 480, 156, "#b77659", "#efb36c");
     for (let y = 0; y < 122; y += 12) for (let x = y % 24; x < 480; x += 24) {
       r(x, y, 4, 4, "#ffdaa02b");
@@ -2473,8 +2486,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     line(262, 26, 243, 45, wood);
     line(262, 26, 282, 45, wood);
-    frame2(232, 41, 61, 45, dark, straw);
-    frame2(237, 46, 51, 35, "#a35638", pale);
+    frame3(232, 41, 61, 45, dark, straw);
+    frame3(237, 46, 51, 35, "#a35638", pale);
     gradient(243, 51, 39, 24, "#6b8da1", "#ffdda1");
     oval2(270, 62, 4, 4, ivory);
     oval2(256, 71, 13, 3, "#6c8d7c");
@@ -2483,7 +2496,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       r(x, 61, 2, 12, wood);
       oval2(x, 62, 3, 6, "#43564b");
     }
-    frame2(43, 7, 166, 111, dark, straw, 4);
+    frame3(43, 7, 166, 111, dark, straw, 4);
     gradient(50, 12, 152, 101, "#70bed2", "#ffeaa6");
     oval2(115, 45, 15, 15, "#fffbd6");
     for (let x = 50; x < 188; x += 13) {
@@ -2552,11 +2565,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     oval2(260, 193, 70, 18, "#ba5c3d");
     oval2(260, 193, 54, 11, "#c87a46");
     for (const x of [80, 127, 173]) beam(x, 159, 39, 185, 111, "#ffdc844f");
-    frame2(355, 47, 108, 126, dark, wood, 4);
+    frame3(355, 47, 108, 126, dark, wood, 4);
     r(349, 41, 119, 8, dark);
     r(351, 41, 116, 4, oak);
     for (const x of [364, 412]) {
-      frame2(x, 54, 43, 64, oak, dark);
+      frame3(x, 54, 43, 64, oak, dark);
       r(x, 85, 43, 3, oak);
       for (let i = 0; i < 6; i++) {
         const h = 12 + rnd(14);
@@ -2564,8 +2577,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         r(x + 4 + 6 * i, 87 - h, 5, 1, straw);
       }
       for (let i = 0; i < 4; i++) oval2(x + 21, 113 - i * 3, 13, 1, ivory);
-      frame2(x, 123, 43, 40, oak, wood);
-      frame2(x + 6, 128, 31, 30, dark, "#98533d");
+      frame3(x, 123, 43, 40, oak, wood);
+      frame3(x + 6, 128, 31, 30, dark, "#98533d");
       r(x + 19, 132, 4, 4, straw);
     }
     oval2(409, 28, 15, 15, dark);
@@ -2575,7 +2588,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     line(409, 28, 407, 20, dark);
     r(391, 37, 36, 4, wood);
     for (const x of [35, 144]) r(x, 162, 10, 52, dark);
-    frame2(15, 159, 158, 17, dark, wood);
+    frame3(15, 159, 158, 17, dark, wood);
     for (let i = 0; i < 16; i++) r(14 + 10 * i, 152, 10, 20 + i % 3 * 2, ["#efb67b", "#f7d095"][i % 2]);
     r(14, 148, 160, 9, pale);
     r(14, 149, 160, 2, ivory);
@@ -2584,7 +2597,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     oval2(84, 140, 18, 5, "#e69a3d");
     for (let i = 0; i < 3; i++) line(73 + 9 * i, 137, 70 + 9 * i, 141, "#ffe198", 2);
     oval2(135, 148, 13, 3, "#bfd8b7");
-    frame2(140, 137, 8, 8, pale, wood);
+    frame3(140, 137, 8, 8, pale, wood);
     r(128, 135, 14, 12, ivory);
     r(130, 135, 10, 2, "#954334");
     r(128, 142, 14, 2, "#60948f");
@@ -2594,7 +2607,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     for (const x of [61, 106, 154]) beam(x, 42, 29, 272, 225, "#fff5af24");
     glow(107, 58, 120, "#fff5b033");
   }
-  function merchant({ r, line, gradient, glow, oval: oval2, frame: frame2, beam, rnd }) {
+  function merchant({ r, line, gradient, glow, oval: oval2, frame: frame3, beam, rnd }) {
     gradient(0, 0, 480, 155, "#73a9ba", "#ffde97");
     oval2(100, 49, 18, 18, ivory);
     for (let j = 0; j < 11; j++) r(8 + rnd(180), 12 + rnd(60), 18 + rnd(43), 2, "#fff5cf78");
@@ -2617,14 +2630,14 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     r(216, 0, 264, 150, "#99513d");
     for (let j = 0; j < 140; j += 6) for (let i = 216 + j % 12; i < 470; i += 13) r(i, j, 12, 5, rnd(2) ? "#b96545" : "#a46247");
     for (let i = 231; i < 470; i += 41) {
-      frame2(i, 4, 30, 34, straw, dark);
+      frame3(i, 4, 30, 34, straw, dark);
       r(i + 5, 8, 20, 23, "#5b7378");
       r(i + 14, 6, 2, 29, wood);
       r(i + 4, 18, 22, 2, wood);
     }
     for (let i = 0; i < 3; i++) r(210 + i * 3, 34 + i * 4, 270, 4, [wood, oak, dark][i]);
-    frame2(217, 46, 254, 33, wood, straw);
-    frame2(221, 50, 246, 25, "#884130", "#27484a");
+    frame3(217, 46, 254, 33, wood, straw);
+    frame3(221, 50, 246, 25, "#884130", "#27484a");
     const letters2 = ["74644", "55557", "65655", "34216"];
     letters2.forEach((letter, k) => {
       for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) {
@@ -2636,7 +2649,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       oval2(i + 35, 62, 5, 3, straw);
       oval2(i + 35, 62, 3, 1, wood);
     }
-    frame2(240, 79, 144, 72, dark, wood, 3);
+    frame3(240, 79, 144, 72, dark, wood, 3);
     gradient(247, 85, 130, 60, "#312637", "#93513d");
     for (let i = 0; i < 8; i++) {
       const x = 257 + i * 15;
@@ -2648,7 +2661,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         r(x - n, 95 + j, 2, 1, "#ffdd8670");
       }
     }
-    frame2(394, 80, 65, 69, dark, oak, 3);
+    frame3(394, 80, 65, 69, dark, oak, 3);
     r(400, 86, 53, 34, "#52424a");
     r(425, 86, 3, 34, wood);
     r(400, 100, 53, 2, wood);
@@ -2656,7 +2669,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     r(219, 148, 261, 5, wood);
     r(225, 152, 255, 3, "#dda065");
     function box(x, y, w, h) {
-      frame2(x, y, w, h, wood, oak);
+      frame3(x, y, w, h, wood, oak);
       line(x + 1, y + 1, x + w - 4, y + h - 4, straw, 3);
       line(x + w - 4, y + 1, x + 1, y + h - 4, "#814231", 3);
       r(x + 1, y, w - 2, 2, straw);
@@ -2774,7 +2787,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         r(x - dx, y + i, 2 * dx + 1, 1, color);
       }
     }
-    function frame2(x, y, w, h, outer, inner) {
+    function frame3(x, y, w, h, outer, inner) {
       r(x, y, w, h, outer);
       r(x + 3, y + 3, w - 6, h - 6, inner);
     }
@@ -2813,8 +2826,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     for (let y = 10; y < 97; y += 10) for (let x = 11; x < 331; x += 10)
       r(x, y, 9, 9, y === 80 ? "#b96645" : "#d48b56");
-    frame2(343, 6, 124, 122, dark2, oak2);
-    frame2(349, 12, 112, 110, wood2, "#212944");
+    frame3(343, 6, 124, 122, dark2, oak2);
+    frame3(349, 12, 112, 110, wood2, "#212944");
     oval2(409, 46, 12, 12, "#cad8ee");
     oval2(413, 43, 10, 10, "#212944");
     for (let i = 0; i < 19; i++) r(355 + i * 37 % 97, 16 + i * 19 % 53, 1, 1, bone);
@@ -2828,14 +2841,14 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     r(350, 60, 110, 4, wood2);
     r(340, 109, 129, 5, brass5);
     for (let i = 0; i < 60; i++) r(354 + i, 19 + i, 5, 1, "#cee1ff24");
-    frame2(23, 15, 146, 63, dark2, wood2);
+    frame3(23, 15, 146, 63, dark2, wood2);
     for (const y of [42, 70]) {
       r(25, y, 142, 4, oak2);
       r(25, y, 142, 1, brass5);
       for (let x = 37; x < 109; x += 14) bottle(x, y, (x + y) % 3 ? "#314e45" : "#672935");
       for (let j = 0; j < 4; j++) plate2(138, y - 3 - j * 4, 16);
     }
-    frame2(187, 24, 137, 54, oak2, "#473444");
+    frame3(187, 24, 137, 54, oak2, "#473444");
     for (let i = 0; i < 4; i++) {
       const x = 204 + i * 34;
       r(x - 1, 27, 3, 19, brass5);
@@ -2851,7 +2864,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     r(0, 94, 332, 36, dark2);
     r(0, 90, 335, 5, brass5);
-    for (let x = 4; x < 327; x += 27) frame2(x, 98, 26, 28, wood2, oak2);
+    for (let x = 4; x < 327; x += 27) frame3(x, 98, 26, 28, wood2, oak2);
     for (const x of [36, 76, 116, 156, 270]) {
       r(x - 2, 121, 5, 22, dark2);
       r(x - 6, 142, 13, 3, dark2);
@@ -2860,12 +2873,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     for (const [x, y] of [[64, 26], [248, 49], [343, 32]]) lamp2(x, y);
     oval2(249, 177, 59, 6, "#39203491");
-    for (const x of [216, 279]) frame2(x, 151, 9, 28, dark2, oak2);
-    frame2(203, 145, 94, 15, dark2, oak2);
+    for (const x of [216, 279]) frame3(x, 151, 9, 28, dark2, oak2);
+    frame3(203, 145, 94, 15, dark2, oak2);
     r(202, 145, 96, 4, brass5);
     r(204, 144, 91, 2, gold4);
     bottle(283, 144, "#a43f34");
-    frame2(222, 134, 11, 9, bone, wood2);
+    frame3(222, 134, 11, 9, bone, wood2);
     r(215, 133, 12, 12, bone);
     r(217, 134, 8, 2, wood2);
     if (finished) {
@@ -2875,7 +2888,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       r(269, 147, 4, 1, wood2);
       for (let j = 0; j < 5; j++) r(248 + j * 2, 120 + j % 2, 1, 1, wood2);
     } else {
-      frame2(236, 138, 28, 7, wood2, bone);
+      frame3(236, 138, 28, 7, wood2, bone);
       r(239, 139, 21, 1, oak2);
       r(239, 142, 13, 1, oak2);
     }
@@ -3680,7 +3693,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   }
   function plateGlass(c) {
     const { r, p, oval: oval2, line, glow } = brushes(c);
-    const frame2 = (x, y, w, h, edge2, fill, s = 1) => {
+    const frame3 = (x, y, w, h, edge2, fill, s = 1) => {
       r(edge2, x, y, w, h);
       r(fill, x + s, y + s, w - s * 2, h - s * 2);
     };
@@ -3690,7 +3703,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         r(col, x + d, 0, w, 270);
       }
       for (const y of [30, 178, 237]) {
-        frame2(x - 10, y, 21, 9, ink4, brass4);
+        frame3(x - 10, y, 21, 9, ink4, brass4);
         r(gilt3, x - 10, y + 1, 19);
         r(amber2, x - 9, y + 5, 18);
         r(ink4, x - 9, y + 7, 17);
@@ -3701,8 +3714,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       }
     }
     function sconce(x, y) {
-      frame2(x - 7, y + 13, 15, 48, ink4, bronze, 2);
-      frame2(x - 4, y + 21, 9, 34, brass4, plum);
+      frame3(x - 7, y + 13, 15, 48, ink4, bronze, 2);
+      frame3(x - 4, y + 21, 9, 34, brass4, plum);
       oval2(ink4, x, y + 39, 8);
       oval2(brass4, x, y + 39, 6);
       oval2(amber2, x, y + 38, 4);
@@ -3757,13 +3770,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     r("#341d30", 0, 0, 480, 270);
     for (let x = 0; x < 480; x += 36) {
-      frame2(x + 2, 0, 33, 270, "#7a3a2f", "#52262b", 2);
-      frame2(x + 6, 3, 25, 263, "#914633", "#6c302c");
+      frame3(x + 2, 0, 33, 270, "#7a3a2f", "#52262b", 2);
+      frame3(x + 6, 3, 25, 263, "#914633", "#6c302c");
       for (let i = 0; i < 17; i++) r("#27102335", x + 8 + i * 13 % 21, (i * 23 + x) % 219, 1, 10 + i % 8);
     }
     for (let i = 0; i < 5; i++) {
       const pad = 4 * i;
-      frame2(47 + pad, 4 + pad, 262 - 2 * pad, 258 - 2 * pad, [ink4, brass4, gilt3, bronze, amber2][i], ink4, i === 2 ? 1 : 3);
+      frame3(47 + pad, 4 + pad, 262 - 2 * pad, 258 - 2 * pad, [ink4, brass4, gilt3, bronze, amber2][i], ink4, i === 2 ? 1 : 3);
     }
     const night = c.createLinearGradient(0, 25, 0, 208);
     night.addColorStop(0, "#162039");
@@ -3792,7 +3805,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     r("#361d2d57", 65, 22, 226, 221);
     for (const [x, w] of [[64, 29], [261, 31]]) {
-      frame2(x, 23, w, 160, ink4, "#73272e", 2);
+      frame3(x, 23, w, 160, ink4, "#73272e", 2);
       for (let i = 0; i < 4; i++) {
         const u = x + 4 + i * 6;
         p("#47192b", u, 22, u + 5, 22, u + 3, 103, u + 6, 180, u, 180, u + 2, 101);
@@ -3815,8 +3828,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       p(gilt3, x, 123, x + 3, 130, x, 137, x - 3, 130);
       r(brass4, x, 146, 1, 75);
     }
-    frame2(328, 24, 145, 216, ink4, "#5e2f31", 3);
-    frame2(336, 31, 129, 204, amber2, "#212338", 2);
+    frame3(328, 24, 145, 216, ink4, "#5e2f31", 3);
+    frame3(336, 31, 129, 204, amber2, "#212338", 2);
     for (let i = 0; i < 4; i++) {
       const y = 61 + i * 41;
       r("#693037", 339, y + 22, 122, 4);
@@ -4026,7 +4039,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   var umber = "#482332";
   var curl = "#773439";
   var copper = "#ab5236";
-  function face({ r, p, oval: oval2, line }, blink, look, smile) {
+  function face({ r, p, oval: oval2, line }, blink, look, smile2) {
     p(
       ink4,
       138,
@@ -4120,7 +4133,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     for (const d of [1, -1]) {
       const x = (u) => 178 + (u - 178) * d;
       const shape = (color, ...pts) => p(color, ...pts.map((v, i) => i % 2 ? v : x(v)));
-      const shift = d === 1 ? 0 : smile ? 1 : -1;
+      const shift = d === 1 ? 0 : smile2 ? 1 : -1;
       const k = d === 1 ? 0 : 1;
       shape("#d27350", 153, 98, 158, 94 + shift, 171, 95, 174, 99, 172, 105, 157, 105);
       shape("#a4463d", 155, 97, 161, 96 + shift, 170, 97, 173, 101, 172, 103, 161, 101);
@@ -4155,7 +4168,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     r("#fac37d", 178, 116, 1, 3);
     line("#c96643", 169, 114, 167, 116);
     line("#c05740", 186, 114, 188, 116, 189, 117);
-    const lift2 = smile ? 2 : 0;
+    const lift2 = smile2 ? 2 : 0;
     p("#ca6c4c", 166, 120 - lift2, 175, 119, 178, 120, 181, 119, 188, 121 - lift2, 182, 124, 172, 124);
     line("#612534", 166, 120 - lift2, 169, 121 - lift2, 176, 121, 179, 122, 184, 121, 189, 121 - lift2 * 0.7);
     line("#873338", 168, 121 - lift2, 174, 122, 180, 122, 185, 121);
@@ -4297,7 +4310,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     ctx2.drawImage(glass, 0, 0);
     const [hat, hair, tie, dust, buttons] = ["hat", "hair", "tie", "dust", "buttons"].map((k) => Math.round(32 * clamp(state[k])) / 32);
     const blink = (t2 + 1.6) % 4.43 < 0.14, look = Math.sin(t2 * 1.21) > 0.59 ? -1 : 0;
-    const smile = hat + hair + tie + dust + buttons > 4.92;
+    const smile2 = hat + hair + tie + dust + buttons > 4.92;
     const key = [hat, hair, tie, dust, buttons, blink, look].join("/");
     if (lastPose !== key) {
       const c = figure.getContext("2d");
@@ -4306,7 +4319,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       suit(b2, buttons);
       collar(b2, tie);
       dirt(b2, dust);
-      face(b2, blink, look, smile);
+      face(b2, blink, look, smile2);
       locks(b2, hair);
       bowler(b2, hat);
       lastPose = key;
@@ -4578,6 +4591,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     church: ["hymn", 63, 2, 0.72]
   };
   var hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
+  var prelude = [
+    [45, 64, 0, 67, 0, 0, 0, 0, 0],
+    [40, 0, 0, 0, 0, 59, 62, 64, 0],
+    [45, 69, 0, 0, 67, 64, 0, 59, 0],
+    [41, 60, 0, 64, 0, 67, 0, 0, 0],
+    [48, 72, 0, 71, 67, 64, 0, 0, 0]
+  ];
   var Sound = class {
     constructor() {
       this.id = "menu";
@@ -4628,11 +4648,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       clearInterval(this.timer);
       if (this.music) this.music.gain.setTargetAtTime(0, now, 0.045);
       this.music = null;
-      if (quiet || !scores[this.id]) return;
-      const [tune, bpm, shift, level] = scores[this.id];
+      if (quiet || !scores[this.id] && this.id !== "opening") return;
       this.music = ctx2.createGain();
-      this.music.gain.value = level;
       this.music.connect(this.master);
+      if (this.id === "opening") return;
+      const [tune, bpm, shift, level] = scores[this.id];
+      this.music.gain.value = level;
       let tick = 0, at = now + 0.05;
       const period = 30 / bpm;
       const schedule = () => {
@@ -4647,6 +4668,21 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       schedule();
       this.timer = setInterval(schedule, 100);
     }
+    openingBeat(tick) {
+      if (this.id !== "opening" || !this.music || !prelude[tick >> 3]) return;
+      const [bass, ...melody] = prelude[tick >> 3], n = tick % 8;
+      const at = this.ctx.currentTime, organ = tick >= 24 && tick < 34;
+      const voice = (m, d, g, attack) => this.tone(hz(m), at, d, g, "sine", this.music, attack);
+      if (!n || n === 4 && tick >= 12) {
+        voice(bass, 2.4, 0.088, 0.12);
+        voice(bass + 7, 2, 0.044, 0.15);
+      }
+      if (melody[n]) {
+        voice(melody[n], organ ? 1.63 : 1.23, 0.108, organ ? 0.12 : 0.012);
+        voice(melody[n] + 12, organ ? 1.48 : 0.67, 0.036, organ ? 0.14 : 6e-3);
+        if (organ) voice(melody[n] - 12, 1.68, 0.048, 0.15);
+      }
+    }
     beat(tune, shift, tick, time, period) {
       const bar = Math.floor(tick / 8), n = tick % 8;
       const chord = harmony[bar], notes = themes[tune][bar];
@@ -4657,10 +4693,10 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
           note(chord[1], 8.3, 0.027, "triangle", 0.2);
         }
         if (notes[n]) {
-          const duration2 = notes.slice(n + 1).findIndex(Boolean) + 1 || 8 - n;
-          note(notes[n], duration2 + 0.46, 0.103, "sine", 0.09);
-          note(notes[n] + 12, duration2 + 0.36, 0.042, "sine", 0.11);
-          note(notes[n] + 19, duration2 + 0.26, 0.012, "sine", 0.12);
+          const duration3 = notes.slice(n + 1).findIndex(Boolean) + 1 || 8 - n;
+          note(notes[n], duration3 + 0.46, 0.103, "sine", 0.09);
+          note(notes[n] + 12, duration3 + 0.36, 0.042, "sine", 0.11);
+          note(notes[n] + 19, duration3 + 0.26, 0.012, "sine", 0.12);
         }
       } else {
         const jaunty = tune === "street";
@@ -4677,22 +4713,22 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         );
       }
     }
-    tone(freq, at, duration2, level, type = "sine", bus = this.master, attack = 5e-3, endFreq = 0) {
+    tone(freq, at, duration3, level, type = "sine", bus = this.master, attack = 5e-3, endFreq = 0) {
       const ctx2 = this.ctx;
       const osc = ctx2.createOscillator(), env = ctx2.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, at);
-      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, at + duration2);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, at + duration3);
       env.gain.setValueAtTime(0, at);
       env.gain.linearRampToValueAtTime(level, at + attack);
-      if (attack > 0.06) env.gain.linearRampToValueAtTime(level * 0.83, at + duration2 - 0.22);
-      env.gain.exponentialRampToValueAtTime(1e-4, at + duration2);
+      if (attack > 0.06) env.gain.linearRampToValueAtTime(level * 0.83, at + duration3 - 0.22);
+      env.gain.exponentialRampToValueAtTime(1e-4, at + duration3);
       osc.connect(env);
       env.connect(bus);
       osc.start(at);
-      osc.stop(at + duration2 + 0.01);
+      osc.stop(at + duration3 + 0.01);
     }
-    rustle(frequency, duration2, gain) {
+    rustle(frequency, duration3, gain) {
       const ctx2 = this.ctx, at = ctx2.currentTime;
       const source = ctx2.createBufferSource(), env = ctx2.createGain(), filter = ctx2.createBiquadFilter();
       source.buffer = this.noise;
@@ -4700,17 +4736,17 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       filter.frequency.value = frequency;
       env.gain.setValueAtTime(0, at);
       env.gain.linearRampToValueAtTime(gain, at + 6e-3);
-      env.gain.exponentialRampToValueAtTime(1e-4, at + duration2);
+      env.gain.exponentialRampToValueAtTime(1e-4, at + duration3);
       source.connect(filter);
       filter.connect(env);
       env.connect(this.master);
       source.start(at);
-      source.stop(at + duration2);
+      source.stop(at + duration3);
     }
     play(name) {
       if (!this.ctx || this.muted || this.id === "silent" || globalThis.document?.hidden) return;
       const now = this.ctx.currentTime;
-      const fx = (f, d, v, offset = 0, end = 0, type = "sine") => this.tone(f, now + offset, d, v, type, this.master, 5e-3, end);
+      const fx = (f, d, v, offset = 0, end = 0, type = "sine") => this.tone(f, now + offset, d, v, type, this.id === "opening" ? this.music : this.master, 5e-3, end);
       switch (name) {
         case "chime":
           [1, 2.03, 2.42, 3.07, 4.21].forEach((h, i) => fx(196 * h, 4.7 / (1 + i * 0.48), 0.13 / (i + 1)));
@@ -4839,7 +4875,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     on(find(".leave"), "click", cancel);
     on(find(".pass"), "click", skip);
     find(".episode").focus({ preventScroll: true });
-    function run(frame2, input) {
+    function run(frame3, input) {
       on(window, "keydown", (e) => {
         if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
         const key = e.key.toLowerCase();
@@ -4856,7 +4892,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         const delta = last == null || document.hidden ? 0 : Math.min(0.05, (ms - last) / 1e3);
         last = ms;
         t2 += delta;
-        frame2(ctx2, t2, delta);
+        frame3(ctx2, t2, delta);
         if (!signal.aborted) handle = requestAnimationFrame(tick);
       }
       handle = requestAnimationFrame(tick);
@@ -5826,8 +5862,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     for (let i = 0; i < 3; i++) box("#ff8352", 115 + i, 101 + i * 5, 2);
   }
   function head(p, lift2, awake) {
-    const angle = 1.134 - 0.465 * lift2, s = Math.sin(angle), c = Math.cos(angle);
-    const project = (a, b) => [Math.round(79 + 11 * lift2 + c * a + s * b), Math.round(113 - 23 * lift2 - s * a + c * b)];
+    drawHead(p, 79 + 11 * lift2, 113 - 23 * lift2, 1.134 - 0.465 * lift2, awake);
+  }
+  function drawHead(p, x, y, angle, awake, smile2 = null) {
+    const s = Math.sin(angle), c = Math.cos(angle);
+    const project = (a, b) => [Math.round(x + c * a + s * b), Math.round(y - s * a + c * b)];
     const shape = (pts) => {
       const out = [];
       for (let j = 0; j < pts.length; j += 2) out.push(...project(pts[j], pts[j + 1]));
@@ -5965,7 +6004,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     fill(cheek2, [6, -3, 9, 0, 12, 6, 8, 9, 4, 8, 4, 6]);
     edge2(sun2, [8, -2, 9, 3, 11, 5], 2);
     edge2(rust, [4, 7, 7, 8, 11, 7]);
-    if (awake) {
+    if (smile2 !== null) {
+      const lift2 = Math.round(3 * smile2);
+      if (lift2 > 1) fill("#ffefc8", [0, 13, 7, 14, 14, 12, 10, 15, 6, 15]);
+      edge2(hair, [-1, 14 - lift2, 4, 14, 9, 15, 14, 14 - lift2]);
+      edge2("#ffce87", [5, 16, 9, 17, 12, 16]);
+    } else if (awake) {
       fill("#692738", [3, 14, 5, 12, 10, 12, 13, 14, 12, 17, 10, 17, 8, 16, 4, 17], hair);
       edge2("#fff1cb", [5, 13, 10, 13]);
       edge2("#f8c179", [6, 18, 10, 18]);
@@ -6541,16 +6585,16 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     function place(id) {
       if (phase !== "play" || id < 0) return;
-      const match = fit(g, id);
-      if (match === "blocked") {
+      const match2 = fit(g, id);
+      if (match2 === "blocked") {
         note.textContent = "这里已经放过报纸了。";
         return;
       }
-      if (match !== "ok") {
+      if (match2 !== "ok") {
         g.misses++;
         ui2.error = id;
         ui2.errorAt = t2;
-        note.textContent = match === "angle" ? "位置对了，再把报头转到上方。" : "折角对不上，换个位置试试。";
+        note.textContent = match2 === "angle" ? "位置对了，再把报头转到上方。" : "折角对不上，换个位置试试。";
         fx("miss");
         return;
       }
@@ -7266,7 +7310,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const hint2 = "向左下方拖动，瞄准后松手。也可用按钮微调。";
     const knobs = [...host.root.querySelectorAll("[data-step]"), fire];
     let angle = 45, power = 71, phase = "aim", age2 = 0, drag = null, shots2 = 0;
-    let impact;
+    let impact2;
     canvas.style.cursor = "crosshair";
     function update() {
       find(".angle").textContent = angle + "°";
@@ -7340,15 +7384,15 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     });
     on(canvas, "lostpointercapture", resetDrag);
     on(window, "blur", resetDrag);
-    function frame2(ctx2, t2, dt) {
+    function frame3(ctx2, t2, dt) {
       age2 += dt;
       if (phase === "flight") {
-        impact = trajectory(angle, power, Math.min(age2, flight));
-        if (age2 >= flight || impact.y >= 186) {
-          phase = hit2(impact) ? "broken" : "miss";
+        impact2 = trajectory(angle, power, Math.min(age2, flight));
+        if (age2 >= flight || impact2.y >= 186) {
+          phase = hit2(impact2) ? "broken" : "miss";
           age2 = 0;
           host.sound.play(phase === "broken" ? "glass" : "fall");
-          message.textContent = phase === "broken" ? "玻璃碎了一地。" : advice(impact);
+          message.textContent = phase === "broken" ? "玻璃碎了一地。" : advice(impact2);
         }
       } else if (phase === "miss" && age2 > 0.64) {
         phase = "aim";
@@ -7403,19 +7447,19 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
           ctx2.fillStyle = ["", "#ffe3aa99", "#ffe3aa66", "#ffe3aa44", "#ffe3aa22"][i];
           ctx2.fillRect(Math.round(p.x), Math.round(p.y), 5 - i, 5 - i);
         }
-        stone(ctx2, impact.x, impact.y);
+        stone(ctx2, impact2.x, impact2.y);
       } else if (phase === "broken") {
         if (age2 < 0.08) {
           ctx2.fillStyle = "#f5ffffad";
           ctx2.fillRect(259, 89, 83, 47);
         }
-        fragments(ctx2, impact, age2);
+        fragments(ctx2, impact2, age2);
       } else {
         const bounce = Math.abs(Math.sin(age2 * 9)) * (1 - age2 / 0.65);
-        stone(ctx2, impact.x + age2 * 19, Math.min(186, impact.y + 350 * age2 * age2) - bounce * 10);
+        stone(ctx2, impact2.x + age2 * 19, Math.min(186, impact2.y + 350 * age2 * age2) - bounce * 10);
       }
     }
-    return run(frame2, (key, confirm) => {
+    return run(frame3, (key, confirm) => {
       if (confirm) launch();
       else if (key.startsWith("arrow")) adjust(key.slice(5));
       else return false;
@@ -7891,7 +7935,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     on(action, "click", act2);
     on(canvas, "click", act2);
     show2(first[0]);
-    function frame2(c, t2, dt) {
+    function frame3(c, t2, dt) {
       const previous2 = age2;
       age2 += dt;
       if (phase === "bite") {
@@ -7995,7 +8039,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         c.fillRect(sx, sy - 3, 1, 7);
       }
     }
-    return run(frame2, (_, confirm) => {
+    return run(frame3, (_, confirm) => {
       if (confirm) act2();
       return confirm;
     });
@@ -8183,7 +8227,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       if (scene2 || part === lines.length) choose(0);
     });
     render2();
-    function frame2(c, t2, dt) {
+    function frame3(c, t2, dt) {
       age2 += dt;
       c.save();
       c.translate(-406, -152);
@@ -8260,7 +8304,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         c.fillRect(240, 83, 5, 4);
       }
     }
-    return run(frame2, (key, confirm, repeat) => {
+    return run(frame3, (key, confirm, repeat) => {
       if (confirm) choose(selected);
       else if (scene2 || part === lines.length) return false;
       else if (["arrowup", "w", "arrowleft"].includes(key)) highlight((selected + 2) % 3);
@@ -8898,7 +8942,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     c.clearRect(0, 0, 48, 48);
     const child = role === "boy", lady = role === "lady", severe = ["angry", "stern"].includes(mood);
     const shy = ["awkward", "low", "hurt"].includes(mood), proud = mood === "proud";
-    const wide = mood === "startled" || mood === "awkward", smile = ["happy", "relief"].includes(mood);
+    const wide = mood === "startled" || mood === "awkward", smile2 = ["happy", "relief"].includes(mood);
     r(7, 43, 34, 5, ink9);
     r(13, 39, 22, 5, ink9);
     r(9, 44, 30, 4, coat2);
@@ -8966,8 +9010,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       r(23, 34, 6, 1, ivory2);
     } else {
       r(22, 34, 7, 1, ink9);
-      r(28, shy ? 35 : smile || proud ? 33 : 34, 2, 1, ink9);
-      if (smile || shy) r(21, shy ? 35 : 33, 2, 1, ink9);
+      r(28, shy ? 35 : smile2 || proud ? 33 : 34, 2, 1, ink9);
+      if (smile2 || shy) r(21, shy ? 35 : 33, 2, 1, ink9);
       if (proud) r(30, 32, 1, 2, ink9);
     }
     if (hat === "hair") {
@@ -9159,7 +9203,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function title(hasSave, unlocked2 = false, spring2 = unlocked2) {
     const { x, y, w, h } = benchArea;
     return `<div class="splash">
-    <nav class="hudnav">${shortcut("classroom", "课堂演示", "P")}</nav>
+    <nav class="hudnav">${shortcut("opening", "重看片头", "▶")}${shortcut("classroom", "课堂演示", "P")}</nav>
     ${spring2 ? `<button class="bench" data-do="spring" aria-label="第二年春天，看看长椅" style="left:${x / 4.8}%;top:${y / 2.7}%;width:${w / 4.8}%;height:${h / 2.7}%"></button>` : ""}
     <div class="home">
       <div class="overline">THE COP AND THE ANTHEM</div>
@@ -9174,6 +9218,14 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     </div>
     <div class="meta">改编自小说集《四百万》中的同名短篇</div>
     <div class="corner">NEW YORK　·　1900s</div>
+  </div>`;
+  }
+  function opening(preview) {
+    return `<div class="opening">
+    <nav class="hudnav">${shortcut("skipOpening", preview ? "返回标题" : "跳过片头", "Esc")}</nav>
+    <div class="op-card"><div>THE COP AND THE ANTHEM</div><strong>警察与赞美诗</strong>
+      <span>原著　欧·亨利</span></div>
+    <p aria-live="polite"></p>
   </div>`;
   }
   function hud(game2) {
@@ -9257,9 +9309,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     return '<div class="veil">' + panel("小游戏未能启动", `<p>可以重新加载，也可以跳过这一关，继续看故事。</p><div class="actions">${btn("retry", "重试")}${btn("skip", "跳过这一关", true)}</div>`, "", false) + "</div>";
   }
   function replayResult(room, result, error = false) {
-    const [field, unit] = metrics[room.id];
+    const [field, unit2] = metrics[room.id];
     const score2 = result?.[field];
-    const line = error ? "小游戏未能启动。" : Number.isSafeInteger(score2) ? "本次成绩　" + score2 + " " + unit : "本次挑战完成。";
+    const line = error ? "小游戏未能启动。" : Number.isSafeInteger(score2) ? "本次成绩　" + score2 + " " + unit2 : "本次挑战完成。";
     return panel(room.game, `<p>${line}</p><div class="actions">${btn("again", error ? "重试" : "再玩一次", true)}${btn("arcade", "返回选关")}</div>`, "", false);
   }
   function overlay(type, g, saveProblem = false, preview = false) {
@@ -9411,6 +9463,172 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
   };
 
+  // src/art/opening.js
+  var duration2 = 20;
+  var impact = 1.5;
+  var street = 3;
+  var smile = 6.5;
+  var match = 10;
+  var dusk = 16.8;
+  var unit = (x) => Math.max(0, Math.min(1, x));
+  var ease2 = (x) => {
+    const u = unit(x);
+    return u * u * (3 - 2 * u);
+  };
+  var fade = (t2, a, b, d) => ease2((t2 - a) / d) * ease2((b - t2) / d);
+  function credits(t2) {
+    if (t2 >= 4.15 && t2 < smile) return ["line", "「谁砸的？人呢？」", fade(t2, 4.15, smile, 0.26)];
+    if (t2 >= 6.92 && t2 < match) return ["line", "苏比最怕的，是警察放他走。", fade(t2, 6.92, match, 0.38)];
+    if (t2 >= 12 && t2 < dusk) return ["title", "警察与赞美诗", fade(t2, 12, dusk, 0.82)];
+    if (t2 >= dusk) return ["place", "几小时前　·　麦迪逊广场", fade(t2, dusk, duration2, 0.46)];
+    return ["", "", 0];
+  }
+  var effects = [
+    [impact, "glass"],
+    [3.04, "boot"],
+    [3.32, "boot"],
+    [3.6, "bootNear"],
+    [3.88, "bootNear"],
+    [4.16, "bootNear"],
+    [11.1, "chime"]
+  ];
+  function frame(c, x, y, z, draw2) {
+    c.save();
+    c.translate(Math.round(240 - x * z), Math.round(135 - y * z));
+    c.scale(z, z);
+    draw2();
+    c.restore();
+  }
+  function cover(c, color, amount2) {
+    if (amount2 <= 0) return;
+    c.save();
+    c.globalAlpha = unit(amount2);
+    c.fillStyle = color;
+    c.fillRect(0, 0, 480, 270);
+    c.restore();
+  }
+  function shop(c, t2, still2) {
+    const a = t2 - impact, p = still2 ? 0.65 : ease2(t2 / street);
+    const time = still2 ? 0 : t2;
+    frame(c, 293 + 7 * p, 111, 2.65 + p * 1.5, () => {
+      drawStreet(c, "window", time, { brokenWindow: a >= 0 });
+      if (!still2 && a >= -0.62 && a < 0) stone(c, 300 + 160 * a, 112 + 91 * a + 48 * a * a);
+      if (a >= 0) fragments(c, { x: 300, y: 112 }, still2 ? 0.46 : a * 0.64);
+    });
+    if (!still2 && a >= 0) cover(c, "#defaff", 0.23 - a * 1.5);
+  }
+  function encounter(c, t2, still2) {
+    const a = still2 ? 2 : t2 - street;
+    const p = ease2(a / 3.5), run = unit(a / 1.16);
+    frame(c, 309 - 9 * p, 141 + 4 * p, 2.1 + 0.73 * p, () => {
+      drawStreet(c, "window", a, { brokenWindow: true });
+      fragments(c, { x: 300, y: 112 }, still2 ? 2 : a + 1.5);
+      drawActor(c, "soapy", 271, 171, "right", 0, a);
+      drawActor(c, "cop", Math.round(426 - run * 100), 173, "left", run < 1 ? 1 + Math.floor(a * 7) % 2 : 0, a);
+    });
+  }
+  var portrait;
+  function closeUp(c, t2, still2) {
+    const a = still2 ? 2.3 : t2 - smile, p = ease2(a / 3.5), grin = ease2((a - 0.74) / 0.95);
+    frame(c, 311 + 5 * p, 110, 5, () => drawStreet(c, "window", a, { brokenWindow: true }));
+    cover(c, "#1d192c", 0.52);
+    if (!portrait) {
+      portrait = document.createElement("canvas");
+      portrait.width = 132;
+      portrait.height = 108;
+    }
+    const ctx2 = portrait.getContext("2d"), b = brushes2(ctx2);
+    ctx2.clearRect(0, 0, 132, 108);
+    const ink9 = "#13152b", shade = "#20213a";
+    b.poly(shade, [3, 108, 14, 86, 20, 82, 47, 72, 81, 72, 107, 84, 116, 108], ink9);
+    b.poly("#36405b", [14, 107, 21, 85, 45, 77, 70, 87, 99, 81, 108, 108]);
+    b.poly("#57617c", [24, 84, 45, 76, 40, 81, 53, 100, 26, 91]);
+    b.path("#858092", [21, 87, 36, 80, 40, 80]);
+    b.poly("#fde1a4", [62, 80, 83, 79, 91, 108, 76, 108]);
+    b.poly(ink9, [70, 86, 80, 84, 79, 92, 87, 108, 81, 108, 75, 93]);
+    b.poly("#75253a", [39, 68, 52, 63, 84, 63, 93, 72, 90, 80, 77, 86, 55, 88, 47, 108, 34, 108, 44, 86], ink9);
+    b.poly("#b5343a", [40, 70, 48, 65, 83, 65, 91, 73, 84, 81, 63, 84, 45, 80]);
+    b.path("#ff8347", [42, 69, 49, 75, 63, 79, 77, 78, 88, 73], 2);
+    b.poly("#e04a32", [45, 81, 56, 85, 48, 90, 40, 107, 36, 107, 41, 93]);
+    drawHead(b, 63, 52 - Math.round(grin * 2), -0.05 + 0.14 * grin, a < 0.63 || a > 0.75, grin);
+    const size = 3.15 + 0.53 * p;
+    c.drawImage(
+      portrait,
+      Math.round(170 - size * 63),
+      Math.round(135 - size * 52),
+      Math.round(132 * size),
+      Math.round(108 * size)
+    );
+    const { poly, path, glow } = brushes2(c);
+    c.save();
+    c.translate(Math.round(12 * p), 0);
+    poly("#10152b", [431, 0, 480, 0, 480, 270, 314, 270, 321, 224, 335, 198, 359, 177, 413, 154, 426, 125, 408, 105, 401, 74]);
+    poly("#573341", [402, 66, 431, 49, 426, 102, 444, 136, 427, 134, 411, 105]);
+    poly("#263453", [401, 146, 423, 118, 480, 132, 480, 204, 462, 171, 407, 166]);
+    path("#5d7194", [406, 144, 424, 120, 480, 132], 3);
+    poly("#1e2949", [326, 270, 334, 220, 360, 192, 429, 164, 453, 174, 480, 206, 480, 270]);
+    poly("#b77748", [354, 186, 414, 158, 444, 165, 379, 194], ink9);
+    path("#ffd384", [355, 185, 414, 157, 444, 164], 2);
+    poly("#12152b", [378, 44, 404, 0, 480, 0, 480, 76, 392, 60]);
+    path("#4c5878", [379, 43, 407, 50, 467, 54], 3);
+    glow("#ffbd5533", 373, 180, 44);
+    c.restore();
+  }
+  function windows(c, t2, still2) {
+    const church2 = ease2((t2 - 10.52) / 1.06);
+    const pull = still2 ? 1 : 0.8 * ease2((t2 - 11.2) / 1.78) + 0.2 * ease2((t2 - 12.64) / 3.9);
+    if (church2 < 1) frame(c, 300, 112, still2 ? 6 : 5 + church2 * 2, () => drawStreet(c, "window", 0, { brokenWindow: true }));
+    if (church2 > 0) {
+      c.save();
+      c.globalAlpha = church2;
+      const z = 3.12 - 1.57 * pull;
+      frame(c, 300 - 114 * pull / z, 72 + 15 * pull, z, () => drawPlace(c, "church", still2 ? 0 : t2));
+      c.restore();
+    }
+    const wash = c.createLinearGradient(0, 0, 359, 0);
+    wash.addColorStop(0, "#0e1024fa");
+    wash.addColorStop(0.48, "#11142aeb");
+    wash.addColorStop(1, "#11142a00");
+    cover(c, wash, ease2((t2 - 11.44) / 1.05));
+    const { box, glow } = brushes2(c);
+    glow("#ffd6a950", 240 + 114 * pull, 135 - 15 * pull * (3.12 - 1.57 * pull), 88);
+    for (let i = 0; i < 44; i++) {
+      const a = still2 ? 0 : t2 - match;
+      const x = (i * 73 + a * (4 + i % 6)) % 480, y = (i * 137 + 270 - a * (5 + i % 8)) % 270;
+      box(i % 3 ? "#ffd19278" : "#ffebbaaf", x, y, i % 3 ? 1 : 2, 1);
+    }
+  }
+  function park3(c, t2, still2) {
+    const a = still2 ? 1.6 : t2 - dusk;
+    frame(c, 314, 57 + 11 * ease2(a / 3), 2.5 - 0.6 * ease2(a / 3), () => {
+      drawPlace(c, "park", a);
+      const { path } = brushes2(c);
+      for (const [dx, dy] of [[0, 0], [11, 4], [22, 8], [36, 4], [49, 1]]) {
+        const x = 241 + dx + a * 19, y = 36 + dy - a * 1.5, flap = Math.sin(a * 4 + dx) * 2;
+        path("#443045", [x - 4, y + flap, x, y + 1, x + 4, y + flap]);
+      }
+    });
+  }
+  function drawOpening(c, t2, still2) {
+    c.save();
+    c.imageSmoothingEnabled = false;
+    if (t2 < street) shop(c, t2, still2);
+    else if (t2 < smile) encounter(c, t2, still2);
+    else if (t2 < match) closeUp(c, t2, still2);
+    else if (t2 < dusk) windows(c, t2, still2);
+    else park3(c, t2, still2);
+    const g = c.createRadialGradient(240, 122, 80, 240, 122, 269);
+    g.addColorStop(0, "#090b2000");
+    g.addColorStop(1, "#080a1ebf");
+    cover(c, g, 1);
+    const dark2 = Math.max(1 - ease2(t2 / 0.55), 1 - ease2(Math.abs(t2 - dusk) / 0.46), ease2((t2 - 19.6) / 0.4));
+    cover(c, "#090b17", dark2);
+    c.fillStyle = "#090b17";
+    c.fillRect(0, 0, 480, 30);
+    c.fillRect(0, 240, 480, 30);
+    c.restore();
+  }
+
   // src/main.js
   var $ = (id) => document.getElementById(id);
   var world = $("world");
@@ -9442,6 +9660,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   var closing = false;
   var lastBadges = [];
   var inkReady = 0;
+  var film = null;
   var unlockKey = "cop-anthem.arcade";
   var unlocked = false;
   var replay = null;
@@ -9500,7 +9719,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       $("hint").innerHTML = hint(game);
     }
   }
-  function fade() {
+  function fade2() {
     world.classList.remove("fade");
     void world.offsetWidth;
     world.classList.add("fade");
@@ -9509,7 +9728,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     stop();
     const { mode, cue, room } = game;
     if (renderedRoom !== room.id || lastCue !== cue) {
-      if (mode !== "title" && (renderedRoom !== room.id || ["memory", "merchant", "present"].includes(cue))) fade();
+      if (mode !== "title" && (renderedRoom !== room.id || ["memory", "merchant", "present"].includes(cue))) fade2();
       renderedRoom = room.id;
       lastCue = cue;
       age = 0;
@@ -9664,8 +9883,47 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     $("mute").title = label;
     $("mute").setAttribute("aria-label", label);
   }
+  function beginOpening(preview) {
+    openPanel(null);
+    $("toast").hidden = true;
+    $("game").dataset.mode = "opening";
+    ui.innerHTML = opening(preview);
+    film = { preview, time: 0, beat: -1, line: ui.querySelector("p"), card: ui.querySelector(".op-card") };
+    sound.scene("opening");
+    playOpening(0);
+  }
+  function finishOpening() {
+    const { preview } = film;
+    film = null;
+    if (preview) home2(spring);
+    else start2();
+  }
+  function playOpening(dt) {
+    const from = film.time, now = film.time += dt;
+    if (now >= duration2) return finishOpening();
+    const beat = Math.floor(now * 2);
+    if (beat !== film.beat) {
+      sound.openingBeat(beat);
+      film.beat = beat;
+    }
+    for (const [at, name] of effects) if (from < at && now >= at) sound.play(name);
+    drawOpening(ctx, now, still);
+    const [type, text, opacity] = credits(now);
+    const { line, card } = film;
+    card.hidden = type !== "title";
+    line.hidden = !card.hidden;
+    if (card.hidden) {
+      if (line.textContent !== text) line.textContent = text;
+      line.className = type;
+      line.style.opacity = opacity;
+    } else card.style.opacity = opacity;
+  }
   function act(action) {
     if (closing) return;
+    if (film) {
+      if (action === "skipOpening") finishOpening();
+      return;
+    }
     switch (action) {
       case "classroom":
         openPanel("classroom");
@@ -9711,12 +9969,15 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       case "continue":
         if (saved) start2(saved);
         break;
+      case "opening":
+        beginOpening(true);
+        break;
       case "new":
         if (saved) openPanel("restart");
-        else start2();
+        else beginOpening(false);
         break;
       case "restart":
-        start2();
+        beginOpening(false);
         break;
       case "home":
         home2(game.mode === "end");
@@ -9797,10 +10058,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     updateHint();
   }
-  function frame(ms) {
+  function frame2(ms) {
     const dt = previous ? Math.min(0.05, (ms - previous) / 1e3) : 0;
     previous = ms;
-    if (!popup && mini.hidden && !document.hidden) {
+    if (film) {
+      if (!document.hidden) playOpening(dt);
+    } else if (!popup && mini.hidden && !document.hidden) {
       age += dt;
       t += dt;
       if (game.mode === "walk") move(dt);
@@ -9830,7 +10093,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         }
       }
     }
-    requestAnimationFrame(frame);
+    requestAnimationFrame(frame2);
   }
   world.addEventListener("pointerdown", (e) => {
     if (game.mode !== "walk" || popup || e.button !== 0) return;
@@ -9894,6 +10157,10 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     if ((k === "enter" || k === " ") && e.target instanceof HTMLButtonElement && e.target.matches(":focus-visible") && (!popup || panel2.contains(e.target))) return;
     if (movement.includes(k) || confirm || k === "escape") e.preventDefault();
     if (e.repeat) return;
+    if (film) {
+      if (k === "escape" || confirm) finishOpening();
+      return;
+    }
     if (popup) {
       if (popup === "classroom" && /^[1-9]$/.test(k)) {
         start2(initial(Number(k) - 1), true);
@@ -9952,7 +10219,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   toggleMute(false);
   if (demo !== -1) start2(initial(demo));
   else render();
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame2);
 })();
 
 </script>
