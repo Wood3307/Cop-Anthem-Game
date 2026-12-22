@@ -1,6 +1,6 @@
 # 警察与赞美诗
 
-[在线试玩](https://htmlpreview.github.io/?https://github.com/Wood3307/Cop-Anthem-Game/blob/gh-pages/index.html) · [课堂投屏二维码](./docs/play.png)
+[在线试玩](https://htmlpreview.github.io/?https://github.com/Wood3307/Cop-Anthem-Game/blob/gh-pages/index.html) · [课堂投屏二维码](./docs/play.png) · [全结局攻略（含剧透，两轮集齐 6 个结局）](./全结局攻略.md)
 
 扫码通过第三方 HTML Preview 加载 `gh-pages` 分支的单文件版。手机建议横屏。课堂放映可提前下载 [离线版 index.html](https://raw.githubusercontent.com/Wood3307/Cop-Anthem-Game/gh-pages/index.html)，保存到电脑后双击运行。线上与离线版的存档各自独立。
 
