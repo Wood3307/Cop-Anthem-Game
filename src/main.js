@@ -1,6 +1,6 @@
 import { Game, initial, point, readCheckpoint, SAVE_KEY } from './game.js';
 import { chapters, arcadeRooms } from './story.js';
-import { kindEnding, routes } from './routes.js';
+import { mainEnding } from './routes.js';
 import { choose, endings, enterSide, leaveSide, sidePlace } from './detour.js';
 import { paint } from './scene.js';
 import { Sound } from './sound.js';
@@ -42,20 +42,20 @@ try {
   const ids=JSON.parse(localStorage.getItem(endingKey)||'[]');
   if(Array.isArray(ids))for(const id of Object.keys(endings))if(ids.includes(id))seen.add(id);
 } catch { /* Invalid album data never invalidates the story. */ }
-if(saved?.stage==='end')seen.add(kindEnding(saved)?'grace':'original');
-if(unlocked&&!seen.has('grace'))seen.add('original');
+if(saved?.stage==='end')seen.add(mainEnding(saved));
+if(unlocked&&!seen.has('grace')&&!seen.has('dawn'))seen.add('original');
 if(saved?.side&&Object.hasOwn(endings,saved.side))seen.add(saved.side);
 try {
   lastEnding=localStorage.getItem(springKey);
   seizedSave=localStorage.getItem(seizedKey);
 } catch { /* use the active session */ }
-if(saved?.stage==='end')lastEnding=kindEnding(saved)?'grace':'original';
-else if(!lastEnding&&seen.has('grace'))lastEnding='grace';
+if(saved?.stage==='end')lastEnding=mainEnding(saved);
+else if(!lastEnding)lastEnding=['dawn','grace','original'].find(id=>seen.has(id));
 const sunny=()=> (previewEnding||lastEnding)==='grace';
 function remember(id) {
   if(watching||classroom||demo!==-1)return;
   seen.add(id);
-  if(id==='grace'||id==='original')lastEnding=id;
+  if(game.mode==='end')lastEnding=id;
   if(id==='seized')seizedSave=JSON.stringify(game.state);
   try {
     localStorage.setItem(endingKey,JSON.stringify([...seen]));
@@ -112,7 +112,7 @@ function render() {
   const { mode, cue, room } = game;
   const place=mode==='title'?room.place:sidePlace(game);
   if (renderedRoom !== place || lastCue !== cue) {
-    if (mode !== 'title' && (renderedRoom !== place || ['memory','merchant','present'].includes(cue))) fade();
+    if (mode !== 'title' && (renderedRoom !== place || ['memory','merchant','present','dawn'].includes(cue))) fade();
     renderedRoom = place; lastCue = cue; age = 0;
   }
   $('game').dataset.mode = mode;
@@ -153,13 +153,13 @@ function render() {
     if(added.length)toast('解锁成就　'+added.join('、'));
     lastBadges=earned;
   } else if (mode === 'end') {
-    if(kindEnding(game.state)){
-      remember('grace');
+    const ending=mainEnding(game.state);
+    remember(ending);
+    if(ending!=='original'){
       sound.scene('church');
-      ui.innerHTML=watching?view.replayEnd(watching.id):view.graceEnding(unlocked);
+      ui.innerHTML=watching?view.replayEnd(watching.id):view.churchEnding(ending,unlocked);
       return;
     }
-    remember('original');
     age=0;
     closing=true;
     $('utilities').hidden=true;
@@ -272,7 +272,7 @@ function start(state,preview=false) {
 
 function home(showSpring=false) {
   if(showSpring && game.mode==='end' && (classroom||demo!==-1))
-    previewEnding=kindEnding(game.state)?'grace':'original';
+    previewEnding=mainEnding(game.state);
   spring=showSpring;
   classroom=false;
   reel=[];
@@ -381,7 +381,7 @@ function act(action) {
     case 'rethink':if(game.mode==='route')game.walk();break;
     case 'choose0':case 'choose1':case 'choose2':choose(game,Number(action.at(-1)));break;
     case 'notes':showNotes(0);break;
-    case 'collection':showAlbum(game.mode==='end'?(kindEnding(game.state)?'grace':'original'):game.state?.side);break;
+    case 'collection':showAlbum(game.mode==='end'?mainEnding(game.state):game.state?.side);break;
     case 'retell':
       if(game.mode==='epilogue')watch(game.state.side);
       break;
@@ -398,8 +398,8 @@ function act(action) {
       enterSide(game,'shop',true);
       break;
     case 'final': start({...initial(7),stage:'decision'},true);break;
-    case 'graceDemo':
-      start({...initial(7),stage:'decision',results:Object.fromEntries(Object.keys(routes).map(id=>[id,'peace']))},true);
+    case 'graceDemo':case 'dawnDemo':
+      start({...initial(7),stage:'decision',results:replayStart(action==='graceDemo'?'grace':'dawn').results},true);
       break;
     case 'reel':
       start({...initial(0),stage:'after'},true);
@@ -407,7 +407,7 @@ function act(action) {
       reading.toggle(t);
       break;
     case 'preview': home(true);break;
-    case 'spring': if(spring||unlocked){sound.play('pencil');openPanel('spring',view.springNote(sunny()));}break;
+    case 'spring': if(spring||unlocked){sound.play('pencil');openPanel('spring',view.springNote(previewEnding||lastEnding));}break;
     case 'history': openPanel('history',view.history(reading.log));break;
     case 'auto': reading.toggle(t);break;
     case 'speed': reading.faster(t);break;

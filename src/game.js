@@ -1,5 +1,5 @@
 import { chapters, attempts, alternatives } from './story.js';
-import { routes, peaceful, kind, kindEnding, routeLines, originalLines, offer, noteFor } from './routes.js';
+import { routes, peaceful, kind, mainEnding, routeLines, originalLines, offer, farewell, noteFor } from './routes.js';
 import { canRepair, openShop, readSide, enterSide, useSide, sidePoints, sideTargets } from './detour.js';
 import { corners, detailLines, metrics, readNight, spotIds, umbrellaClue, yaleClue } from './night.js';
 
@@ -23,7 +23,7 @@ export function readCheckpoint(raw) {
       ['entry', 'task', 'bridge', 'after', ...(id === 'church' ? ['decision','crossed','written','hope','arrest'] : ['exit'])];
     const state={ chapter, stage, heard: [...new Set(heard.filter(i => Number.isInteger(i) && i >= 0 && i <= chapter))],
       ...readNight(data, chapter) };
-    if(!stages.includes(stage) && !(stage==='end'&&kindEnding(state)))return null;
+    if(!stages.includes(stage) && !(stage==='end' && id==='church' && mainEnding(state)!=='original'))return null;
     const side=readSide(state,data.side);
     if(side)state.side=side;
     return state;
@@ -148,7 +148,7 @@ export class Game {
       this.cue = cue;
       if (cue === 'arrest') this.effects.music('silent');
       if(cue==='answer'||cue==='busker')this.effects.music('church');
-      if(cue==='morning')this.effects.sound('door');
+      if(cue==='morning'||cue==='dawn')this.effects.sound('door');
       if (['glass','wind','fall','note','door','coin','bell','discard'].includes(cue))
         this.effects.sound(cue === 'discard' ? 'fall' : cue === 'wind' ? 'step' : cue);
     }
@@ -291,16 +291,18 @@ export class Game {
     // The officer interrupts him at the fence, before he takes another step.
     Object.assign(this.player, { x: 277, y: 172, dir: 'up', step: 0 });
     this.checkpoint('arrest');
-    if(kindEnding(this.state)){
-      this.talk([...this.room.arrest.slice(0,4),...offer],()=>this.end());
-    }else this.talk(this.room.arrest, () => this.court());
+    const ending=mainEnding(this.state);
+    if(ending==='original')return this.talk(this.room.arrest,()=>this.court());
+    const reply=ending==='grace'?offer:farewell;
+    this.talk([...this.room.arrest.slice(0,4),...reply],()=>this.end());
   }
   court() {
     this.state.chapter++;
     this.checkpoint('entry'); this.enter(this.state.chapter);
   }
   end() {
-    this.checkpoint('end'); this.mode = 'end'; this.cue = kindEnding(this.state)?'morning':'';
+    this.checkpoint('end'); this.mode = 'end';
+    this.cue = ({grace:'morning',dawn:'dawn'})[mainEnding(this.state)]||'';
     this.effects.update();
   }
 }

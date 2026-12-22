@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Game, initial, readCheckpoint } from '../src/game.js';
 import { play } from '../test-support/play.js';
 import { charges, endings } from '../src/detour.js';
-import { kindEnding, routes } from '../src/routes.js';
+import { mainEnding, routes } from '../src/routes.js';
 import { alternatives, playable } from '../src/story.js';
 import { inventory } from '../src/night.js';
 import { replayStart } from '../src/replay.js';
@@ -70,10 +70,11 @@ test('a partial performance keeps its real score on normal completion',()=>{
   s.g.launch();s.action().onImpact();s.action().onComplete({perfect:8});s.read();
   assert.equal(s.checkpoint().results.theater,8);
 });
-test('all six album entries replay through the matching story scene',()=>{
+test('all seven album entries replay through the matching story scene',()=>{
+  assert.equal(Object.keys(endings).length,7);
   for(const id of Object.keys(endings)){
     const s=session(replayStart(id));s.read();
-    const result=s.g.state.side||(kindEnding(s.g.state)?'grace':'original');
+    const result=s.g.state.side||mainEnding(s.g.state);
     assert.equal(result,id);
     assert.equal(s.g.mode,s.g.state.side?'epilogue':'end');
     assert.ok(caption(id,true).includes('data-watch="'+id+'"'));
@@ -87,6 +88,7 @@ test('the receipt and bench reflect the actual outcome',()=>{
   const state={chapter:7,stage:'task',results:{umbrella:'peace'},found:['tag'],secrets:['umbrella']};
   assert.match(JSON.stringify(inventory(state)),/已领/);
   assert.doesNotMatch(JSON.stringify(inventory(state)),/谁也不肯认/);
-  assert.match(springNote(true),/热煎饼/);
-  assert.match(springNote(false),/皮货行/);
+  assert.match(springNote('grace'),/热煎饼/);
+  assert.match(springNote('original'),/皮货行/);
+  assert.match(springNote('dawn'),/明天见/);
 });

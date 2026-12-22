@@ -100,8 +100,12 @@ export function charges(s){
     return charge&&!peaceful(s,id)?[charge]:[];
   });
 }
-export function kindEnding(s){
-  return s.chapter===7 && !charges(s).length && kind(s,'diner') && kind(s,'umbrella');
+// Once a save has reached court, preserve the ending it actually played.
+export function mainEnding(s){
+  if(s.chapter===8)return 'original';
+  if(s.chapter!==7)return null;
+  if(charges(s).length)return 'original';
+  return kind(s,'diner') && kind(s,'umbrella')?'grace':'dawn';
 }
 
 export function routeLines(s,room){
@@ -121,6 +125,17 @@ export function churchLines(s,lines){
     ['苏比心想','原来从广场走到这儿，每过一个街口，我都能换个主意。'],
     ...lines.slice(5)];
 }
+
+export const farewell=[
+  ['警察','那就早点回去吧。明天还得干活呢。','offer'],
+  ['', '苏比愣了一下。'],
+  ['苏比','是啊，先生。明天还得干活呢。','answer'],
+  ['', '这是整个晚上，头一回有人把他当成一个明天还有事要做的人。'],
+  ['警察','明天见。'],
+  ['苏比','明天见，先生。'],
+  ['', '第二天清早，皮货行刚开门，苏比就到了。他扶正旧礼帽，敲了敲门框。','dawn'],
+  ['苏比','早安，先生。您上回说缺个车夫……还缺吗？']
+];
 
 export const offer=[
   ['警察','那正好。街角那家饭馆的老板托我找你。','offer'],

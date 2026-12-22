@@ -89,8 +89,9 @@ export function showLine(host, game) {
   const [speaker]=game.line;
   const who=portraitFor(game);
   const memory=['memory','merchant','friends'].includes(game.cue);
-  const name=speaker || (memory?'往事':game.cue==='morning'?'街角小饭馆':sidePlace(game));
-  const where=game.cue==='morning'?'第二天清晨':game.room.id==='court'?game.room.time+'，'+game.room.place:
+  const nextDay=game.cue==='dawn'?'皮货行门前':game.cue==='morning'?'街角小饭馆':null;
+  const name=speaker || nextDay || (memory?'往事':sidePlace(game));
+  const where=nextDay?'第二天清晨':game.room.id==='court'?game.room.time+'，'+game.room.place:
     memory?'回忆':speaker?sidePlace(game):game.room.time;
   host.innerHTML=`<div class="talk-area" data-do="next" role="button" tabindex="0" aria-label="继续">
     <article class="talk" aria-live="polite">
@@ -156,8 +157,8 @@ export function routeChoice(g){
   </section>`;
 }
 
-export function graceEnding(unlocked){
-  const [kind,title,copy]=endings.grace;
+export function churchEnding(id,unlocked){
+  const [kind,title,copy]=endings[id];
   return `<section class="branch-end"><article><small>✦　${kind}　✦</small><h2>${title}</h2>
     <p>${copy}</p><div class="actions">${btn('review','回看这一夜',true)}${btn('collection','结局图鉴')}
     ${unlocked?btn('arcade','小游戏选关'):''}${btn('home','返回标题')}</div></article></section>`;
@@ -175,8 +176,10 @@ export function epilogue(g){
     ${btn('collection','结局图鉴')}${btn('retell','回看结局')}${btn('home','返回标题')}</div></article></section>`;
 }
 
-export function springNote(grace=false){
-  return `<button class="spring-note" data-do="close">${grace?'餐巾里裹着两张热煎饼。<br>小饭馆六点开门。今天，我又是第一个到的。':newGoal}</button>`;
+export function springNote(ending){
+  const note=ending==='dawn'?'今早路过教堂，又遇见那位警察。<br>这一回，是我先说的“明天见”。':
+    ending==='grace'?'餐巾里裹着两张热煎饼。<br>小饭馆六点开门。今天，我又是第一个到的。':newGoal;
+  return `<button class="spring-note" data-do="close">${note}</button>`;
 }
 export function replayEnd(id){
   const [kind,title,copy]=endings[id];
@@ -196,7 +199,7 @@ export function overlay(type,g,saveProblem=false,preview=false) {
     case 'classroom':
       return panel('课堂演示',`<p>按 1–9 选场，P 切换场景。演示不会写入存档，返回标题即可退出。</p>
         <div class="route">${chapters.map((room,i)=>`<button data-scene="${i}"><small>${names[i]}</small>${room.place}</button>`).join('')}</div>
-        <div class="actions">${btn('reel','片段连播')}${btn('sideDemo','彩票店支线')}${btn('final','原著结局',true)}${btn('graceDemo','善意结局')}${btn('preview','第二年春天')}</div>`,'spread');
+        <div class="actions">${btn('reel','片段连播')}${btn('sideDemo','彩票店支线')}${btn('final','原著结局',true)}${btn('dawnDemo','守法结局')}${btn('graceDemo','善意结局')}${btn('preview','第二年春天')}</div>`,'spread');
     case 'arcade':
       return panel('小游戏选关',`<p>任选一关重玩。这里的成绩不会改动主线手记和存档。</p>
         <div class="route arcade">${arcadeRooms.map((room,i)=>

@@ -238,6 +238,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   .notebook nav button,.notebook footer button{font-size:1.85cqw;height:4.1cqw}
   .notebook header button{width:4.2cqw;height:4.2cqw;font-size:2.8cqw}
   .notes-copy p{font-size:1.85cqw;line-height:1.62}
+  .notes-copy .byline p{font-size:1.76cqw;line-height:1.45}
+  .notes-copy .byline+.byline{margin-top:.85cqw}
   .notebook nav small,.notebook footer span{font-size:1.6cqw}
   .hud p,.murmur,.interact{font-size:1.75cqw}
   .hud .purpose,.ribbon{font-size:1.42cqw}
@@ -305,7 +307,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   outline:1px dashed currentColor;outline-offset:.2cqw;border-radius:50%;font:bold .7cqw Georgia;letter-spacing:.08em}
 .postmark i{font:1.5cqw/1.2 Georgia}
 .album nav{height:11.35cqw;justify-content:space-between}
-.album [data-page]{width:11.5cqw;position:relative;box-shadow:0 .2cqw .3cqw #0d0d18;outline:.1cqw solid #bea58299}
+.album [data-page]{width:9.8cqw;position:relative;box-shadow:0 .2cqw .3cqw #0d0d18;outline:.1cqw solid #bea58299}
 .album [data-page] b{position:absolute;bottom:0;left:0;color:#ffe7c3;background:#141525e6;font:bold 1cqw Georgia;padding:.15cqw .45cqw}
 .album [data-page][aria-current=true]{outline:.22cqw solid var(--gold);outline-offset:.28cqw}
 .album [data-page][aria-current=true]:before{content:'';position:absolute;left:calc(50% - .52cqw);top:-1.6cqw;border:.52cqw solid transparent;border-top-color:var(--gold)}

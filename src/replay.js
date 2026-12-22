@@ -3,8 +3,9 @@ import { initial, readCheckpoint } from './game.js';
 
 // Re-enter the actual scripted sequence. Old albums only have ending IDs.
 export function replayStart(id, seizedSave) {
-  if(id==='original'||id==='grace'){
-    const results=id==='grace'?Object.fromEntries(Object.keys(routes).map(key=>[key,'peace'])):{};
+  if(['original','grace','dawn'].includes(id)){
+    const results=id==='original'?{}:Object.fromEntries(Object.keys(routes).map(key=>[key,'peace']));
+    if(id==='dawn')results.diner='pass';
     return {...initial(7),stage:'arrest',results,secrets:['tomorrow']};
   }
   if(id==='trade')return {...initial(7),stage:'task',side:'fix',found:['pit','wheel']};

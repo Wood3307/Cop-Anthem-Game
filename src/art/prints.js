@@ -357,7 +357,79 @@ function night(p){
   p.lamp(52,180,101);p.lamp(268,180,101);p.snow();
 }
 
-const images={original:prison,job:meeting,rich:hotel,seized:ticket,trade:tracks,grace:breakfast};
+// A view from the threshold. The jamb is at x=191, just within arm's reach.
+function storefront(p){
+  const {box,oval,path,poly,wash,glow,rand}=p;
+  wash(0,122,['#546d97','#e4837d','#ffd086','#ffebaf']);
+  for(let i=0;i<32;i++)box('#fff1bc45',rand(154),rand(71),rand(41)+8);
+  oval(cream,94,49,21);
+  skyline(p,117,true);
+  wash(117,63,['#f4b178','#ab6573','#523958']);
+  for(let y=120;y<181;y+=Math.floor((y-110)/4)+2){
+    box('#52324d90',0,y,320);box('#ffc47f86',0,y+1,320);
+  }
+  for(let i=0;i<138;i++)box('#ffe3a26b',rand(178),117+rand(62),rand(18)+2);
+  for(const x of [20,64,104,145])path('#55374c',[93,117,x*3-175,180]);
+  branch(p,4,141,-1.39,56,10);
+  p.lamp(40,139,74);
+  glow('#ffbd6377',96,62,86);
+  for(let i=0;i<5;i++){
+    const x=57+rand(78),y=10+rand(24);
+    path('#815064',[x-3,y-1,x,y+1,x+3,y-1]);
+  }
+  // Brickwork, shop entrance and the morning delivery.
+  box('#7a3540',154,0,166,122);
+  for(let y=0;y<120;y+=8)for(let x=155;x<320;x+=19)
+    box(rand(2)?'#ae5441':'#b75e43',x+(y%16?0:6),y,18,7);
+  box(shadow,154,107,166,13);box('#ec9c58',154,107,166,2);
+  for(const x of [152,161,188,260,303]){
+    box(shadow,x,0,12,125);box('#934637',x+2,0,7,120);
+    box('#ffb75b',x+2,0,2,120);box('#582a32',x-1,112,14,14);
+  }
+  box(ink,199,20,61,103);box('#46263a',202,24,55,95);
+  for(let i=0;i<4;i++){
+    box('#271a2c',206,45+17*i,50,4);
+    for(let j=0;j<4;j++)box('#8c4d40',207+13*j,36+17*i,10,9);
+  }
+  box('#ffb24f',210,31,41,2);glow('#f58a465a',222,60,48);
+  box(shadow,177,4,103,27);box('#daa059',179,6,99,23);box('#482636',181,8,95,19);
+  p.text('FURS',228,10,3,cream);
+  for(const x of [192,264])p.star(x,17,5,amber);
+  box('#361f34',174,121,146,10);box('#df9160',174,121,146,3);
+  poly('#ffbf6c73',[201,124,249,124,203,180,105,180]);
+  for(const [x,y] of [[264,104],[283,126],[273,79]]){
+    box(shadow,x,y,40,26);box('#a65539',x+2,y+2,36,22);
+    for(let j=0;j<3;j++)box('#dc894a',x+2,y+3+j*7,36);
+    path('#69403a',[x+3,y+3,x+34,y+21],3);
+    for(const dx of [4,32])box('#432935',x+dx,y,3,26);
+  }
+  p.actor('merchant',231,118,2.4,'left');
+  oval('#36233b8a',149,132,31,4);
+}
+
+function knock(p,reach,lower=0){
+  const hand=[(8+reach*3)*(1-lower),-18+10*lower];
+  p.actor('soapy',160,130,2.6,'right',0,lower===1?null:{hand});
+  p.glow('#ffb05044',137,76,50);
+}
+
+// Reuse the postcard scenery for the last two lines. Only the arm moves.
+let shop;
+export function drawDawn(c,age,still){
+  if(!shop){
+    shop=document.createElement('canvas');
+    shop.width=320;shop.height=180;
+    storefront(tools(shop.getContext('2d')));
+  }
+  c.imageSmoothingEnabled=false;
+  c.scale(1.5,1.5);
+  c.drawImage(shop,0,0);
+  const reach=still?1:age<.86?Math.sin(age*Math.PI/.43)**2:0;
+  knock(tools(c),reach,still?0:Math.min(1,Math.max(0,(age-.86)/.42)));
+}
+function dawn(p){storefront(p);knock(p,1);}
+
+const images={original:prison,job:meeting,rich:hotel,seized:ticket,trade:tracks,grace:breakfast,dawn};
 export function drawPrint(c,id){
   c.save();
   c.imageSmoothingEnabled=false;

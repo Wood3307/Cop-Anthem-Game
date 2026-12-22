@@ -8,7 +8,7 @@ const notes={
   original:{
     place:'布莱克韦尔岛', time:'入冬的第一场雪', alt:'铁窗外的夜航船，窗台上的旧帽子和红围巾',
     hint:'教堂里漏出几声琴音。苏比想要的那间暖屋子，谁会替他安排？',
-    steps:['在街上留下违法记录，或错过洗碗换餐、帮忙还伞中的任意一件事。','沿主线走到老教堂，听完赞美诗。','写完手记，跟随警察走进治安法庭。']
+    steps:['砸窗、逃单、纠缠路人、闹事或偷伞，任意一项都会留下违法记录。','沿主线走到老教堂，听完赞美诗。','写完手记，跟随警察走进治安法庭。']
   },
   job:{
     place:'市政厅', time:'来年冬天，下午五点', alt:'夕阳下，小男孩在市政厅的台阶前等信差苏比下班',
@@ -34,6 +34,11 @@ const notes={
     place:'街角小饭馆', time:'清晨六点，开门营业', alt:'窗前新煎的松饼和热气腾腾的杯子',
     hint:'有人记得是谁洗净了那摞盘子。也有人记得，那把黑伞是怎么回到主人手里的。',
     steps:['整晚守法。在小饭馆选「洗碗换一顿晚餐」。','到雪茄店，选「帮忙寻找失主」。','在老教堂听完赞美诗，写完手记。']
+  },
+  dawn:{
+    place:'皮货行门前',time:'次日清晨',alt:'晨光里的皮货行，苏比站在店门口敲门',
+    hint:'没有人替苏比安排明天。他还记得，从前有位老板问过他，会不会赶车。',
+    steps:['整晚不留下违法记录。','在饭馆选「不进饭馆，沿街走」，或在雪茄店选「不碰伞，继续走」。选一处或两处都行。','到老教堂听完赞美诗，写下明早的打算。']
   }
 };
 const number=i=>String(i+1).padStart(2,'0');
@@ -112,7 +117,7 @@ export function mountAlbum(panel,seen,preferred){
   return key=>{
     if(root.classList.contains('enlarged')){
       if(['escape','enter',' ','e'].includes(key))zoom();
-    }else if(key==='arrowleft'||key==='arrowright'||/^[1-6]$/.test(key)){
+    }else if(key==='arrowleft'||key==='arrowright'||(/^[1-9]$/.test(key)&&Number(key)<=ids.length)){
       show(key==='arrowleft'?current-1:key==='arrowright'?current+1:Number(key)-1);
       root.closest('#game').focus({preventScroll:true});
     }
