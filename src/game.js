@@ -1,4 +1,5 @@
 import { chapters, attempts } from './story.js';
+import { routes, peaceful, kind, kindEnding, routeLines, churchLines, offer, noteFor } from './routes.js';
 import { canRepair, openShop, readSide, enterSide, useSide, sidePoints, sideTargets } from './detour.js';
 import { corners, detailLines, metrics, readNight, spotIds, umbrellaClue, yaleClue } from './night.js';
 
@@ -20,9 +21,9 @@ export function readCheckpoint(raw) {
     const id = chapters[chapter].id;
     const stages = id === 'court' ? ['entry', 'end'] :
       ['entry', 'task', 'bridge', 'after', ...(id === 'church' ? ['decision','crossed','written','hope','arrest'] : ['exit'])];
-    if (!stages.includes(stage)) return null;
     const state={ chapter, stage, heard: [...new Set(heard.filter(i => Number.isInteger(i) && i >= 0 && i <= chapter))],
       ...readNight(data, chapter) };
+    if(!stages.includes(stage) && !(stage==='end'&&kindEnding(state)))return null;
     const side=readSide(state,data.side);
     if(side)state.side=side;
     return state;
@@ -41,21 +42,21 @@ export class Game {
   get done() { return this.visiting || ['exit','decision','hope','arrest','end'].includes(this.state.stage); }
   get records() {
     const n = this.state.chapter + Number(this.state.stage === 'exit');
-    return attempts.filter(a => chapters.indexOf(a) < n);
+    return attempts.filter(a => chapters.indexOf(a) < n).map(a=>({...a,record:noteFor(this.state,a)}));
   }
   get goal() {
     if (this.visiting) return '回到' + this.chapter.place + '，接着往下走';
     if (this.state.stage === 'exit') return this.room.exit;
-    return this.room.goal || this.room.title;
+    return routes[this.room.id]?.action || this.room.goal || this.room.title;
   }
   get targets() {
     if (this.mode !== 'walk') return [];
     if(this.state.side)return sideTargets(this.state);
     const t = [];
     if (this.done) t.push(['exit', this.visiting ? '前往' + chapters[this.location + 1].place : this.room.exit]);
-    else t.push(['main', this.room.action]);
+    else t.push(['main', routes[this.room.id]?.action||this.room.action]);
     if (this.location) t.push(['back', '返回' + chapters[this.location-1].place]);
-    if (this.room.npc && !(this.done && this.room.id === 'window')) t.push(['npc', this.room.npc[1]]);
+    if (this.room.npc && !(this.done && this.room.id === 'window'&&!kind(this.state,'window'))) t.push(['npc', this.room.npc[1]]);
     for(const [i,[,name]] of corners[this.room.id].entries()) t.push([spotIds[i], '细看'+name]);
     if(!this.visiting && openShop(this.state))t.push(['lottery','彩票店']);
     if(!this.visiting && canRepair(this.state))t.push(['cart','帮车夫']);
@@ -146,6 +147,8 @@ export class Game {
     if (cue) {
       this.cue = cue;
       if (cue === 'arrest') this.effects.music('silent');
+      if(cue==='answer'||cue==='busker')this.effects.music('church');
+      if(cue==='morning')this.effects.sound('door');
       if (['glass','wind','fall','note','door','coin','bell','discard'].includes(cue))
         this.effects.sound(cue === 'discard' ? 'fall' : cue === 'wind' ? 'step' : cue);
     }
@@ -164,7 +167,7 @@ export class Game {
       this.talk(detailLines(this,spot),()=>{
         const found = this.state.found ??= [];
         if(!found.includes(spot[0]))found.push(spot[0]);
-        if(spot[0]==='duck'&&this.done)this.award('duck');
+        if(spot[0]==='duck'&&this.done&&!kind(this.state,'restaurant'))this.award('duck');
         this.walk(this.state.stage);
       });
       return true;
@@ -180,14 +183,18 @@ export class Game {
     }
     if (target === 'npc') {
       this.player.dir = this.player.x < point.npc.x ? 'right' : 'left';
-      this.talk(this.room.npc[2], () => {
+      const reply=kind(this.state,this.room.id)&&routes[this.room.id]?.reply;
+      this.talk(reply?[reply]:this.room.npc[2], () => {
         if (!this.state.heard.includes(this.location)) this.state.heard.push(this.location);
         this.walk(this.state.stage);
       });
     }
     if (target === 'main') {
       Object.assign(this.player, { x: 277, y: 172, dir: 'right' });
-      this.talk(this.room.before, () => this.launch());
+      if(routes[this.room.id]){
+        this.mode='route';
+        this.effects.update();
+      }else this.talk(this.room.before, () => this.launch());
     }
     return true;
   }
@@ -195,24 +202,36 @@ export class Game {
     const secrets = this.state.secrets ??= [];
     if(!secrets.includes(key))secrets.push(key);
   }
+  chooseRoute(index) {
+    if(this.mode!=='route')return;
+    const {id,before}=this.room,r=routes[id];
+    if(index===0)return this.talk(before,()=>this.launch());
+    if(index===1&&r.before)return this.talk(r.before,()=>this.launch('wash'));
+    if(index!==1&&!(index===2&&r.pass))return;
+    (this.state.results??={})[id]=index===2?'pass':'peace';
+    this.after(false);
+  }
   finishActivity(skipped,result) {
     if(this.mode!=='mini'&&this.mode!=='error')return;
     if(this.state.stage==='after')return this.after(false);
     const id=this.room.id;
     const metric=result?.[metrics[id][0]];
     const results = this.state.results ??= {};
-    results[id]=skipped?'skip':Number.isSafeInteger(metric)&&metric>=0?metric:'done';
-    this.after(skipped);
+    const wash=this.variant==='wash';
+    results[id]=wash?'peace':skipped?'skip':Number.isSafeInteger(metric)&&metric>=0?metric:'done';
+    this.after(skipped&&!wash);
   }
   cancelActivity() {
     if(this.mode!=='mini')return;
     if(this.state.stage==='after')this.after(false);
     else this.walk();
   }
-  launch() {
+  launch(variant) {
+    this.variant=variant;
     this.mode = 'mini';
     this.effects.update();
     this.effects.play(this.room.id, {
+      variant,
       // The glass is already broken during the slow-motion aftermath.
       // Escape or reloading here must not turn the ticket into a clean win.
       onImpact: shots=>{
@@ -228,8 +247,10 @@ export class Game {
     this.checkpoint(bridge ? 'bridge' : 'after');
     const { after, id } = this.room;
     if (bridge) return this.talk(this.room.bridge, () => this.after(false));
-    const yale=id==='theater'&&this.state.heard.includes(0);
-    this.talk(yale?[...after,yaleClue]:after, () => {
+    const alt=peaceful(this.state,id);
+    const yale=id==='theater'&&!alt&&this.state.heard.includes(0);
+    const lines=alt?routeLines(this.state,this.room):id==='church'?churchLines(this.state,after):after;
+    this.talk(yale?[...lines,yaleClue]:lines, () => {
       if(yale)this.award('yale');
       if (id === 'church') return this.decide();
       if (id === 'theater'||id==='umbrella') this.effects.music('homeward');
@@ -267,14 +288,16 @@ export class Game {
     // The officer interrupts him at the fence, before he takes another step.
     Object.assign(this.player, { x: 277, y: 172, dir: 'up', step: 0 });
     this.checkpoint('arrest');
-    this.talk(this.room.arrest, () => this.court());
+    if(kindEnding(this.state)){
+      this.talk([...this.room.arrest.slice(0,4),...offer],()=>this.end());
+    }else this.talk(this.room.arrest, () => this.court());
   }
   court() {
     this.state.chapter++;
     this.checkpoint('entry'); this.enter(this.state.chapter);
   }
   end() {
-    this.checkpoint('end'); this.mode = 'end'; this.cue = '';
+    this.checkpoint('end'); this.mode = 'end'; this.cue = kindEnding(this.state)?'morning':'';
     this.effects.update();
   }
 }

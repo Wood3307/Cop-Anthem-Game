@@ -1,5 +1,6 @@
-import { chapters, playable } from './story.js';
+import { chapters, arcadeRooms } from './story.js';
 import { point } from './game.js';
+import { routes, peaceful, kind, noteFor } from './routes.js';
 import { endings, sidePlace, sidePoints, lead, choices, openShop } from './detour.js';
 import { portraitFor } from './art/portrait.js';
 import { benchArea } from './art/spring.js';
@@ -53,7 +54,7 @@ export function hud(game) {
     if(spotIds.includes(id)){
       const [key]=corners[game.room.id][spotIds.indexOf(id)];
       const seen=game.state.found?.includes(key);
-      const duck=key==='duck'&&game.done&&!game.state.secrets?.includes('duck');
+      const duck=key==='duck'&&game.done&&!kind(game.state,'restaurant')&&!game.state.secrets?.includes('duck');
       return `<button class="glint ${seen&&!duck?'seen':''}" data-go="${id}" title="${label}" aria-label="${label}"
         style="left:${x/4.8}%;top:${(y-12)/2.7}%"><i></i></button>`;
     }
@@ -61,13 +62,13 @@ export function hud(game) {
     return `<button class="mark ${gate?'gate':id==='npc'?'side':''}" data-go="${id}" title="${label}" aria-label="${label}" style="left:${x/4.8}%;top:${(y-(gate?0:8))/2.7}%"><i>${sign}</i></button>`;
   }).join('');
   const planned=game.state.chapter>0||game.done;
-  const thoughts=['这张长椅，今晚上可真不肯留客。','坐下以后，谁还看得见我的鞋呢？','这回他总该跑过来了吧。','我只想要张能睡到早晨的床。','他分明看见我了。','怎么，连犯个错也这么难？','走慢点。别又只剩我一个人。','这句琴声，我会哼。'];
+  const thoughts=['这张长椅，今晚上可真不肯留客。','坐下以后，谁还看得见我的鞋呢？','这块石头，倒是正合手。','也许我有别的办法付账。','该怎么开口呢？','这阵琴声，倒有几分耳熟。','这把伞到底是谁的？','这句琴声，我会哼。'];
   if(side)return `<section class="hud"><b>${sidePlace(game)}</b><time>支线</time>
     <p>${side==='shop'?'五分一张，九点停售':'送男孩回家，找两盏灯下的蓝门'}</p></section>
     <nav class="hudnav">${side==='shop'?shortcut('street','返回街区',''):''}${shortcut('pause','菜单','Esc')}</nav>
     ${icons}<div id="hint"></div>`;
   return `<section class="hud"><b>${game.room.place}</b><time>${game.chapter.time}</time><p>${game.goal}</p>
-    ${planned?`<div class="purpose">${oldGoal}</div>`:''}</section>
+    ${planned?`<div class="purpose">${changed(game.state)?'天越来越冷了，得找个地方过冬。':oldGoal}</div>`:''}</section>
     <nav class="hudnav">${shortcut('map','地图','M')}${shortcut('journal','手记','J')}${shortcut('bag','随身物品','I')}${shortcut('pause','菜单','Esc')}</nav>
     ${icons}
     ${!game.done?`<aside class="murmur">${game.location===2&&lead(game.state)||thoughts[game.location]}</aside>`:''}
@@ -83,8 +84,8 @@ export function showLine(host, game) {
   const [speaker]=game.line;
   const who=portraitFor(game);
   const memory=['memory','merchant','friends'].includes(game.cue);
-  const name=speaker || (memory?'往事':sidePlace(game));
-  const where=game.room.id==='court'?game.room.time+'，'+game.room.place:
+  const name=speaker || (memory?'往事':game.cue==='morning'?'街角小饭馆':sidePlace(game));
+  const where=game.cue==='morning'?'第二天清晨':game.room.id==='court'?game.room.time+'，'+game.room.place:
     memory?'回忆':speaker?sidePlace(game):game.room.time;
   host.innerHTML=`<div class="talk-area" data-do="next" role="button" tabindex="0" aria-label="继续">
     <article class="talk" aria-live="polite">
@@ -137,6 +138,26 @@ export function failed() {
   return '<div class="veil">'+panel('小游戏未能启动',`<p>可以重新加载，也可以跳过这一关，继续看故事。</p><div class="actions">${btn('retry','重试')}${btn('skip','跳过这一关',true)}</div>`,'',false)+'</div>';
 }
 
+const changed=s=>s&&Object.keys(routes).some(id=>peaceful(s,id));
+
+export function routeChoice(g){
+  const r=routes[g.room.id];
+  return `<section class="crossroads paths" aria-label="选择接下来的行动">
+    <h2>${r.title}</h2><p>${r.prompt}</p>
+    <div class="actions">${[r.original,r.peaceful,r.pass].filter(Boolean).map((label,i)=>
+      btn('route'+i,'<kbd>'+(i+1)+'</kbd> '+label)).join('')}</div>
+    <button class="rethink" data-do="rethink">再想想　Esc</button>
+    <small>选择后继续剧情　·　小游戏里的「仅跳过操作」仍会执行所选行动</small>
+  </section>`;
+}
+
+export function graceEnding(unlocked){
+  const [kind,title,copy]=endings.grace;
+  return `<section class="branch-end"><article><small>✦　${kind}　✦</small><h2>${title}</h2>
+    <p>${copy}</p><div class="actions">${btn('review','回看这一夜',true)}${btn('collection','结局图鉴')}
+    ${unlocked?btn('arcade','小游戏选关'):''}${btn('home','返回标题')}</div></article></section>`;
+}
+
 export function crossroads(g){
   const [title,note,options]=choices[g.question];
   return `<section class="crossroads"><h2>${title}</h2><p>${note}</p>
@@ -150,14 +171,14 @@ export function epilogue(g){
 }
 
 export function collection(seen){
-  const hints=['听完教堂的赞美诗，翻到手记的最后一页。','排队的人都在看售票窗。有人在看别处吗？','先去找五分钱，再考虑要不要捡起石头。','一张彩票能把刚刚发生的事一笔勾销吗？','雪茄店旁有人招工。教堂外的车辙有什么不对？'];
+  const hints=['听完教堂的赞美诗，翻到手记的最后一页。','排队的人都在看售票窗。有人在看别处吗？','带着五分钱和一份清白的记录去兑奖。','一张彩票能把刚刚发生的事一笔勾销吗？','雪茄店旁有人招工。教堂外的车辙有什么不对？','整晚别惹麻烦。小饭馆的盘子、雪茄店的黑伞，有人记得你的好意。'];
   return panel('结局图鉴　'+seen.size+' / '+hints.length,`<div class="entries">${Object.entries(endings).map(([key,[kind,title,copy]],i)=>
     seen.has(key)?`<article><h3>${kind}　·　${title}</h3><p>${copy}</p></article>`:
     `<article class="locked"><h3>0${i+1}　尚未解锁</h3><p>${hints[i]}</p></article>`).join('')}</div>
     <div class="actions">${btn('close','返回',true)}</div>`);
 }
 export function replayResult(room,result,error=false) {
-  const [field,unit]=metrics[room.id];
+  const [field,unit]=room.variant==='wash'?['washed','只盘子洗净']:metrics[room.id];
   const score=result?.[field];
   const line=error?'小游戏未能启动。':Number.isSafeInteger(score)?'本次成绩　'+score+' '+unit:'本次挑战完成。';
   return panel(room.game,`<p>${line}</p><div class="actions">${btn('again',error?'重试':'再玩一次',true)}${btn('arcade','返回选关')}</div>`,'',false);
@@ -169,12 +190,12 @@ export function overlay(type,g,saveProblem=false,preview=false) {
     case 'classroom':
       return panel('课堂演示',`<p>按 1–9 选场，P 切换场景。演示不会写入存档，返回标题即可退出。</p>
         <div class="route">${chapters.map((room,i)=>`<button data-scene="${i}"><small>${names[i]}</small>${room.place}</button>`).join('')}</div>
-        <div class="actions">${btn('reel','精彩片段连播')}${btn('sideDemo','彩票店支线')}${btn('final','直达结局',true)}${btn('preview','第二年春天')}</div>`,'spread');
+        <div class="actions">${btn('reel','片段连播')}${btn('sideDemo','彩票店支线')}${btn('final','原著结局',true)}${btn('graceDemo','善意结局')}${btn('preview','第二年春天')}</div>`,'spread');
     case 'arcade':
       return panel('小游戏选关',`<p>任选一关重玩。这里的成绩不会改动主线手记和存档。</p>
-        <div class="route arcade">${playable.map((room,i)=>
-          `<button data-play="${room.id}"><small>0${i+1}　${room.place}</small>${room.game}</button>`).join('')}</div>
-        <p class="hint">按数字键 1 至 8 选关　 ·　 Esc 返回</p>`,'spread');
+        <div class="route arcade">${arcadeRooms.map((room,i)=>
+          `<button data-play="${room.variant||room.id}"><small>0${i+1}　${room.place}</small>${room.game}</button>`).join('')}</div>
+        <p class="hint">按数字键 1 至 9 选关　 ·　 Esc 返回</p>`,'spread');
     case 'finale':
       return panel('夜已经深了',`<p>铁栏杆那边，教堂里传来了琴声。</p>
         ${openShop(g.state)?'<p>九点的钟声一响，金星彩票店也要关窗了。</p>':''}
@@ -205,7 +226,7 @@ export function overlay(type,g,saveProblem=false,preview=false) {
       return panel('纽约街区',`<p>${g.goal}</p><div class="route">${cells}</div><p class="hint">${lead(g.state)||'点击去过的地方，就能回去看看。'}</p>`);
     }
     case 'journal': {
-      const task=g.mode==='end'?'那天晚上，苏比一共试了六回。':
+      const task=changed(g.state)?'天冷了，得给自己找个去处。':g.mode==='end'?'那天晚上，苏比一共试了六回。':
         g.state.chapter===0&&!g.done?'天气一天比一天冷，得找个地方过冬了。':
         oldGoal;
       const items=g.records.map(v=>`<article><h3>${v.place}</h3><p>${v.record}</p></article>`);
@@ -237,10 +258,11 @@ export function overlay(type,g,saveProblem=false,preview=false) {
       const {found=[],heard,results={}}=g.state;
       const rows=chapters.filter(v=>v.game).map(v=>{
         const result=results[v.id];
-        const status=result==null?'未记录':result==='skip'?'跳过':result==='done'?'完成':result+' '+metrics[v.id][1];
-        return `<article><h3>${v.place}<small>${v.game}　${status}</small></h3><p>${v.record|| (v.id==='park'?'昨夜的报纸，挡不住今晚的风。':'铁栏杆很凉。我想起家里的玫瑰。')}</p></article>`;
+        const status=result==null?'未记录':result==='skip'?'跳过操作':result==='done'?'完成':result+' '+metrics[v.id][1];
+        const label=peaceful(g.state,v.id)?(kind(g.state,v.id)?routes[v.id].peaceful:routes[v.id].pass):v.game+'　'+status;
+        return `<article><h3>${v.place}<small>${label}</small></h3><p>${noteFor(g.state,v)|| (v.id==='park'?'昨夜的报纸，挡不住今晚的风。':'铁栏杆很凉。我想起家里的玫瑰。')}</p></article>`;
       });
-      return panel('这一夜的纽约',`<p>六次尝试　 交谈过的路人 ${heard.length} 位　 街角见闻 ${found.length} / ${allDetails.length}　 成就 ${achievements(g.state).length} / ${badgeCount}</p>
+      return panel('这一夜的纽约',`<p>六次选择　 交谈过的路人 ${heard.length} 位　 街角见闻 ${found.length} / ${allDetails.length}　 成就 ${achievements(g.state).length} / ${badgeCount}</p>
         <div class="entries review">${rows.join('')}</div>
         <div class="actions">${btn('journal','翻看手记')}${btn('details','街角见闻')}${btn('awards','隐藏成就')}</div>`,'spread');
     }

@@ -21,13 +21,14 @@ const styles = `
 
 export const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
-export function stage({ id, root, signal, skip, cancel }, goal, content, css = '') {
+export function stage({ id, root, signal, skip, cancel }, goal, content, css = '', title) {
   const chapter = chapters.find(c => c.id === id);
+  const name=title||chapter.game;
   root.innerHTML = `<style>${styles}${css}</style>
-    <section class="episode" tabindex="-1" aria-label="${chapter.game}">
+    <section class="episode" tabindex="-1" aria-label="${name}">
       <canvas class="playfield" width="480" height="270" aria-label="${goal}"></canvas>
-      <section class="hud"><b>${chapter.game}</b><time>${chapter.place}</time><p>${goal}</p></section>
-      <nav class="hudnav"><button class="leave">返回<small>Esc</small></button><button class="pass">跳过<small>›</small></button></nav>
+      <section class="hud"><b>${name}</b><time>${chapter.place}</time><p>${goal}</p></section>
+      <nav class="hudnav"><button class="leave">返回<small>Esc</small></button><button class="pass">仅跳过操作<small>›</small></button></nav>
       ${content}
     </section>`;
   const find = selector => root.querySelector(selector);

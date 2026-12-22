@@ -1,3 +1,6 @@
+import { charges } from './routes.js';
+export { charges };
+
 // Side streets keep the main chapter and stage intact so leaving the shop,
 // loading a save, or revisiting a clue cannot undo an earlier action.
 export const endings={
@@ -6,6 +9,7 @@ export const endings={
   rich:['富豪结局','五分换五万','苏比买下了一家小旅馆。最冷的那几晚，门房总按吩咐，给没带行李的客人留两间空房。'],
   seized:['落网结局','差一个签名','奖金栏里，五万元整。领取人一栏，空白。倒是警察的登记簿上，苏比的名字写得清清楚楚。'],
   trade:['手艺人结局','直了的车辙','第二天早晨，雪地上多了两道笔直的车辙。苏比坐在车夫旁边，手里提着自己的工具箱。'],
+  grace:['善意结局','从未走远','这回，苏比有了一个非得早起的理由。小饭馆的门，清晨六点开。'],
 };
 
 export const sidePoints={
@@ -19,11 +23,6 @@ export function sidePlace(g) {
   if(['repair','fix','trade'].includes(g.state.side))return '教堂外的货车';
   if(g.state.side==='escort'||g.state.side==='late'&&g.cue==='door')return '榆树街';
   return '金星彩票店';
-}
-
-export function charges(state) {
-  const actions=['砸坏帽店橱窗','吃饭拒付账款','在街头纠缠路人','在剧院门口闹事','拿走黑绸伞'];
-  return actions.slice(0,Math.max(0,state.chapter+Number(state.stage==='exit')-2));
 }
 
 export function openShop(s) {
@@ -47,7 +46,7 @@ export function lead(s={}) {
   if(coin&&news)return '五分硬币和晚报都在。到了第六大道，先找金星彩票店。';
   if(news)return '彩票五分一张。麦迪逊广场的喷泉边好像有什么在发亮。';
   if(coin)return '五分能买什么？百老汇西餐厅门口，地毯下露出一角晚报。';
-  if(s.chapter===2)return '扔石头之前，或许该回头看看广场的喷泉和西餐厅的地毯。';
+  if(s.chapter===2)return '广场的喷泉和西餐厅的地毯，也许值得回去看看。';
   return '';
 }
 

@@ -24,6 +24,7 @@ function play(state=atWindow){
     Object.assign(game.player,point[id]);
     assert.equal(game.nearest?.[0],id);
     assert.ok(game.interact());
+    if(game.mode==='route')game.chooseRoute(0);
     return read();
   }
   function buy(){

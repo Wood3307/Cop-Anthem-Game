@@ -8,6 +8,9 @@ import { camera, traffic } from './art/direction.js';
 import { drawReveal } from './minigames/restaurant/mirror.js';
 import { drawCart, drawDetour } from './art/detour.js';
 import { canRepair } from './detour.js';
+import { kind, peaceful } from './routes.js';
+import { drawMeal, violin } from './art/kindness.js';
+import { stone } from './minigames/window.js';
 
 function person(ctx, role, x, y, scale, dir, t) {
   ctx.save();
@@ -54,9 +57,10 @@ function drawScene(ctx,game,t,age,destination,zoom,still,lineAge) {
   const { room, cue, mode, player: p } = game;
   if (['memory','friends','merchant'].includes(cue)) return flashback(ctx,cue,t);
   const id = room.id;
+  if(['morning','kitchen','supper'].includes(cue))return drawMeal(ctx,still?0:t,cue,mode==='end');
   if(id==='restaurant' && mode==='talk' && game.lines===room.after && !game.index)
     return drawReveal(ctx,t,still?1:.94+.06*Math.min(1,lineAge/1.3));
-  if (id === 'diner' && mode === 'talk' && !['fall','cop','away'].includes(cue) &&
+  if (id === 'diner' && mode === 'talk' && !peaceful(game.state,id) && !['fall','cop','away'].includes(cue) &&
       (game.lines === room.before || ['bridge','after'].includes(game.state.stage))) {
     drawDining(ctx,t,game.lines !== room.before);
     person(ctx,'soapy',186,176,2,'right',t);
@@ -64,8 +68,8 @@ function drawScene(ctx,game,t,age,destination,zoom,still,lineAge) {
     return;
   }
   const title = mode === 'title';
-  const broken = game.done || cue === 'shatter' || cue === 'glass' || id === 'window' && game.state.stage === 'after';
-  const taken = game.done || ['take','away','discard'].includes(cue);
+  const broken = !kind(game.state,'window')&&(game.done || cue === 'shatter' || cue === 'glass' || id === 'window' && game.state.stage === 'after');
+  const taken = game.done&&game.state.results?.umbrella!=='pass' || ['take','away','discard','returned'].includes(cue);
   const walk = 1 + Math.floor(t * 9)%2;
   ctx.save();
   if(zoom>2.5)ctx.filter='blur('+Math.min(2,(zoom-2.5)*1.3)+'px)';
@@ -95,6 +99,14 @@ function drawScene(ctx,game,t,age,destination,zoom,still,lineAge) {
     return;
   }
   const night=game.state.chapter||0;
+  if(id==='window'&&mode==='route')stone(ctx,290,173);
+  if(cue==='reflection'){
+    ctx.save();ctx.globalAlpha=.24;
+    stone(ctx,282,115);
+    drawActor(ctx,'soapy',293,129,'left',0,t,false,{hand:[10,-13],noShadow:true});
+    ctx.restore();
+    stone(ctx,288,158);
+  }
   if(id==='church'&&mode==='walk'&&canRepair(game.state))drawCart(ctx);
   const frozen=still||cue==='arrest';
   if(mode==='walk'&&!frozen&&!['park','church'].includes(id))traffic(ctx,t,id);
@@ -107,7 +119,7 @@ function drawScene(ctx,game,t,age,destination,zoom,still,lineAge) {
   }
   const people=[];
   const add=(role,x,y,dir='down',step=0,pose=null)=>people.push({role,x,y,dir,step,pose});
-  if (room.npc && !(id==='window' && (game.done || cue === 'run' || cue === 'chase'))) {
+  if (room.npc && !(id==='window' && (game.done&&!kind(game.state,id) || cue === 'run' || cue === 'chase'))) {
     add(room.npc[0],132,185,p.x>132?'right':'left');
   }
   if (!['church','park'].includes(id) && mode==='walk') {
@@ -137,7 +149,11 @@ function drawScene(ctx,game,t,age,destination,zoom,still,lineAge) {
     add('cop',323+age*113,174,'right',walk);
   }
   if (id==='diner' && cue==='away') add('cop',323+age*80,174,'right',walk);
-  if(mode==='talk'&&game.lines===room.arrest&&!game.index) {
+  if(cue==='returned')add('mother',337,175,'left',0,{hand:[10,-15]});
+  if(cue==='busker'||id==='theater'&&['route','walk'].includes(mode)){
+    add('friend',246,173,'right',0,{hand:[6,-14],violin:true});
+  }
+  if(mode==='talk'&&game.state.stage==='arrest'&&!game.index) {
     const approach=still?1:Math.min(1,lineAge/1.05);
     add('cop',p.x+12+Math.round((1-approach)*49),p.y,'left',approach<1?walk:0);
   }
@@ -158,18 +174,21 @@ function drawScene(ctx,game,t,age,destination,zoom,still,lineAge) {
     const release=still?1:Math.max(0,Math.min(1,(age-.52)*3));
     add(room.actor,pushedX+13,p.y,'left',shove<1?walk:0,
       release===1?null:{hand:[12-10*release,-14+6*release]});
-  } else add('soapy',p.x,p.y,cue==='arrest'?'right':p.dir,p.step);
+  } else add('soapy',p.x,p.y,cue==='busker'?'left':['arrest','offer','answer'].includes(cue)?'right':p.dir,p.step,cue==='reflection'?{hand:[10,-13]}:null);
   // Equal-depth gestures go last, so the reaching hand covers the sleeve.
   const reach=still?1:Math.min(1,age/.32);
   if (cue==='arm') add('lady',p.x+13,p.y,'left',0,{hand:[2+10*reach,-8-3*reach]});
   if (cue==='arrest') add('cop',p.x+12,p.y,'left',0,{hand:[2+10*reach,-8-7*reach]});
+  if (cue==='offer'||cue==='answer')add('cop',p.x+18,p.y,'left');
   people.sort((a,b)=>a.y-b.y);
   const cold=night>=2 && mode==='walk' && !p.step && p.dir!=='up' && t%4<1+night*.17;
   for(const a of people) {
     const shiver=cold&&a.role==='soapy';
     const shake=shiver&&night>=4?Math.round(Math.sin(t*31)):0;
     if(a.role==='soapy'&&cue==='take')carryUmbrella(ctx,a.x,a.y,'right',0,t);
+    else if(a.role==='mother'&&cue==='returned')carryUmbrella(ctx,a.x,a.y,'left',0,t,0,'mother');
     else drawActor(ctx,a.role,a.x+shake,a.y,a.dir,a.step,t,shiver,a.pose);
+    if(a.pose?.violin)violin(ctx,a.x,a.y,still?0:t);
     if(a.role==='soapy'&&mode==='walk')breath(ctx,p,t,night);
   }
   if (cue==='wind') {

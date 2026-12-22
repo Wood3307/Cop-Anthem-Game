@@ -25,6 +25,7 @@ function interact(game, id) {
   Object.assign(game.player, point[id]);
   assert.equal(game.nearest?.[0], id);
   assert.equal(game.interact(), true);
+  if(game.mode==='route')game.chooseRoute(0);
 }
 
 function dialogue(game) {

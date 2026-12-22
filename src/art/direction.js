@@ -2,6 +2,9 @@ import { drawCab } from '../minigames/cab.js';
 
 // Focal point, opening scale, closing scale, duration in seconds.
 const shots={
+  polite:[293,148,1.5,2.4,2.8],reflection:[288,127,1.2,2.2,3],
+  returned:[309,148,1.72,2.58,2.5],busker:[273,149,1.5,2.55,3.5],
+  offer:[285,151,3.6,2.5,2.6],answer:[285,149,2.5,1.48,3.3],
   wind:[288,149,1,1.55,1.6],turned:[290,151,2.5,1.48,2.4],
   shatter:[277,130,1.6,1.18,1],cop:[300,151,1.6,2.2,1.6],
   run:[343,147,1.35,1.35,1],chase:[310,152,1.4,1,1.6],
@@ -14,6 +17,7 @@ const shots={
 };
 
 export function camera(game,age,still=false) {
+  if(game.mode==='route')return {x:-248,y:-170,zoom:1.7};
   if(game.mode!=='talk')return null;
   const shot=shots[game.cue];
   if(!shot)return null;

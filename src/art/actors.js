@@ -253,7 +253,7 @@ export function drawActor(ctx, role, x, y, dir = 'down', step = 0, t = 0, cold =
 }
 
 // The cane, fist and tapping spark share one tip, in either direction.
-export function carryUmbrella(c,x,y,dir,step,t,lift=0) {
+export function carryUmbrella(c,x,y,dir,step,t,lift=0,role='soapy') {
   const sign=dir==='left'?-1:1;
   const tipX=x+sign*10,tipY=y-Math.round(lift);
   c.save();
@@ -270,6 +270,6 @@ export function carryUmbrella(c,x,y,dir,step,t,lift=0) {
   r(1,-11,1,7,'#837491');r(-3,-9,7,1,'#997983');
   r(-1,-1,3,2,actorGold);
   c.restore();
-  drawActor(c,'soapy',x,y,dir,step,t,false,{hand:[10,tipY-y-15]});
+  drawActor(c,role,x,y,dir,step,t,false,{hand:[10,tipY-y-15]});
   return [tipX,tipY];
 }

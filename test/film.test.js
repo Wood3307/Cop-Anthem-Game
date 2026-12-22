@@ -12,7 +12,8 @@ test('the cold open ends at dusk and gives each line time to read',()=>{
     if(alpha===1)lines.set(text,(lines.get(text)||0)+1);
     if(type==='title')assert.equal(text,'警察与赞美诗');
   }
-  assert.equal(lines.size,4);
+  assert.equal(lines.size,5);
+  assert.match([...lines.keys()][0],/要是/);
   for(const count of lines.values())assert.ok(count>=45);
   assert.match([...lines.keys()].at(-1),/麦迪逊广场/);
   assert.equal(credits(duration)[2],0);

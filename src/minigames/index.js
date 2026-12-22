@@ -2,6 +2,7 @@ import park from './park.js';
 import restaurant from './restaurant.js';
 import windowGame from './window.js';
 import diner from './diner.js';
+import wash from './diner/wash.js';
 import lady from './lady.js';
 import theater from './theater.js';
 import umbrella from './umbrella.js';
@@ -27,7 +28,7 @@ function runCleanup(cleanup) {
  * and its visibility. The game owns a fresh inner element on every mount.
  * @returns {() => void} Silent, idempotent disposal for navigation or Escape.
  */
-export function startMinigame(id, { root, sound, onComplete, onSkip, onCancel, onError, onImpact }) {
+export function startMinigame(id, { root, sound, onComplete, onSkip, onCancel, onError, onImpact, variant }) {
   const controller = new AbortController();
   let container, cleanup, pending;
   let mounting = false, finished = false;
@@ -60,7 +61,7 @@ export function startMinigame(id, { root, sound, onComplete, onSkip, onCancel, o
     fail(new Error(`未注册的小游戏：${id}`));
     return dispose;
   }
-  const mount = registry[id];
+  const mount = id==='diner'&&variant==='wash'?wash:registry[id];
   if (mount === null) {
     finish(onSkip);
     return dispose;

@@ -13,10 +13,11 @@ const fade=(t,a,b,d)=>ease((t-a)/d)*ease((b-t)/d);
 // The film runs on the same clock as the game. Never fire a missed cue
 // after a skip, and never rely on CSS animation events to enter the park.
 export function credits(t) {
+  if(t>=.2&&t<street)return ['line','「要是我砸了这块玻璃……」',fade(t,.2,street,.28)];
   if(t>=4.15 && t<smile)return ['line','「谁砸的？人呢？」',fade(t,4.15,smile,.26)];
   if(t>=6.92 && t<match)return ['line','苏比最怕的，是警察放他走。',fade(t,6.92,match,.38)];
   if(t>=12 && t<dusk)return ['title','警察与赞美诗',fade(t,12,dusk,.82)];
-  if(t>=dusk)return ['place','几小时前　·　麦迪逊广场',fade(t,dusk,duration,.46)];
+  if(t>=dusk)return ['place','傍晚　·　麦迪逊广场',fade(t,dusk,duration,.46)];
   return ['','',0];
 }
 

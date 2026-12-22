@@ -1,4 +1,5 @@
 import { playable } from './story.js';
+import { routes, kind, peaceful } from './routes.js';
 
 export const oldGoal = '想办法被警察逮捕，去岛上度过三个月。';
 export const newGoal = '明天一早，去皮货行找一份工作。';
@@ -99,6 +100,8 @@ export function readNight(raw, chapter) {
     for(const {id} of visible){
       const n=raw.results[id];
       if(n==='skip'||n==='done'||(Number.isSafeInteger(n)&&n>=0))extra.results[id]=n;
+      if((playable[chapter]?.id!==id||['after','exit'].includes(raw.stage)) &&
+         (n==='peace'&&routes[id] || n==='pass'&&routes[id]?.pass))extra.results[id]=n;
     }
   }
   return extra;
@@ -108,8 +111,8 @@ export function inventory(state) {
   const n=state.chapter+Number(state.stage==='exit');
   const items=[
     ['旧礼帽',n>5?'帽檐里还夹着一张剧院门票。奇怪，我分明是在外头演的。':'这顶旧礼帽，掸掸灰还能戴。'],
-    ['黑领带',n>4?'刚才为了搭话，我又把它扶正了一遍。送我领带的女传教士要是瞧见了……':'感恩节那天一位女传教士送的，连结都替我打好了。'],
-    ['旧皮鞋',n>3?'西餐厅嫌它破，小饭馆倒没意见。眼下，左鞋底又多了道缝。':n>1?'从背心往上都过了关，偏偏这双鞋替我作了自我介绍。':'鞋底有些松。只要别有人往下瞧就行。'],
+    ['黑领带',n>4&&!peaceful(state,'lady')?'刚才为了搭话，我又把它扶正了一遍。送我领带的女传教士要是瞧见了……':'感恩节那天一位女传教士送的，连结都替我打好了。'],
+    ['旧皮鞋',kind(state,'restaurant')?'我在西餐厅门口跺了跺脚。鞋底又松了一点。':n>3&&!peaceful(state,'diner')?'西餐厅嫌它破，小饭馆倒没意见。眼下，左鞋底又多了道缝。':n>1?'从背心往上都过了关，偏偏这双鞋替我作了自我介绍。':'鞋底有些松。只要别有人往下瞧就行。'],
     ['星期日报纸',n>0?'只剩大衣里那页。棕榈滩的广告倒印得暖和。':'昨夜的三份报纸，一份护胸，一份裹脚，另一份盖膝头。'],
   ];
   if(state.found?.includes('leaf'))items.push(['压平的枯叶','霜神的名片。背面还压着一道木纹。']);
@@ -117,12 +120,18 @@ export function inventory(state) {
   if(state.found?.includes('mat'))items.push(['晚报剪页','第六大道的金星彩票店，五分一张，九点停售。']);
   if(state.found?.includes('tag'))items.push(['招领单抄件',state.secrets?.includes('umbrella')?'三个认领的人，一把谁也不肯认的伞。':'黑绸伞，铜柄上缺了一弯月牙。要去雪茄店问问。']);
   if(state.found?.includes('petal'))items.push(['玫瑰花瓣',n>=7?'颜色已经淡了，袖口还留着一点香气。':'藏在袖口里，别让风吹跑了。']);
-  if(n>=7)items.push(['一截黑线','绸伞早丢进坑里了，线头却还想跟我回家。']);
+  if(kind(state,'diner'))items.push(['叠好的餐巾','伙计在上头写着开门的时间，清晨六点。']);
+  if(n>=7&&!peaceful(state,'umbrella'))items.push(['一截黑线','绸伞早丢进坑里了，线头却还想跟我回家。']);
   return items;
 }
 
 export function detailLines(game, spot) {
   const [key,,text]=spot;
+  if(game.done&&peaceful(game.state,game.room.id)){
+    if(key==='duck')return [['苏比心想','今天咱俩都免了一场麻烦，老兄。']];
+    if(key==='ticket')return [['','车票上那两个洞，恰好能框住橱窗里的两顶帽子。']];
+    if(key==='pit')return [['','坑边那块招工牌还在。苏比一字一句地把地址念了两遍。']];
+  }
   if(key==='fountain'||key==='mat'){
     const coin=key==='fountain',seen=game.state.found||[];
     const line=seen.includes(key)?(coin?'硬币还在口袋里。':'这张剪报已经折好收在了口袋里。'):text;

@@ -135,7 +135,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .route button{display:grid;align-content:center;gap:.5cqw;padding:.98cqw;font-size:1.32cqw;background:#232a41;text-align:left;border:.1cqw solid #a691634a}
 .route small{font-size:.98cqw;color:var(--gold)}
 .route .here{border-color:var(--gold);background:#3b3843}
-.route.arcade{grid-template-columns:repeat(4,1fr);gap:1cqw;margin:1.8cqw 0}
+.route.arcade{grid-template-columns:repeat(3,1fr);gap:1cqw;margin:1.8cqw 0}
 .arcade button{padding:1.55cqw 1.2cqw;gap:.9cqw;font:700 1.74cqw var(--serif);box-shadow:inset 0 -.25cqw #101323}
 .arcade small{font:1.1cqw "Microsoft YaHei",sans-serif;letter-spacing:.03em}
 .arcade button:is(:hover,:focus-visible){border-color:var(--gold);background:#403443}
@@ -160,6 +160,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .crossroads .actions,.branch-end .actions{margin-top:1cqw;justify-content:center}
 .crossroads .btn,.branch-end .btn{flex:none}
 .crossroads kbd{color:inherit;background:#1b142414;border-color:currentColor}
+.paths{bottom:3%;padding:1.1cqw 2cqw}
+.paths .btn{border-color:#dfb57c;background:#30263a;font-size:1.52cqw}
+.paths .btn:hover,.paths .btn:focus-visible{background:#ffd38b;color:#241b27}
+.paths small{display:block;font-size:1.22cqw;margin-top:1cqw;color:#dcc7ac}
+.paths .rethink{position:absolute;right:2cqw;top:1.55cqw;color:#f2d6a8;font-size:1.3cqw}
+.paths p{margin:.35cqw auto}
+.paths .actions{margin-top:.7cqw}
 .branch-end{position:absolute;inset:0;background:linear-gradient(transparent 33%,#07091ccc);animation:show-ending .48s ease-out both}
 @keyframes show-ending{from{opacity:0}to{opacity:1}}
 .branch-end article{bottom:3%;width:74%;left:13%}

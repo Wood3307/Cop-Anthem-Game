@@ -25,6 +25,7 @@ function run(state,skip=false,result={mistakes:0}) {
     Object.assign(game.player,point[id]);
     assert.equal(game.nearest?.[0],id);
     game.interact();
+    if(game.mode==='route')game.chooseRoute(0);
     return read();
   }
   return {game,saves,use,read};
@@ -132,7 +133,7 @@ test('replay menu lists all activities and can show a zero score',()=>{
   for(const page of [title(true,false),ending(false)])assert.doesNotMatch(page,/小游戏选关/);
   for(const page of [title(true,true),ending(true)])assert.match(page,/小游戏选关/);
   const html=overlay('arcade');
-  assert.deepEqual([...html.matchAll(/data-play="(\w+)"/g)].map(m=>m[1]),playable.map(r=>r.id));
+  assert.deepEqual([...html.matchAll(/data-play="(\w+)"/g)].map(m=>m[1]),[...playable.map(r=>r.id),'wash']);
   assert.match(replayResult(playable[4],{mistakes:0}),/0 次改口/);
 });
 

@@ -1,5 +1,6 @@
 import { Game, initial, point, readCheckpoint, SAVE_KEY } from './game.js';
-import { chapters, playable } from './story.js';
+import { chapters, arcadeRooms } from './story.js';
+import { kindEnding, routes } from './routes.js';
 import { choose, endings, enterSide, leaveSide, sidePlace } from './detour.js';
 import { paint } from './scene.js';
 import { Sound } from './sound.js';
@@ -36,7 +37,8 @@ try {
   const ids=JSON.parse(localStorage.getItem(endingKey)||'[]');
   if(Array.isArray(ids))for(const id of Object.keys(endings))if(ids.includes(id))seen.add(id);
 } catch { /* Invalid album data never invalidates the story. */ }
-if(unlocked)seen.add('original');
+if(saved?.stage==='end')seen.add(kindEnding(saved)?'grace':'original');
+if(unlocked&&!seen.has('grace'))seen.add('original');
 if(saved?.side&&Object.hasOwn(endings,saved.side))seen.add(saved.side);
 function remember(id) {
   if(classroom||demo!==-1)return;
@@ -105,6 +107,7 @@ function render() {
     ui.innerHTML = view.title(saved,unlocked,spring||unlocked,seen.size);
   }
   else if(mode==='choice')ui.innerHTML=view.crossroads(game);
+  else if(mode==='route')ui.innerHTML=view.routeChoice(game);
   else if(mode==='epilogue'){
     remember(game.state.side);
     ui.innerHTML=view.epilogue(game);
@@ -128,6 +131,12 @@ function render() {
     if(added.length)toast('解锁成就　'+added.join('、'));
     lastBadges=earned;
   } else if (mode === 'end') {
+    if(kindEnding(game.state)){
+      remember('grace');
+      sound.scene('church');
+      ui.innerHTML=view.graceEnding(unlocked);
+      return;
+    }
     remember('original');
     age=0;
     closing=true;
@@ -154,7 +163,7 @@ function openPanel(name,content) {
 // A replay owns the minigame mount only. The story and its checkpoint stay put.
 function leaveReplay(result,error=false) {
   mini.hidden=true;
-  sound.scene(game.mode==='title'?'menu':'court');
+  sound.scene(game.mode==='title'?'menu':game.room.id);
   if(result || error) openPanel('score',view.replayResult(replay,result,error));
   else openPanel('arcade');
 }
@@ -166,7 +175,7 @@ function playAgain(room) {
   mini.hidden=false;
   sound.scene(room.id);
   dispose=startMinigame(room.id,{
-    root:mini,sound,onComplete:result=>leaveReplay(result??{}),
+    root:mini,sound,variant:room.variant,onComplete:result=>leaveReplay(result??{}),
     onSkip:()=>leaveReplay(),onCancel:()=>leaveReplay(),
     onError:e=>{console.error('小游戏加载失败',room.id,e);leaveReplay(null,true);}
   });
@@ -291,6 +300,8 @@ function act(action) {
     return;
   }
   switch(action) {
+    case 'route0':case 'route1':case 'route2':game.chooseRoute(Number(action.at(-1)));break;
+    case 'rethink':if(game.mode==='route')game.walk();break;
     case 'choose0':case 'choose1':case 'choose2':choose(game,Number(action.at(-1)));break;
     case 'collection':openPanel('collection',view.collection(seen));break;
     case 'retell':
@@ -309,6 +320,9 @@ function act(action) {
       enterSide(game,'shop',true);
       break;
     case 'final': start({...initial(7),stage:'decision'},true);break;
+    case 'graceDemo':
+      start({...initial(7),stage:'decision',results:Object.fromEntries(Object.keys(routes).map(id=>[id,'peace']))},true);
+      break;
     case 'reel':
       start({...initial(0),stage:'after'},true);
       reel=[[0,4],[1,3],[5,4],[6,9],[7,7]];
@@ -333,10 +347,10 @@ function act(action) {
     case 'next':
       if(reading.skip(t))return;
       if(game.cue==='sentence'&&age<1.65 || game.cue==='arrest'&&age<.55 ||
-         game.lines===game.room.arrest && game.index===0 && t-lineAt<1.1)return;
+         game.state.stage==='arrest' && game.index===0 && t-lineAt<1.1)return;
       advance();break;
     case 'act': if (!interact()) toast('走到标记旁再按一次，或直接点击标记。'); break;
-    case 'retry': game.launch(); break;
+    case 'retry': game.launch(game.variant); break;
     case 'skip': game.finishActivity(true); break;
     case 'hope': if(t>=inkReady)game.hope(); break;
   }
@@ -389,7 +403,7 @@ function frame(ms) {
       const elapsed=t-lineAt;
       const crossed=at=>elapsed>=at && elapsed-dt<at;
       if(game.cue==='sentence'&&crossed(.95))sound.play('gavel');
-      if(game.lines===game.room.arrest && !game.index){
+      if(game.state.stage==='arrest' && !game.index){
         if(crossed(.24))sound.play('boot');
         if(crossed(.81))sound.play('bootNear');
       }
@@ -442,7 +456,7 @@ $('game').addEventListener('click',e=>{
   const b=e.target.closest('[data-do],[data-go],[data-visit],[data-play],[data-scene]');
   if (!b || (popup && !panel.contains(b))) return;
   if(b.dataset.scene!==undefined)start(initial(Number(b.dataset.scene)),true);
-  else if (b.dataset.play) playAgain(playable.find(room=>room.id===b.dataset.play));
+  else if (b.dataset.play) playAgain(arcadeRooms.find(room=>(room.variant||room.id)===b.dataset.play));
   else if (b.dataset.go) go(b.dataset.go);
   else if (b.dataset.visit!==undefined) {
     openPanel(null); game.visit(Number(b.dataset.visit));
@@ -478,13 +492,18 @@ window.addEventListener('keydown',e=>{
   if(popup) {
     if(popup==='classroom'&&/^[1-9]$/.test(k)){start(initial(Number(k)-1),true);return;}
     if((popup==='classroom'&&k==='p')||(popup==='history'&&k==='l')){openPanel(null);return;}
-    if(popup==='arcade' && /^[1-8]$/.test(k)) {playAgain(playable[Number(k)-1]);return;}
+    if(popup==='arcade' && /^[1-9]$/.test(k)) {playAgain(arcadeRooms[Number(k)-1]);return;}
     if(popup==='score') {if(k==='escape')act('arcade');else if(confirm)act('again');return;}
     if(popup==='finale' && confirm) {act('listen');return;}
     if(k==='escape'||(['m','j','i'].includes(k))||confirm) openPanel(null);
     return;
   }
   if(k==='p'){act('classroom');return;}
+  if(game.mode==='route'){
+    if(/^[1-3]$/.test(k))game.chooseRoute(Number(k)-1);
+    if(k==='escape')game.walk();
+    return;
+  }
   if(game.mode==='epilogue'){
     if(k==='escape')act('home');
     return;

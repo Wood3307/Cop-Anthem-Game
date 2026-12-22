@@ -30,7 +30,7 @@ export class Element extends EventTarget {
   querySelectorAll(){return [];}
 }
 
-export function play(t,id) {
+export function play(t,id,variant) {
   let clock=0,handler;
   const root=new Element(), events=[], sounds=[];
   const globals={window:new EventTarget(),document:{hidden:false, createElement:()=>new Element()},OffscreenCanvas:Element,
@@ -49,7 +49,7 @@ export function play(t,id) {
     saved.set(key,Object.getOwnPropertyDescriptor(globalThis,key));
     globalThis[key]=globals[key];
   }
-  dispose=startMinigame(id,{root,sound:{play:fx=>sounds.push(fx)},
+    dispose=startMinigame(id,{root,variant,sound:{play:fx=>sounds.push(fx)},
     onComplete:r=>events.push(r),onSkip:()=>events.push('skip'),onCancel:()=>events.push('cancel'),
     onError:error=>assert.fail(error.message)});
   const find=selector=>root.children[0].querySelector(selector);
