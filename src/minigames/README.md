@@ -19,6 +19,8 @@
 
 ## 现有关卡参考
 
+街景、过场和小游戏中的小人共用 [像素角色](../art/actors.js)，对话使用 [像素头像](../art/portrait.js)。只有报纸御寒的长椅和整理仪表的镜前特写使用单独绘制的人物图，两张图都在进入对应小游戏时加载。
+
 - [park.js](./park.js) 管理选报纸、旋转、拼合和阵风演出。[park/bench.js](./park/bench.js) 绘制长椅和人物，[park/papers.js](./park/papers.js) 描述报纸的图案与折角。
 - [restaurant.js](./restaurant.js) 管理限时、重试、手势和推门。[restaurant/mirror.js](./restaurant/mirror.js) 根据五项独立进度绘制倒影，结尾使用同一套坐标下移到 [鞋子](./restaurant/shoes.js)。
 - 两关使用 [stage.js](./stage.js) 的帧循环和键盘输入。[touch.js](./touch.js) 把鼠标、触屏和触控笔转换成 480 × 270 坐标，处理拖到画布外、取消触摸和窗口失焦。[foley.js](./foley.js) 把短音效接入全局音量，退出时停止声音。
@@ -60,6 +62,7 @@ export default function mount({ id, root, signal, sound, complete, skip, cancel 
 
 - `id` 是章节标识。每次进入都有新的 `root`，宽高为宿主的 100%。只在这个元素内挂载 DOM 或 Canvas。主线负责地图、对话、转场和存档。
 - `sound` 是全局音效实例。使用 `sound.play(name)` 复用音效和静音设置。可选值为 `click`、`step`、`glass`、`door`、`coin`、`fall`、`bell`、`note`、`confirm`。
+- 小游戏可在演出节点调用 `sound.cue?.('shoes')` 切换曲目，或用 `sound.cue?.(null)` 暂停伴奏、保留操作音。回到主线时由 [剧情配乐](../music/direction.js) 接管。节奏关可读取 `sound.elapsed` 获取当前曲目已演奏的秒数，音频不可用时该值为 `null`，用帧计时继续游戏。
 - `complete(result?)` 直接进入 `after`。可选结果会传给宿主的 `onComplete`。当前主线不保存分数，局内评价应在调用前显示。
 - `skip()` 播放 `bridge` 再进入 `after`。比如跳过投掷时，过场会补上石头飞出和碎玻璃声。未接入的关卡也走这条路径。
 - `cancel()` 让主角回到当前场景，可以再次尝试。小游戏内自行处理失误和重试。每局只有首次结束信号有效。

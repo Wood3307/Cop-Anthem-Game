@@ -23,9 +23,15 @@ const slots = new Map([
   ['<link rel="stylesheet" href="./style.css">', '<style>\n' + css.replace(/<\/style/gi, s => '<\\' + s.slice(1)) + '\n</style>'],
   ['<script type="module" src="./src/main.js"></script>', '<script>\n' + bundle.outputFiles[0].text + '\n</script>'],
 ]);
+// Carry every local sprite used by the game into the one-file edition.
+const sheets = new Set(bundle.outputFiles[0].text.match(/\.\/src\/[\w/-]+\.png/g));
+for (const path of sheets) {
+  const image = await readFile(new URL(path, root), 'base64');
+  slots.set(path, 'data:image/png;base64,' + image);
+}
 let html = template;
 for (const [tag, source] of slots) {
-  if (template.split(tag).length !== 2) throw new Error('index.html 需要一处资源入口：' + tag);
+  if (html.split(tag).length !== 2) throw new Error('离线版需要一处资源入口：' + tag);
   // A callback preserves JavaScript dollar signs (including $&, $1 and $$).
   html = html.replace(tag, () => source);
 }

@@ -1,55 +1,13 @@
-// Original, local Web Audio score. One bar = eight ticks. Each tune is an
-// eight-bar phrase, harmonised by the four notes of its matching chord.
-const harmony = [
-  [48,55,60,64], [43,55,59,62], [45,52,57,60], [41,53,57,60],
-  [50,53,57,62], [40,52,55,59], [43,53,59,62], [48,52,55,60],
-];
-const themes = {
-  dusk: [
-    [64,0,67,0,72,0,71,69], [67,0,0,0,62,0,0,0],
-    [60,0,64,0,69,0,67,64], [65,0,0,0,60,0,0,0],
-    [62,0,65,0,69,0,72,0], [71,0,67,0,64,0,0,0],
-    [65,0,62,0,59,0,62,0], [60,0,0,0,0,0,0,0],
-  ],
-  street: [
-    [0,64,67,0,72,0,67,64], [0,62,67,0,71,0,67,0],
-    [0,60,64,0,69,0,76,0], [72,0,69,0,65,0,0,0],
-    [62,65,0,69,0,65,62,0], [64,0,67,0,71,0,64,0],
-    [62,0,59,0,65,0,67,0], [64,0,60,0,0,0,0,0],
-  ],
-  hymn: [
-    [60,0,0,0,64,0,67,0], [71,0,0,0,67,0,0,0],
-    [69,0,72,0,76,0,0,0], [72,0,0,0,69,0,0,0],
-    [65,0,69,0,74,0,72,0], [71,0,67,0,64,0,0,0],
-    [62,0,0,0,65,0,59,0], [60,0,0,0,0,0,0,0],
-  ],
-};
-// Melody, tempo, transposition, relative gain. Court intentionally has no score.
-const scores = {
-  menu:       ['dusk',   78,  0, .74],
-  park:       ['dusk',   72, -2, .69],
-  restaurant: ['street', 92,  3, .60],
-  window:     ['street', 99,  0, .56],
-  diner:      ['street',104,  2, .59],
-  lady:       ['street', 90,  0, .61],
-  theater:    ['street',112,  5, .65],
-  umbrella:   ['dusk',   77, -4, .60],
-  homeward:   ['dusk',   62, -5, .35],
-  church:     ['hymn',   63,  2, .72],
-};
-const hz = midi => 440 * 2 ** ((midi - 69) / 12);
+import { hymn } from './music/motifs.js';
+import { scores } from './music/score.js';
+import { createOrchestra } from './music/instruments.js';
 
-// One beat per half second. The glass interrupts the first phrase.
-// The same three notes return in the upper voice of the church organ.
-const prelude = [
-  [45,64,0,67,0,0,0,0,0], [40,0,0,0,0,59,62,64,0],
-  [45,69,0,0,67,64,0,59,0], [41,60,0,64,0,67,0,0,0],
-  [48,72,0,71,67,64,0,0,0],
-];
+const hz = midi => 440 * 2 ** ((midi - 69) / 12);
 
 export class Sound {
   constructor() {
-    this.id = 'menu';
+    this.id = this.track = 'menu';
+    this.level = 1;
     this.muted = false;
     this.onVisible = () => this.sync();
   }
@@ -86,84 +44,113 @@ export class Sound {
     }
   }
 
-  scene(id) {
-    if (this.id === id) return;
-    this.id = id;
-    this.sync();
+  // The location determines effects (notably the pitch of mini-game sounds).
+  // The score can change several times without leaving that location.
+  scene(id, track=id, level=1) {
+    const silenceChanged=(this.id==='silent')!==(id==='silent');
+    this.id=id;
+    this.cue(track,level,silenceChanged);
+  }
+
+  cue(track, level=1, restart=false) {
+    const changed=this.track!==track || restart;
+    const previousLevel=this.level;
+    this.track=track;
+    this.level=level;
+    if (changed) {
+      this.origin=null;
+      this.sync();
+    } else if (this.music && previousLevel!==level) {
+      this.music.gain.setTargetAtTime(level,this.ctx.currentTime,.095);
+    }
+  }
+
+  // The theater cursor follows the same clock as the drums. Without audio it
+  // falls back to the mini-game's own timer.
+  get elapsed() {
+    if (this.origin==null || this.ctx?.state!=='running') return null;
+    return Math.max(0,(this.hiddenAt ?? this.ctx.currentTime)-this.origin);
   }
 
   sync() {
-    const ctx = this.ctx;
+    const ctx=this.ctx;
     if (!ctx) return;
-    const now = ctx.currentTime;
-    const quiet = this.muted || this.id === 'silent' || globalThis.document?.hidden;
-    this.master.gain.setTargetAtTime(quiet ? 0 : .55, now, .01);
+    const now=ctx.currentTime;
+    const hidden=globalThis.document?.hidden;
+    if (hidden) this.hiddenAt ??= now;
+    else if (this.hiddenAt!=null) {
+      if (this.origin!=null) this.origin+=now-this.hiddenAt;
+      this.hiddenAt=null;
+    }
+    const quiet=this.muted || this.id==='silent' || hidden;
+    const score=scores[this.track];
+    this.master.gain.setTargetAtTime(quiet?0:.55,now,.007);
     clearInterval(this.timer);
-    if (this.music) this.music.gain.setTargetAtTime(0, now, .045);
-    this.music = null;
-    if (quiet || (!scores[this.id] && this.id!=='opening')) return;
-    this.music = ctx.createGain();
-    this.music.connect(this.master);
-    if(this.id==='opening')return; // Driven by the film clock, including pauses.
-    const [tune, bpm, shift, level] = scores[this.id];
-    this.music.gain.value = level;
-    let tick = 0, at = now + .05;
-    const period = 30 / bpm;
-    // A short lookahead keeps notes on the audio clock, independent of FPS.
-    const schedule = () => {
-      const time = ctx.currentTime;
-      if (at < time) at = time + .02;
-      while (at < time + .20) {
-        this.beat(tune, shift, tick, at, period);
-        tick = (tick + 1) % 64;
-        at += period;
+    this.timer=null;
+    if (this.music) {
+      const old=this.music;
+      // Short cuts leave space for the crash, the player's organ and the verdict.
+      const cut=quiet || this.filmPlay || !score || ['shoes','pavement','stop','home'].includes(this.track);
+      old.gain.setTargetAtTime(0,now,cut?.012:.098);
+      setTimeout(()=>old.disconnect(),cut?95:640);
+      this.music=null;
+    }
+    this.filmPlay=null;
+    if (!score) return;
+    this.origin ??= (this.hiddenAt ?? now)+.045;
+    if (quiet) return;
+    const {events,length,loop}=score;
+    let start=this.origin;
+    if (loop && now>start) start+=Math.floor((now-start)/length)*length;
+    if (!loop && now>=start+length) return;
+    const bus=ctx.createGain();
+    this.music=bus;
+    bus.gain.value=this.id==='opening'?this.level:0;
+    bus.gain.setTargetAtTime(this.level,now,.036);
+    bus.connect(this.master);
+    const play=createOrchestra(ctx,bus,this.noise);
+    // The 20-second film owns its own clock. Each half-second beat is fired
+    // by playOpening, including after a pause, never by a second timer.
+    if (this.id==='opening') {
+      this.filmPlay=play;
+      return;
+    }
+    let index=0;
+
+    // Schedule against absolute times. Skip expired notes after a long frame
+    // instead of playing the missed bars in a burst or shifting the downbeat.
+    const schedule=()=>{
+      const time=ctx.currentTime;
+      if (loop && time>=start+length) {
+        start+=Math.floor((time-start)/length)*length;
+        index=0;
+      }
+      while (start+events[index][0]<time+.24) {
+        const [offset,voice,pitch,duration,gain]=events[index++];
+        if (start+offset>=time-.018)
+          play(voice,pitch,Math.max(time,start+offset),duration,gain);
+        if (index===events.length) {
+          if (!loop) {
+            clearInterval(this.timer);
+            this.timer=null;
+            return;
+          }
+          start+=length;
+          index=0;
+        }
       }
     };
+    this.timer=setInterval(schedule,80);
     schedule();
-    this.timer = setInterval(schedule, 100);
   }
 
   openingBeat(tick) {
-    if(this.id!=='opening'||!this.music||!prelude[tick>>3])return;
-    const [bass,...melody]=prelude[tick>>3], n=tick%8;
-    const at=this.ctx.currentTime, organ=tick>=24 && tick<34;
-    const voice=(m,d,g,attack)=>this.tone(hz(m),at,d,g,'sine',this.music,attack);
-    if(!n || n===4 && tick>=12) {
-      voice(bass,2.4,.088,.12);
-      voice(bass+7,2,.044,.15);
-    }
-    if(melody[n]) {
-      voice(melody[n],organ?1.63:1.23,.108,organ ? .12 : .012);
-      voice(melody[n]+12,organ?1.48:.67,.036,organ ? .14 : .006);
-      if(organ)voice(melody[n]-12,1.68,.048,.15);
-    }
-  }
-
-  beat(tune, shift, tick, time, period) {
-    const bar = Math.floor(tick / 8), n = tick % 8;
-    const chord = harmony[bar], notes = themes[tune][bar];
-    const note = (midi, len, gain, type='sine', swell=.015) =>
-      this.tone(hz(midi+shift), time, period*len, gain, type, this.music, swell);
-    if (tune === 'hymn') {
-      if (!n) {
-        chord.forEach((m, i) => note(m-12,8.55,i ? .05 : .088,'sine',.22));
-        note(chord[1],8.3,.027,'triangle',.20);
-      }
-      if (notes[n]) {
-        const duration = (notes.slice(n+1).findIndex(Boolean)+1) || 8-n;
-        note(notes[n],duration+.46,.103,'sine',.09);
-        note(notes[n]+12,duration+.36,.042,'sine',.11);
-        note(notes[n]+19,duration+.26,.012,'sine',.12);
-      }
-    } else {
-      const jaunty = tune === 'street';
-      if (n % 4 === 0) note(chord[n ? 1 : 0],jaunty ? 1.55 : 4.2,.078);
-      if (n % 4 === 2) {
-        note(chord[2],jaunty ? 1 : 3,.033);
-        note(chord[3],jaunty ? 1 : 3,.031);
-      }
-      if (notes[n]) note(notes[n]+(jaunty ? 0 : 12),jaunty ? 1.15 : 3.15,
-        jaunty ? .063 : .044,jaunty ? 'triangle' : 'sine');
+    if (this.id!=='opening' || !this.music || this.muted) return;
+    const at=this.ctx.currentTime;
+    for (const [offset,voice,midi,duration,gain] of scores.opening.events) {
+      if (offset!==tick/2) continue;
+      if (this.filmPlay) this.filmPlay(voice,midi,at,duration,gain);
+      else this.tone(hz(midi),at,duration,gain,'sine',this.music);
     }
   }
 
@@ -241,24 +228,21 @@ export class Sound {
       case 'bell':
         [1,2.01,3.04,4.17].forEach((h,i)=>fx(330*h,2.6/(i+1),.124/(i+1))); break;
       case 'note':
-        this.index = ((this.index ?? -1)+1)%5;
-        fx(hz([62,66,69,73,69][this.index]),.94,.113); break;
-      case 'confirm': [523,659,784].forEach((f,i)=>fx(f,.415,.082,i*.07)); break;
+        fx(hz(hymn[0][0]),.94,.113); break;
+      case 'confirm':
+        // Don't play a victory jingle over the punchline of a failed attempt.
+        if (this.id==='lady' && this.track==='lady') fx(698,.19,.045);
+        else if (this.id!=='umbrella') this.rustle(950,.1,.043);
+        break;
     }
-  }
-
-  coda(midi) {
-    if (!this.ctx || this.muted) return;
-    const at=this.ctx.currentTime, f=hz(midi+2);
-    this.tone(f,at,1.65,.105,'sine',this.master,.09);
-    this.tone(2*f,at,1.2,.045,'sine',this.master,.08);
   }
 
   dispose() {
     clearInterval(this.timer);
     globalThis.document?.removeEventListener('visibilitychange', this.onVisible);
     this.ctx?.close().catch(() => {});
-    this.ctx = this.music = this.master = this.noise = null;
+    this.ctx = this.music = this.master = this.noise = this.filmPlay = null;
+    this.origin = this.hiddenAt = this.timer = null;
     this.lastStep = undefined;
   }
 }

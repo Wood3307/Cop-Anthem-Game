@@ -1,9 +1,9 @@
 import { stage, clamp } from './stage.js';
 import { touch } from './touch.js';
 import { createFoley } from './foley.js';
-import { drawBench } from './park/bench.js';
+import { prepareBench, drawBench } from './park/bench.js';
 import { sheets, rack, puzzle, fit, zoneAt } from './park/papers.js';
-import { slotAt, leaves, drawPapers } from './park/desk.js';
+import { slotAt, drawPapers } from './park/desk.js';
 
 const content=`
   <div class="warmth"><span>暖意</span><i><em></em></i><strong></strong></div>
@@ -52,6 +52,12 @@ const css=`
 .wind .msg {margin-top:.55cqw}`;
 
 export default function mount(host) {
+  // Wait for the whole figure before exposing the puzzle on the first frame.
+  const ready=prepareBench();
+  return ready ? ready.then(()=>{if(!host.signal.aborted) return play(host);}) : play(host);
+}
+
+function play(host) {
   const field=stage(host,'昨夜，苏比用三份旧报纸御寒',content,css);
   const {find,canvas,on,run}=field;
   const fx=createFoley(host.sound,host.signal);
@@ -64,6 +70,7 @@ export default function mount(host) {
     g=puzzle(replay);
     ui={reduceMotion,angles:[...g.turns],laid:[],focus:false,hint:false,drag:null,over:-1,hover:-1};
     phase='play';heat=0;
+    host.sound.cue?.('park');
     find('.hud p').hidden=false;
     find('.paper-controls').hidden=false;
     find('.wind').hidden=true;
@@ -208,7 +215,7 @@ export default function mount(host) {
     t=time;
     const elapsed=t-finish;
     if(phase==='warm' && elapsed>=1.5) {
-      phase='gust';fx('gust');
+      phase='gust';host.sound.cue?.(null);fx('gust');
       caption('昨夜的麦迪逊广场','一阵冷风掀起了报纸，直往大衣里钻。');
     }
     if(phase==='gust' && elapsed>=3.4) {
@@ -228,9 +235,7 @@ export default function mount(host) {
       label.classList.toggle('active',ui.hover===id || ui.focus && g.cursor===id || ui.hint && g.selected===id);
       ui.angles[id]+=(g.turns[id]-ui.angles[id])*(reduceMotion?1:Math.min(1,dt*19));
     });
-    const rise=phase==='gust'||phase==='end'?clamp((elapsed-2.65)/.68,0,1):0;
-    drawBench(c,t,{warmth:heat,gust:reduceMotion?0:gust,rise});
+    drawBench(c,t,{warmth:heat,gust,reduceMotion});
     drawPapers(c,g,ui,t,gust);
-    if(!reduceMotion) leaves(c,t,gust);
   },input);
 }

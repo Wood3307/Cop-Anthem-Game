@@ -4,6 +4,7 @@ import { kindEnding, routes } from './routes.js';
 import { choose, endings, enterSide, leaveSide, sidePlace } from './detour.js';
 import { paint } from './scene.js';
 import { Sound } from './sound.js';
+import { scoreFor } from './music/direction.js';
 import { startMinigame } from './minigames/index.js';
 import * as view from './view.js';
 import { achievements } from './night.js';
@@ -20,6 +21,7 @@ const sound = new Sound();
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const reading=new Reading(still);
 let classroom=false, spring=false, reel=[], lineAt=0;
+let musicRoom;
 const demo = chapters.findIndex(s => s.id === new URLSearchParams(location.search).get('scene'));
 let destination, popup, toastTimer, dispose, saved, lastNear;
 let renderedRoom, lastCue, age = 0, t = 0, previous = 0, noStorage = false;
@@ -59,7 +61,7 @@ const game = new Game({
     catch { noStorage = true; }
   },
   sound: fx => sound.play(fx),
-  music: track => sound.scene(track),
+  music: track => { musicRoom = track; },
   play(id, callbacks) {
     dispose = startMinigame(id, {
       root: mini, sound, ...callbacks,
@@ -93,6 +95,10 @@ function fade() {
 function render() {
   stop();
   const { mode, cue, room } = game;
+  const level = ['talk','decision','choice','route'].includes(mode) ? .76 : 1;
+  // The original ending holds its silence through the receipt before the coda.
+  const music = mode==='end' && !kindEnding(game.state) ? null : scoreFor(game,spring||unlocked);
+  sound.scene(mode==='epilogue' ? game.state.side : musicRoom, music, level);
   const place=mode==='title'?room.place:sidePlace(game);
   if (renderedRoom !== place || lastCue !== cue) {
     if (mode !== 'title' && (renderedRoom !== place || ['memory','merchant','present'].includes(cue))) fade();
@@ -134,7 +140,6 @@ function render() {
   } else if (mode === 'end') {
     if(kindEnding(game.state)){
       remember('grace');
-      sound.scene('church');
       ui.innerHTML=view.graceEnding(unlocked);
       return;
     }
@@ -166,7 +171,7 @@ function openPanel(name,content) {
 // A replay owns the minigame mount only. The story and its checkpoint stay put.
 function leaveReplay(result,error=false) {
   mini.hidden=true;
-  sound.scene(game.mode==='title'?'menu':game.room.id);
+  sound.scene(musicRoom,game.mode==='title' ? scoreFor(game,spring||unlocked) : 'spring');
   if(result || error) openPanel('score',view.replayResult(replay,result,error));
   else openPanel('arcade');
 }
@@ -176,7 +181,7 @@ function playAgain(room) {
   replay=room;
   ui.inert=true;
   mini.hidden=false;
-  sound.scene(room.id);
+  sound.scene(room.id,room.variant==='wash'?'wash':room.id==='church'?null:room.id);
   dispose=startMinigame(room.id,{
     root:mini,sound,variant:room.variant,onComplete:result=>leaveReplay(result??{}),
     onSkip:()=>leaveReplay(),onCancel:()=>leaveReplay(),
@@ -425,6 +430,7 @@ function frame(ms) {
         closing=false;
         $('utilities').hidden=false;
         ui.innerHTML=view.ending(unlocked);
+        sound.cue(scoreFor(game));
       } else {
         const curtain=ui.firstElementChild;
         curtain.style.opacity=clamp(age/.75,0,1);

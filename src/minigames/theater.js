@@ -3,6 +3,7 @@ import { drawActor } from '../art/actors.js';
 import { stage, clamp } from './stage.js';
 import { sparkle } from './touch.js';
 import { createFoley } from './foley.js';
+import { marchBpm } from '../music/motifs.js';
 
 const steps = ['往左踢', '跳起来', '往右踢', '转一圈'];
 const arrows = ['←', '↑', '→', '↓'];
@@ -15,7 +16,7 @@ const commotion = [
 ];
 const instructions = '白线滑进金色区域时，按对应的方向键或空格。';
 // Two beats of the theater's 112 BPM score per move.
-const measure = 120 / 112;
+const measure = 120 / marchBpm;
 const target = .76;
 const controls = `
   <div class="bill"><span>街头加演</span><strong></strong><div class="upcoming"></div></div>
@@ -81,6 +82,7 @@ export default function mount(host) {
   const message=find('.msg'), cursor=find('.rail em'), zone=find('.rail i');
   const practice=find('.practice');
   let count=0, phase=0, age=1, move=-1, perfect=0, slow=false, misses=0, hit=false;
+  host.sound.cue?.('theater',1,true);
   const width=()=>slow ? .27 : .19;
   function paintCue() {
     const next=dance[count];
@@ -97,6 +99,8 @@ export default function mount(host) {
   function toggle() {
     if(count===dance.length)return;
     slow=!slow;phase=0;misses=0;hit=false;
+    // In practice the cursor can wait indefinitely for input.
+    host.sound.cue?.(slow?null:'theater');
     message.textContent=slow?'白线会停在金色区域。按亮起的方向键或空格。':instructions;
     paintCue();
   }
@@ -128,11 +132,12 @@ export default function mount(host) {
       if(age>1.55)return host.complete({perfect});
     } else {
       const prev=phase;
-      phase+=dt/(slow?1.65:measure);
-      if(slow)phase=Math.min(phase,target);
+      const elapsed=host.sound.elapsed;
+      if(slow)phase=Math.min(phase+dt/1.65,target);
+      else if(elapsed!=null)phase=(elapsed/measure)%1;
+      else phase=(phase+dt/measure)%1;
       if(prev<target-width() && phase>=target-width())fx('tick');
-      if(phase>=1) {
-        phase%=1;
+      if(!slow && phase<prev) {
         if(!hit&&++misses>=2)message.textContent='按 T 放慢节拍，白线会停在金色区域。';
         hit=false;
       }

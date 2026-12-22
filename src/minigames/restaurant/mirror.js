@@ -1,5 +1,14 @@
 import { lowerRoom, lowerSuit } from './shoes.js';
 
+let reflection;
+export function prepareMirror() {
+  if(!reflection) {
+    reflection=document.createElement('img');
+    reflection.src='./src/minigames/restaurant/reflection.png';
+  }
+  return reflection.decode?.();
+}
+
 // Broadway, seen in a plate-glass window. Integer scan lines keep the drawing
 // crisp even while Soapy is moving; the two caches are independent of input.
 const ink = '#161425', plum = '#352034', amber = '#ed9b46', cream = '#fff0b7';
@@ -262,6 +271,17 @@ function suit({r,p,line,oval}, buttons) {
     seam('#4e5f7d',143,189,166-drape,220);
     for(let i=0;i<9;i++)r('#758391',178-(51-3*i)*d,167+4*i,1,2);
   }
+  // The two ends of his worn red scarf are tucked inside the lapels,
+  // framing the black tie that he is so proud of.
+  for(const d of [1,-1]) {
+    const fold=(color,...ps)=>p(color,...ps.map((v,i)=>i%2?v:178+(v-178)*d));
+    fold('#1b1123',137,135,145,126,158,123,162,135,154,149,158,171,163,188,150,173);
+    fold('#552131',139,135,145,128,157,125,158,139,152,146,156,169,160,182,149,168);
+    fold(d===1?'#9c372f':'#802d2f',140,135,151,128,144,139,149,143,151,159,158,178,151,168);
+    fold(d===1?'#da6033':'#ae412f',139,135,146,128,151,127,144,132,143,135,146,144);
+    fold('#381627',149,130,154,129,146,137,151,149,145,141);
+    fold('#bf5132',148,148,150,150,156,171,152,163);
+  }
   // Silk pocket edge.
   p(ink,219,187,250,182,249,188,218,193);
   line('#9e8d85',220,187,249,183);
@@ -305,130 +325,41 @@ function dirt({r,oval},progress) {
     const a=clamp((1-progress)*(i%3+1.1));
     const size=Math.round(s*a);
     if(!size)continue;
-    oval('#837874',x,y,size,Math.max(1,Math.round(size*.62)));
-    oval('#b6a38e',x+1,y-1,Math.ceil(size*.75),Math.ceil(size*.47));
-    r('#ddd0ab',x-1,y-2,Math.max(1,size-2));
-    r('#726b70',x-size,y+size,2);
+    oval('#83787496',x,y,size,Math.max(1,Math.round(size*.62)));
+    oval('#b6a38ea8',x+1,y-1,Math.ceil(size*.75),Math.ceil(size*.47));
+    r('#ddd0abb8',x-1,y-2,Math.max(1,size-2));
+    r('#b8a69988',x-size,y+size,2);
   }
   for(let i=0;i<52*(1-progress);i++)r(i%3?'#d9c59f':'#a88b77',99+(13*i)%36,155+((i*i*7+i)%27),1+i%2);
 }
 
-const skin='#eba169', sun='#ffd088', cheek='#df7755', shadow='#ab4e43', russet='#75303a';
-const hairShadow='#261928', umber='#482332', curl='#773439', copper='#ab5236';
-
-function face({r,p,oval,line},blink,look,smile) {
-  // Back of the hair and asymmetrical tufts below the ears.
-  p(ink,138,108,143,102,139,92,141,75,154,63,192,62,211,70,216,90,213,102,219,110,211,109,214,116,
-    208,113,208,119,201,114,154,117,145,119,148,114,141,115,144,109);
-  line(curl,144,102,143,112,147,110);
-  line(copper,208,102,215,108,211,107);
-  for(const d of [1,-1]) {
-    const ear=(color,...pts)=>p(color,...pts.map((v,i)=>i%2?v:178+(v-178)*d));
-    ear(ink,151,100,141,96,137,99,138,107,145,116,152,116,155,109);
-    ear(d===1?sun:cheek,152,100,142,98,139,100,140,106,146,114,152,114);
-    ear(shadow,150,101,143,99,141,101,142,106,147,111,149,110);
-    ear(russet,152,106,146,101,143,101,146,108,150,106,147,112);
-    ear(skin,147,106,144,102,148,104,150,107);
-  }
-  p(ink,146,86,151,72,205,75,211,86,207,111,204,125,189,138,182,140,169,139,153,126,149,117);
-  p('#913d3d',147,85,154,72,204,75,209,87,205,111,203,124,188,136,181,138,170,137,154,125,150,115);
-  // Large warm and cool planes are cut first. Small details stay on top.
-  p('#d1684e',149,91,154,76,199,76,207,93,204,111,201,123,188,134,180,136,171,136,155,123,151,114);
-  p(skin,151,90,164,79,190,78,204,87,200,100,201,110,195,121,184,132,175,133,156,119,152,112);
-  p('#fabb79',155,87,183,81,198,89,195,94,185,93,178,97,169,93,159,94);
-  p(sun,158,88,173,84,189,83,181,91,171,92);
-  p('#f9b270',155,105,176,99,187,108,191,119,182,126,170,125,159,117);
-  p('#ba503e',200,87,207,93,203,110,197,117,201,101);
-  p('#f29557',203,105,207,97,205,112,201,118,191,127,200,115);
-  p('#ffdf98',152,100,155,111,162,119,150,111);
-  line('#ffe6a0',150,108,152,116,158,121);
-  // Cheekbones and a few freckles.
-  p('#e88154',153,106,161,106,170,110,158,113,155,110);
-  p(cheek,185,108,196,104,201,109,195,114);
-  p('#ffd386',155,106,166,108,159,109);
-  p('#ffc47b',185,107,196,105,195,108,190,109);
-  for(const [x,y] of [[158,110],[162,111],[164,109],[192,111],[197,108],[194,110]])r('#b25448',x,y);
-  // Subtle beard-shadow blocks along the jaw without covering the expression.
-  p('#995044',154,114,162,120,168,125,175,129,184,129,194,120,201,116,200,124,188,134,182,137,171,136,156,124);
-  p('#c7754f',155,115,168,123,176,128,185,127,195,119,192,127,185,133,171,134,163,128,157,121);
-  p('#e39b63',168,128,175,127,187,128,184,133,172,133);
-  line('#f8b26d',154,122,160,127,165,131);
-  line(sun,172,129,177,128,182,128);
-  for(const [x,y] of [[156,118],[159,120],[164,123],[167,128],[170,128],[172,133],[179,135],[185,132],
-    [187,129],[190,126],[193,123],[190,124],[196,119],[182,132]])r('#924643',x,y);
-
-  // His raised brow settles a little when he has finished dressing.
-  for(const d of [1,-1]){
-    const x=u=>178+(u-178)*d;
-    const shape=(color,...pts)=>p(color,...pts.map((v,i)=>i%2?v:x(v)));
-    const shift=d===1?0:smile?1:-1;
-    const k=d===1?0:1;
-    shape('#d27350',153,98,158,94+shift,171,95,174,99,172,105,157,105);
-    shape('#a4463d',155,97,161,96+shift,170,97,173,101,172,103,161,101);
-    shape(umber,153,95+shift,158,90+shift,165,91+shift,171,93,174,94,173,97,164,94+shift,159,94+shift);
-    shape(hairShadow,155,94+shift,160,91+shift,166,92+shift,172,94,173,96,164,94+shift);
-    line('#f7b973',x(156),96+shift,x(162),95+shift,x(169),97);
-    shape('#a84e42',156,101,161,103,171,103,168,106,161,105);
-    shape('#f6b06b',158,103,163,104,169,103,168,105,162,105);
-    if (blink) {
-      line(hairShadow,x(155),100,x(161),102,x(166),102,x(171),100);
-      r(russet,x(164),103,1);
-    } else {
-      shape('#82313a',154,99,163,97+k,169,99,172,102,167,104,160,104,157,102);
-      shape('#fff1d5',156,100,163,98+k,170,100,171,102,166,103,160,103);
-      const ix=x(164)+look;
-      oval(ink,ix,101,3,3);r('#814137',ix-2,102,5,1);r('#d08141',ix,103,2);
-      r(ink,ix-1,99,3,4);r('#fffbe5',ix-2,100,2);r('#ffc379',ix+1,102);
-      shape(hairShadow,153,97+k,159,98+k,164,97+k,169,98+k,172,102,167,100,161,99+k,156,100+k);
-      line('#a24a3d',x(159),105,x(163),106,x(166),106);
-    }
-  }
-  // Long nose, smile and two small dimples.
-  p('#c56148',177,99,181,97,181,104,184,112,181,115,175,115,171,112,175,111);
-  p('#f3a066',176,99,179,99,180,108,183,112,175,114,173,112);
-  p('#ffce83',177,100,177,109,176,111,181,111,179,107,179,101);
-  line('#ffe7a4',176,111,178,110,180,110);
-  line('#8a3035',172,113,174,113,176,115,179,115,182,113,184,113);
-  r(shadow,175,117,2);r('#fac37d',178,116,1,3);
-  line('#c96643',169,114,167,116);line('#c05740',186,114,188,116,189,117);
-  const lift=smile?2:0;
-  p('#ca6c4c',166,120-lift,175,119,178,120,181,119,188,121-lift,182,124,172,124);
-  line('#612534',166,120-lift,169,121-lift,176,121,179,122,184,121,189,121-lift*.7);
-  line('#873338',168,121-lift,174,122,180,122,185,121);
-  line('#ef9d6b',173,123,178,124,183,123);
-  r('#964037',175,126,7);r('#ffbd7e',171,124,4);
-  r('#7d3035',166,118-lift,1,2);r('#bd5541',168,117-lift,2);
+// The three frames share a jaw line and a fixed gaze in the mirror. A blink
+// changes only the eyelids, so he can keep his smile after the last button.
+function face(c,blink,smile) {
+  if(!reflection?.naturalWidth) return;
+  const size=108, x=121, y=42;
+  c.drawImage(reflection,smile?2*size:0,0,size,size,x,y,size,size);
+  if(blink) c.drawImage(reflection,size+35,52,44,11,x+35,y+52,44,11);
 }
 
-function locks({p,line,r},hair) {
-  // The left temple is tucked under the hat, the right side can be combed back.
-  p(hairShadow,146,71,204,69,205,83,191,81,180,86,181,82,167,89,160,89,
-    166,85,154,88,152,101,149,103,144,94,142,98,140,84);
-  p(umber,142,78,165,79,151,89,149,98,146,91,144,94);
-  p(curl,142,82,148,82,146,93);
-  line('#d67942',141,80,142,89,144,90);
-  line('#f7a950',145,84,146,89);
-  line(copper,154,84,165,81,175,81,169,85,163,86);
-  line(curl,168,88,176,83,183,81);
-  p(umber,188,73,211,77,214,92,208,103,206,101,205,92,199,86);
-  p(hairShadow,194,77,209,77,213,88,210,96,207,100,204,89);
+function locks({p,line},hair) {
+  // A curl hangs over the right temple. His comb sweeps the ends out and up.
   const h=1-hair;
-  // Loose dark curls fan out over his forehead and past the ear.
-  p(hairShadow,187,78,208,79,216+8*h,83+7*h,211+1*h,83+7*h,214+9*h,90+10*h,
-    209+6*h,90+6*h,209+5*h,94+11*h,205,92,201-2*h,87+7*h,200-6*h,85+15*h,
-    198-5*h,82+9*h,196-7*h,80+14*h,190,80);
-  p(curl,195,79,207,82,216+4*h,87+11*h,210,91,211+3*h,93+7*h,202,85);
-  p(umber,192,78,197,82,199-5*h,84+13*h,196-4*h,82+7*h,195-5*h,81+9*h);
-  line(copper,195,81,200,84,203+5*h,89+7*h);
-  line('#a85537',204,80,212,84+6*h,214+5*h,85+5*h);
-  line('#e79447',211,85,215+5*h,87+8*h);
-  line(copper,193,82,194-2*h,85+6*h);
-  r('#ad593e',208,87,2,2);
-  if(h>.3) {
-    line(hairShadow,211,94,219,101,224,100);
-    line(brass,211,96,215,99);
-    line(hairShadow,209,92,217,101,217,107,213,110);
-    line(hairShadow,194,80,197,90,195,93);
+  if(h<=0) return;
+  const x=207-6*h, y=87+14*h, u=206+16*h;
+  const night='#1d0e1b',brown='#402024',chestnut='#6e3223';
+  p(night,192,77,207,79,212,86,u,92+6*h,210,94,208,94+10*h,202,92,
+    x+5,y-4,x+2,y,x-3,y+3,x,y-1,x+1,y-5,193,87);
+  p(brown,194,77,207,80,210,87,u-2,91+5*h,207,91,207,93+7*h,199,86);
+  p(chestnut,194,81,206,83,209,87,u-2,92+4*h,209,91,201,86);
+  p(brown,194,81,200,84,x+4,y-7,x+2,y-2,x-1,y+1,x+1,y-5);
+  line('#a55830',200,82,207,86,u-4,91+3*h);
+  line('#7e3726',196,85,x+2,y-7,x+1,y-4);
+  if(h>.2) {
+    const tip=210+10*h;
+    p(night,205,88,210,88,tip,91+8*h,tip,95+8*h,tip-4,99+8*h,tip-2,94+8*h,211,95);
+    line(chestnut,208,88,tip-2,91+7*h,tip-1,93+8*h);
+    line('#c47b45',208,88,tip-3,90+7*h);
   }
 }
 
@@ -441,26 +372,34 @@ function bowler({p,line},hat) {
   }
   const shape=(color,...pts)=>p(color,...rotated(pts));
   const edge=(color,...pts)=>line(color,...rotated(pts));
-  shape('#45182bdd',137,76,161,75,211,81,207,88,188,84,165,86,149,86);
-  shape(ink,138,71,140,59,145,50,157,45,184,43,199,45,208,48,216,58,219,73);
-  shape('#6c292f',140,71,142,60,146,52,155,48,171,46,194,46,207,50,214,58,217,73);
-  shape('#9f4331',141,61,148,51,161,47,188,46,204,50,209,57,207,70,141,71);
-  shape('#c56736',143,59,150,51,166,47,191,47,202,51,174,51,157,55,152,63,141,64);
-  shape('#e49044',143,61,146,54,154,50,165,48,159,51,151,54,148,61);
-  edge('#ffda70',142,61,145,55,151,51,166,47,182,46);
-  edge('#a45336',157,57,167,54,178,55,192,52);
-  edge('#712838',173,56,184,56,192,54);
-  edge('#e6964b',201,48,209,53,214,60,215,64);
+  shape('#2b0f24a8',137,76,161,75,211,81,207,88,188,84,165,86,149,86);
+  // Turned felt catches the sconce light at the left corner of the crown.
+  shape(ink,135,71,137,58,140,51,145,46,155,42,170,40,188,40,202,42,210,46,218,54,221,73);
+  shape('#401d25',137,71,139,59,142,52,147,47,157,43,172,42,191,42,203,44,211,49,217,57,219,73);
+  shape('#6c3226',139,64,143,52,147,48,158,43,175,42,191,42,201,44,211,51,214,59,209,64,200,68,143,65);
+  shape('#904326',140,62,144,52,152,46,165,43,186,42,197,44,204,48,207,54,198,61,185,64,152,65);
+  shape('#b25c2d',140,61,144,52,151,47,164,44,185,43,197,45,202,48,185,46,174,48,165,53,154,55,150,60);
+  shape('#da803b',141,60,144,52,150,47,162,44,178,43,187,44,165,46,154,51,149,55);
+  shape('#6b3125',158,58,174,57,182,54,178,57,168,59,165,63,156,62);
+  edge('#ffbf62',140,60,144,52,150,47,165,43,183,42);
+  edge('#ffd682',142,56,148,49,155,46);
+  edge('#cf7139',156,54,166,51,176,51,184,49);
+  edge('#774022',172,58,184,55,193,54);
+  edge('#bc6335',201,44,209,48,216,57,217,62);
+  edge('#d98d47',208,48,213,52);
   // Grosgrain band and folded bow.
-  shape(ink,139,62,152,62,169,65,200,65,217,61,219,74,182,79,137,75);
-  shape('#4d2c38',140,64,167,67,201,67,217,64,216,68,202,71,160,70,140,68);
+  shape(ink,136,61,152,62,169,65,200,65,219,61,220,74,182,79,136,75);
+  shape('#402539',138,63,167,67,201,67,217,64,216,68,202,71,160,70,138,68);
+  shape('#694048',139,63,149,65,154,65,144,69,138,67);
+  edge('#946053',138,67,141,67,147,65);
   edge('#a76142',140,62,170,65,198,65,215,62);
   shape('#291931',196,63,202,66,208,62,212,62,211,73,205,71,196,74);
   edge('#895139',197,64,204,68,211,63);
   edge('#c37d47',203,66,203,70);
   // Rolled brim. Its right tip moves by twelve pixels as the hat is straightened.
   shape(ink,122,69,127,68,141,70,163,72,194,73,218,70,231,67,235,70,233,75,225,79,205,81,164,82,139,80,128,77);
-  shape('#823535',124,70,151,72,177,74,207,73,233,69,229,74,209,77,158,78,134,76);
+  shape('#542228',124,70,151,72,177,74,207,73,233,69,229,74,209,77,158,80,134,76);
+  shape('#983d28',124,70,142,71,168,73,207,73,231,70,226,73,207,75,173,77,149,77,132,74);
   shape('#de7a3c',125,70,144,71,161,72,181,74,172,76,135,75);
   edge('#ffb34d',125,70,141,71,156,73,179,74);
   edge('#f6be60',207,73,222,71,232,69);
@@ -480,9 +419,9 @@ export function drawMirror(ctx,t=0,state={}) {
   ctx.drawImage(glass,0,0);
   const [hat,hair,tie,dust,buttons]=['hat','hair','tie','dust','buttons']
     .map(k=>Math.round(32*clamp(state[k]))/32);
-  const blink=(t+1.6)%4.43<.14, look=Math.sin(t*1.21)>.59?-1:0;
+  const blink=(t+1.6)%4.43<.14;
   const smile=hat+hair+tie+dust+buttons>4.92;
-  const key=[hat,hair,tie,dust,buttons,blink,look].join('/');
+  const key=[hat,hair,tie,dust,buttons,blink,reflection?.naturalWidth].join('/');
   if(lastPose!==key) {
     const c=figure.getContext('2d');
     c.clearRect(0,0,480,270);
@@ -490,13 +429,11 @@ export function drawMirror(ctx,t=0,state={}) {
     suit(b,buttons);
     collar(b,tie);
     dirt(b,dust);
-    face(b,blink,look,smile);
+    face(c,blink,smile);
     locks(b,hair);
     bowler(b,hat);
     lastPose=key;
   }
-  ctx.drawImage(figure,0,-Math.round(Math.sin(t*1.95)*.72));
-  ctx.drawImage(lower,0,0);
   ctx.save();
   const b=brushes(ctx);
   for (let i=0;i<15;i++) {
@@ -505,6 +442,8 @@ export function drawMirror(ctx,t=0,state={}) {
     b.r(Math.cos(t*2+i)>.4?'#fff1a6a6':'#ffd88951',x,y,1+i%2);
   }
   ctx.restore();
+  ctx.drawImage(figure,0,-Math.round(Math.sin(t*1.95)*.72));
+  ctx.drawImage(lower,0,0);
 }
 
 const tidy = {hat:1, hair:1, tie:1, dust:1, buttons:1};

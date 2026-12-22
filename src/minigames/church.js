@@ -4,11 +4,8 @@ import { stage } from './stage.js';
 import { sparkle } from './touch.js';
 import { createFoley } from './foley.js';
 import { flashback } from '../scene.js';
+import { pitches, phrases } from '../music/motifs.js';
 
-// Scale degrees 1, 2, 3, 5, 7 in D major, from the game's church theme.
-// The numbers on the keyboard refer to physical keys, not scale degrees.
-const pitches=[62,64,66,69,73];
-const phrases=[[1,3,4],[5,4,3,2],[4,5,4,3,1]];
 const colors=['#ffbb90','#ffe399','#9fe7d5','#a4cffb','#e1abff'];
 const controls=`
   <div class="deck hymn">
@@ -69,12 +66,6 @@ export default function mount(host) {
   const msg=find('.msg'), hint=find('.hint'), again=find('.again');
   let round=0, progress=0, phase='listen', timer=0, demo=0, age=1;
   let active=0, wrong=false, assist=false, selected=1, mistakes=0;
-  // Keep the street music from playing over the hymn.
-  const track=host.sound.id;
-  host.sound.scene?.('organ');
-  host.signal.addEventListener('abort',()=>{
-    if(host.sound.id==='organ')host.sound.scene(track);
-  },{once:true});
 
   function update() {
     const input=phase==='answer';

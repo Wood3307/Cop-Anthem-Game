@@ -1,10 +1,10 @@
 // The three folded edges share seams. Coordinates are in the 480 × 270 stage.
 export const sheets = [
-  { zone:'肩背', title:'HERALD', x:117,y:93,w:104,h:60,
+  { zone:'肩背', title:'HERALD', x:134,y:93,w:104,h:60,
     edge:[[0,0],[81,0],[81,19],[104,19],[104,60],[0,60]] },
-  { zone:'膝头', title:'GAZETTE', x:198,y:88,w:119,h:65,
+  { zone:'膝头', title:'GAZETTE', x:215,y:88,w:119,h:65,
     edge:[[0,0],[98,0],[98,39],[119,39],[119,65],[23,65],[23,24],[0,24]] },
-  { zone:'脚踝', title:'POST', x:296,y:109,w:80,h:44,
+  { zone:'脚踝', title:'POST', x:313,y:109,w:80,h:44,
     edge:[[0,0],[80,0],[80,44],[21,44],[21,18],[0,18]] },
 ];
 export const rack = [2,0,1];
@@ -23,9 +23,10 @@ export function fit(game, index) {
 
 // Generous target areas include the labels, not just the thin outline of the paper.
 export function zoneAt(x,y) {
-  if (y<64 || y>173 || x<103 || x>388) return -1;
-  if (x < (y<112?198:221)) return 0;
-  return x < (y<127?296:317)?1:2;
+  const [coat,knees,boots]=sheets;
+  if (y<64 || y>173 || x<coat.x-14 || x>boots.x+boots.w+12) return -1;
+  if (x < (y<112?knees.x:coat.x+coat.w)) return 0;
+  return x < (y<127?boots.x:knees.x+knees.w)?1:2;
 }
 
 export function edge(c,paper) {

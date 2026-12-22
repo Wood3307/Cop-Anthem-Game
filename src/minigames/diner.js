@@ -141,7 +141,8 @@ export default function mount(host) {
     const finish=dish===3 && phase==='landed'?age:0;
     const pose=bitePose(eating?age:0,dish,eating?bites:0,serving,height,finish);
     drawSeatedSoapy(c,pose,t);
-    c.save();c.translate(431,170);c.scale(3,3);
+    // Keep the waiter between the stacked plates and the coffee cup.
+    c.save();c.translate(386,170);c.scale(3,3);
     drawActor(c,'waiter',0,0,'left',0,t);c.restore();
     table(c);
     for (let i=0;i<dish;i++)plate(c,stack,height-6*i);

@@ -1,11 +1,16 @@
 import { stage, clamp } from './stage.js';
 import { touch } from './touch.js';
 import { createFoley } from './foley.js';
-import { drawMirror, drawReveal } from './restaurant/mirror.js';
+import { prepareMirror, drawMirror, drawReveal } from './restaurant/mirror.js';
 import { amount, fresh, hit, nextButton, score, stroke, target, tasks } from './restaurant/dressing.js';
 import { content, css, feedback } from './restaurant/callboard.js';
 
 export default function mount(host) {
+  const ready=prepareMirror();
+  return ready ? ready.then(()=>{if(!host.signal.aborted) return play(host);}) : play(host);
+}
+
+function play(host) {
   const field=stage({...host,skip:()=>{
     if(view.phase==='door') finish();
     else host.skip();
@@ -227,7 +232,7 @@ export default function mount(host) {
     if(view.phase==='door') {
       const p=clamp((age-.2)/1.36,0,1);
       drawReveal(c,t,reduceMotion?Number(p>.65):p*p*(3-2*p));
-      if(age>=1.57 && !creaked) {creaked=true;fx('sole');}
+      if(age>=1.57 && !creaked) {creaked=true;host.sound.cue?.('shoes');fx('sole');}
       if(age>=2.55) finish();
       return;
     }

@@ -16,26 +16,6 @@ export function slotAt({x,y}) {
   return y<194||y>258?-1:rack.find((id,i)=>x>=slotX(i)-2&&x<slotX(i)+80)??-1;
 }
 
-export function leaves(c,t,gust) {
-  c.save();
-  for(let i=0;i<19;i++){
-    if(i>5 && !gust) break;
-    const x=(i*89+t*17+gust*670+Math.sin(t*1.3+i)*15)%530-20;
-    const y=(i*137+t*(11+i%5))%285-12+Math.cos(i+t*2)*4-gust*32;
-    if(i>5) c.globalAlpha=Math.sin(Math.PI*gust);
-    c.save();
-    c.translate(Math.round(x),Math.round(y));
-    c.rotate(Math.round(2*Math.sin(t*1.7+i)+gust*14)*Math.PI/4);
-    c.fillStyle=i%2?'#d4562c':'#ea882d';
-    c.fillRect(-3,-1,5,3);
-    c.fillStyle=i%2?'#ffae53':'#ffd56e';
-    c.fillRect(-1,-2,4,2);c.fillRect(2,-3,1,1);
-    c.fillStyle='#8e4331';c.fillRect(-4,2,2,1);
-    c.restore();
-  }
-  c.restore();
-}
-
 function outline(c,p,id,g,ui,t) {
   const hot=ui.hover===id || ui.focus && g.cursor===id;
   const lit=ui.hint && g.selected===id;

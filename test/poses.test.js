@@ -1,34 +1,68 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { ctx } from '../test-support/play.js';
 import { drawBench } from '../src/minigames/park/bench.js';
+import { sheets } from '../src/minigames/park/papers.js';
+import { prepareMirror, drawMirror } from '../src/minigames/restaurant/mirror.js';
 import { carryUmbrella } from '../src/art/actors.js';
 
-// Record only the actor layers. We want the actual palm/seat contact pixels,
-// independent of which gust, scarf or coat frame is drawn over them.
-test('the supporting hand stays planted through all 19 bench poses and shivers', t=>{
+test('the sleeper and the waking figure share one unscaled seat position', t=>{
   const previous=globalThis.document;
   t.after(()=>{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;});
-  globalThis.document={createElement(){
-    const brush={...ctx,skin:[],
-      clearRect(){this.skin=[];},
-      fillRect(x,y,w,h){
-        if(this.fillStyle==='#efab72' && x<80 && y>=140)this.skin.push([x,y,w,h]);
-      }
-    };
-    return {getContext:()=>brush};
+  const image={};
+  globalThis.document={createElement(tag){
+    if(tag==='img') return image;
+    return {getContext:()=>ctx};
   }};
-  let reference;
-  for(let i=0;i<=18;i++){
-    const contacts=[];
-    drawBench({...ctx,drawImage(layer,dx,dy){
-      for(const [x,y,w,h] of layer.getContext('2d').skin)
-        contacts.push([x+dx,y+dy,w,h]);
-    }},i*.14,{rise:i/18,gust:i/18});
-    assert.ok(contacts.some(([x,y])=>x>51 && y>=149));
-    reference??=contacts;
-    assert.deepEqual(contacts,reference);
+  const draws=[];
+  const stage={...ctx,drawImage(source,...rect){
+    if(source===image)draws.push(rect);
+  }};
+  drawBench(stage,0);
+  // The first tick can precede decode. Use the actual PNG header for the
+  // dimensions reported by the browser on every subsequent tick.
+  const png=readFileSync(new URL('../'+image.src,import.meta.url));
+  image.naturalWidth=png.readUInt32BE(16);
+  image.naturalHeight=png.readUInt32BE(20);
+  const w=image.naturalWidth,h=image.naturalHeight/2;
+  assert.ok(Number.isInteger(h));
+  assert.ok(w>=350 && 56+w<=425 && 90+h>=153 && 90+h<=158);
+  assert.ok(sheets[0].x-sheets[0].w*.06>127,'paper must clear the face even during the landing bounce');
+  for(const reduceMotion of [false,true]){
+    for(const gust of [0,.25,.5,.75,1,0]){
+      draws.length=0;
+      drawBench(stage,3*gust,{gust,reduceMotion});
+      assert.deepEqual(draws,[[0, gust<.5?0:h, w,h, 56,90,w,h]]);
+    }
   }
+});
+
+test('mirror expressions and blinks stay aligned without stretching the face', async t=>{
+  const previous=globalThis.document;
+  t.after(()=>{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;});
+  const draws=[];
+  const image={async decode(){
+    const png=readFileSync(new URL('../'+this.src,import.meta.url));
+    this.naturalWidth=png.readUInt32BE(16);
+    this.naturalHeight=png.readUInt32BE(20);
+  }};
+  const brush={...ctx,drawImage(source,...rect){
+    if(source===image)draws.push(rect);
+  }};
+  globalThis.document={createElement:tag=>tag==='img'?image:{getContext:()=>brush}};
+  await prepareMirror();
+  const s=image.naturalHeight;
+  assert.equal(image.naturalWidth,3*s);
+  drawMirror(ctx,0);
+  drawMirror(ctx,2.9);
+  drawMirror(ctx,4,{hat:1,hair:1,tie:1,dust:1,buttons:1});
+  assert.deepEqual(draws,[
+    [0,0,s,s,121,42,s,s],
+    [0,0,s,s,121,42,s,s],
+    [s+35,52,44,11,156,94,44,11],
+    [2*s,0,s,s,121,42,s,s],
+  ]);
 });
 
 test('the umbrella grip follows the shaft through both directions, strides and taps',()=>{
