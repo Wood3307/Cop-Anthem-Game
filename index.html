@@ -226,6 +226,83 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 @keyframes fade{from{filter:brightness(0)}to{filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+/* A linen album, with a mounted print facing the back of a postcard. */
+.hudnav .album-link{border-color:#dfb66d;background:linear-gradient(110deg,#3c3040,#1a192c 60%);gap:.65cqw}
+.album-link svg{color:#ffcf80;width:1.55em;height:1.55em}
+.album-link small{display:block;font:bold 1em Georgia;border-left:1px solid #ffd28270;padding-left:.65cqw}
+#overlay:has(.album){z-index:8;background:#080d1cd4;backdrop-filter:blur(.45cqw)}
+.album{width:92cqw;height:51.4cqw;position:relative;padding:0 2.25cqw;color:#ffe8b8;
+  border:.24cqw solid #131324;outline:.1cqw solid #d3a362;
+  background:repeating-linear-gradient(70deg,#8188a809 0 1px,transparent 1px 3px),linear-gradient(115deg,#273248,#161a2d 42%,#242b40);
+  box-shadow:0 1cqw 3cqw #050612, inset 0 0 0 .4cqw #1a1d2c,inset 0 0 0 .48cqw #ac8756}
+.album header,.album nav,.album figcaption,.album h4{display:flex;align-items:center}
+.album header{height:6cqw;gap:1.6cqw}
+.album header h2{font:bold 2.45cqw var(--serif);letter-spacing:.18em}
+.album header span{font:.94cqw Georgia;letter-spacing:.22em;color:#d3a96e;display:flex;align-items:center;flex:1;gap:2cqw}
+.album header span:after,.album h4:after{content:'';height:1px;background:currentColor;opacity:.47;flex:1}
+.album header div{color:#dfc9a3;font-size:1.2cqw}
+.album header b{font:italic 1.9cqw Georgia;color:var(--gold)}
+.album header button,.album [data-step]{font:3.2cqw/1 Georgia;width:4cqw;height:4cqw}
+.album header button{font:2.4cqw/1 sans-serif;margin-right:-.85cqw}
+.leaves{display:grid;grid-template-columns:54% 46%;height:33.4cqw;box-shadow:0 .45cqw .6cqw #0d0b1c}
+.album figure{padding:1.65cqw 1.45cqw 0;position:relative;margin:0;
+  background:linear-gradient(90deg,#1b2131,#353747 4%,#2f3243 91%,#181823);border:1px solid #897050}
+.photograph{position:relative;display:block;width:100%;padding:.65cqw;background:#fce7c0;box-shadow:0 .35cqw .5cqw #0e0d1b;cursor:zoom-in}
+.album canvas{display:block;width:100%;height:auto}
+.photograph:after{content:'';position:absolute;inset:-.28cqw;
+  background:linear-gradient(135deg,#211d29 49%,transparent 50%) left top,
+    linear-gradient(225deg,#211d29 49%,transparent 50%) right top,
+    linear-gradient(315deg,#211d29 49%,transparent 50%) right bottom,
+    linear-gradient(45deg,#211d29 49%,transparent 50%) left bottom;
+  background-size:2.8cqw 2.8cqw;background-repeat:no-repeat;pointer-events:none}
+.photograph span{position:absolute;right:1.5cqw;bottom:1.5cqw;background:#141426dc;color:#ffdfaa;font-size:1.14cqw;padding:.35cqw .8cqw;opacity:0}
+.photograph:is(:hover,:focus-visible):enabled span,.enlarged .photograph span{opacity:1}
+.album figcaption{margin-top:1.42cqw;padding:0 .4cqw;font:bold 1.6cqw var(--serif);letter-spacing:.12em}
+.album figcaption span{margin-left:auto;font:1.16cqw var(--serif);color:#edd1a1}
+.album article{position:relative;padding:2.1cqw 2.6cqw 1.4cqw;color:#412d24;
+  background:linear-gradient(90deg,#74533861,transparent 2%,#fffcdd44 5%,transparent 30%,#efcb9133),
+    repeating-linear-gradient(4deg,#a380500a 0 1px,transparent 1px 3px),#f9e7c4;
+  box-shadow:inset 0 0 1.4cqw #8c512f66,inset 0 -.24cqw #c99f6b}
+.album article small{font:bold 1.25cqw Georgia,var(--serif);color:#914127;letter-spacing:.1em}
+.album article h3{font:bold 3.15cqw/1.3 var(--serif);margin:.55cqw 0 .8cqw;letter-spacing:.1em;color:#362339}
+.album article p{font:600 1.56cqw/1.5 var(--serif);text-wrap:pretty}
+.album h4{gap:1cqw;color:#8c3c2b;font:bold 1.33cqw var(--serif);letter-spacing:.12em;margin:1.45cqw 0 .8cqw}
+.album ol{padding:0;margin:0;list-style:none;font-size:1.35cqw;line-height:1.58}
+.album li{position:relative;padding-left:1.65cqw;margin-top:.5cqw}
+.album li:before{content:'';position:absolute;left:.2cqw;top:.65cqw;width:.55cqw;height:.55cqw;transform:rotate(45deg);background:#994631}
+.postmark{position:absolute;top:1.55cqw;right:2.1cqw;width:6.2cqw;height:6.2cqw;
+  transform:rotate(13deg);color:#983726a1;display:grid;align-content:center;text-align:center;border:.26cqw double currentColor;
+  outline:1px dashed currentColor;outline-offset:.2cqw;border-radius:50%;font:bold .7cqw Georgia;letter-spacing:.08em}
+.postmark i{font:1.5cqw/1.2 Georgia}
+.album nav{height:11.35cqw;justify-content:space-between}
+.album [data-page]{width:11.5cqw;position:relative;box-shadow:0 .2cqw .3cqw #0d0d18;outline:.1cqw solid #bea58299}
+.album [data-page] b{position:absolute;bottom:0;left:0;color:#ffe7c3;background:#141525e6;font:bold 1cqw Georgia;padding:.15cqw .45cqw}
+.album [data-page][aria-current=true]{outline:.22cqw solid var(--gold);outline-offset:.28cqw}
+.album [data-page][aria-current=true]:before{content:'';position:absolute;left:calc(50% - .52cqw);top:-1.6cqw;border:.52cqw solid transparent;border-top-color:var(--gold)}
+.album [data-page][aria-current=true] b{background:var(--gold);color:var(--ink)}
+.album [data-page]:is(:hover,:focus-visible){outline:.2cqw solid #fff1c8}
+.album [data-page] svg{position:absolute;left:50%;top:50%;width:2cqw;height:2cqw;transform:translate(-50%,-50%)}
+.album [data-page]:has(svg) canvas{filter:grayscale(.65) brightness(.4)}
+.album.sealed .photograph{opacity:1;background:#b6a892}
+.sealed .photograph canvas{filter:saturate(.72) brightness(.85)}
+.sealed figcaption{justify-content:center;color:#dfc394}
+.sealed h4{margin-top:3cqw}
+.sealed footer{position:absolute;bottom:3cqw;font-size:1.18cqw;color:#724c3c}
+.album.enlarged header,.album.enlarged nav,.album.enlarged article,.enlarged figcaption{visibility:hidden}
+.enlarged figure{position:static}
+.enlarged .photograph{position:absolute;z-index:1;inset:0;height:100%;cursor:zoom-out;padding:0}
+.enlarged .photograph:after{display:none}
+.enlarged .photograph canvas{height:100%}
+@media(max-width:920px),(pointer:coarse){
+  .album article{padding:1.5cqw 2cqw}
+  .album ol{font-size:1.43cqw;line-height:1.34}
+  .album h4{font-size:1.55cqw;margin:1.1cqw 0 .7cqw}
+  .album article p{font-size:1.72cqw;line-height:1.34}
+  .album header div,.album article small,.album figcaption span,.sealed footer{font-size:1.45cqw}
+  .album [data-page] b{font-size:1.4cqw}
+  .album header button,.album [data-step]{font-size:3.9cqw}
+}
+
 </style>
 </head>
 <body>
@@ -1589,8 +1666,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     c.save();
     c.translate(tipX, tipY);
     c.scale(sign, 1);
-    const r = (x2, y2, w, h, ink9) => {
-      c.fillStyle = ink9;
+    const r = (x2, y2, w, h, ink10) => {
+      c.fillStyle = ink10;
       c.fillRect(x2, y2, w, h);
     };
     r(-1, -21, 3, 21, actorInk);
@@ -1651,10 +1728,10 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     };
     return { r, line, oval: oval2, glow, wash: wash2, rnd, pick };
   }
-  function skyline(p, night) {
+  function skyline(p, night2) {
     const { r, line, oval: oval2, glow, wash: wash2, rnd, pick } = p;
-    wash2(0, 147, night ? ["#0a1430", "#18234c", "#414270", "#77557e", "#cc8276"] : ["#343665", "#89618a", "#e48270", "#ffbc78", "#fbe499"]);
-    if (night) {
+    wash2(0, 147, night2 ? ["#0a1430", "#18234c", "#414270", "#77557e", "#cc8276"] : ["#343665", "#89618a", "#e48270", "#ffbc78", "#fbe499"]);
+    if (night2) {
       for (let i = 0; i < 140; ++i) r(rnd(0, W), rnd(3, 94), 1, 1, pick(["#7275aa", "#ceddf5", "#9083ae"]));
       glow(132, 44, 45, "#a09fed52");
       oval2(132, 44, 11, 11, "#fff2d4");
@@ -1666,13 +1743,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     for (let i = 0; i < 44; ++i) {
       const x = rnd(-50, W), y = rnd(23, 95), n = rnd(8, 59);
-      r(x, y, n, 1, night ? "#63598c66" : "#ffd39c66");
+      r(x, y, n, 1, night2 ? "#63598c66" : "#ffd39c66");
       if (rnd(0, 3) === 1) {
-        r(x + 8, y - 3, n, 3, night ? "#68639840" : "#f9a98555");
-        r(x + 16, y - 5, Math.round(n * 0.55), 2, night ? "#b484b51a" : "#ffa07e66");
+        r(x + 8, y - 3, n, 3, night2 ? "#68639840" : "#f9a98555");
+        r(x + 16, y - 5, Math.round(n * 0.55), 2, night2 ? "#b484b51a" : "#ffa07e66");
       }
     }
-    const colors2 = night ? ["#393964", "#303357", "#222742"] : ["#ac6880", "#76567a", "#474162"];
+    const colors2 = night2 ? ["#393964", "#303357", "#222742"] : ["#ac6880", "#76567a", "#474162"];
     colors2.forEach((color, layer2) => {
       for (let x = -7; x < W; ) {
         const w = rnd(9, 24), y = rnd(70, 108) + layer2 * 8;
@@ -1691,7 +1768,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         x += w;
       }
     });
-    if (night) return;
+    if (night2) return;
     const block = "#513954";
     for (let i = 0; i < 25; ++i) {
       const y = 41 + Math.round(i * 0.65);
@@ -1732,7 +1809,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function tree(p, x, y, height2, autumn) {
     const { line, r, rnd, pick } = p;
     const colors2 = autumn ? ["#713544", "#ac4934", "#f08c3f"] : ["#343054", "#503453", "#975452"];
-    function branch(x0, y0, a, length, width) {
+    function branch2(x0, y0, a, length, width) {
       const u = Math.round(x0 + Math.cos(a) * length), v = Math.round(y0 + Math.sin(a) * length);
       line(x0, y0, u, v, ink, width);
       if (width > 2) line(x0 + width - 1, y0, u + width - 1, v, autumn ? "#743d42" : "#37304e");
@@ -1742,12 +1819,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         return;
       }
       const next = Math.floor(width * 0.7);
-      branch(u, v, a + rnd(-28, 28) * 0.01, length * 0.78, next);
-      branch(u, v, a + (rnd(0, 1) ? 1 : -1) * rnd(42, 99) * 0.01, length * 0.69, next);
+      branch2(u, v, a + rnd(-28, 28) * 0.01, length * 0.78, next);
+      branch2(u, v, a + (rnd(0, 1) ? 1 : -1) * rnd(42, 99) * 0.01, length * 0.69, next);
     }
-    branch(x, y, -1.58, height2 * 0.31, 8);
+    branch2(x, y, -1.58, height2 * 0.31, 8);
     for (const sign of [-1, 1]) {
-      branch(x + 2, y - height2 * 0.34, -1.56 + sign * 0.85, height2 * 0.31, 5);
+      branch2(x + 2, y - height2 * 0.34, -1.56 + sign * 0.85, height2 * 0.31, 5);
       line(x + 3, y - 9, x + sign * 10, y, ink, 3);
     }
   }
@@ -1785,9 +1862,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     glow(x, y + 4, 28, "#ff92338c");
     glow(x, y + 3, 12, "#ffd47072");
   }
-  function pavement(p, night) {
+  function pavement(p, night2) {
     const { r, rnd, pick, oval: oval2, glow, wash: wash2 } = p;
-    wash2(148, 122, night ? ["#36385a", "#373752", "#232b49"] : ["#655061", "#59495b", "#39364e"]);
+    wash2(148, 122, night2 ? ["#36385a", "#373752", "#232b49"] : ["#655061", "#59495b", "#39364e"]);
     for (let y = 157, j = 0; y < 251; ++j) {
       const h = 7 + j;
       r(0, y, W, 1, "#11163755");
@@ -1795,12 +1872,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         const w = rnd(20 + j, 34 + j * 2);
         r(x, y, 1, h, "#0f1d343e");
         r(x + 1, y + 1, w - 1, h - 1, pick(["#f7b18609", "#110f2a12", "#150e1d14"]));
-        r(x + 2, y + 1, rnd(3, w - 3), 1, night ? "#b5a5e424" : "#f2ba9526");
+        r(x + 2, y + 1, rnd(3, w - 3), 1, night2 ? "#b5a5e424" : "#f2ba9526");
         x += w;
       }
       y += h;
     }
-    for (const x of night ? [78, 415] : [68, 364]) {
+    for (const x of night2 ? [78, 415] : [68, 364]) {
       glow(x, 157, 54, "#f8a25667");
       for (let i = 0; i < 75; ++i) {
         const y = rnd(156, 244);
@@ -2310,7 +2387,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       }
       rect2(x, 144, w, 8, ink2);
     }
-    function skyline2() {
+    function skyline3() {
       gradient(0, 0, 480, 155, sky);
       for (let i = 0; i < 120; i++) rect2(rnd(480), rnd(94), 1, 1, pick(["#ffdda999", "#dfffff4d", "#ffeece55"]));
       glow(moon, 43, 33, "#efdbcb");
@@ -2606,7 +2683,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       lampGlass(326, 105);
       rect2(284, 154, 32, 1, "#ce4850");
     }
-    function shop2(lady) {
+    function shop3(lady) {
       facade(lady ? "#214547" : "#6e3942", lady ? "#709386" : "#ac7060");
       const wood2 = lady ? "#204450" : "#432c39";
       label(lady ? "GREEN & CO" : "FINE HATS", 298, 61, 154, wood2);
@@ -2835,8 +2912,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         sign(x === 126 ? "11" : x === 248 ? "12" : "15", x, 71, light);
       }
     }
-    skyline2();
-    ({ restaurant, window: () => shop2(false), diner, lady: () => shop2(true), theater, umbrella: tobacconist, lottery, elm })[id]();
+    skyline3();
+    ({ restaurant, window: () => shop3(false), diner, lady: () => shop3(true), theater, umbrella: tobacconist, lottery, elm })[id]();
     pavement2();
     rect2(lamp2 - 2, 86, 4, 68, ink2);
     rect2(lamp2 - 1, 86, 1, 63, "#805e4b");
@@ -3420,8 +3497,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const flap = Math.round(3 * Math.sin(t2 * 11));
     ctx2.save();
     ctx2.translate(228, 122 - hop);
-    function r(x, y, w, h, ink9) {
-      ctx2.fillStyle = ink9;
+    function r(x, y, w, h, ink10) {
+      ctx2.fillStyle = ink10;
       ctx2.fillRect(x, y, w, h);
     }
     for (const s of [-1, 1]) {
@@ -3448,7 +3525,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 
   // src/minigames/cab.js
   function drawCab(c, x, passenger, t2) {
-    const ink9 = "#171527", wood2 = "#813e36", gold4 = "#e2aa5f", bay = "#a75234", dark2 = "#552a2c";
+    const ink10 = "#171527", wood2 = "#813e36", gold4 = "#e2aa5f", bay = "#a75234", dark2 = "#552a2c";
     const r = (u, v, w, h, color) => {
       c.fillStyle = color;
       c.fillRect(Math.round(u), Math.round(v), w, h);
@@ -3471,41 +3548,41 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       const reach = stride * phase, lift2 = Math.max(0, reach * 6);
       line(u, -31, u + reach * 8, -17 - lift2, 5, color);
       line(u + reach * 8, -17 - lift2, u + reach * 12, -5 - lift2, 4, color);
-      r(u + reach * 12 - 2, -5 - lift2, 7, 5, ink9);
+      r(u + reach * 12 - 2, -5 - lift2, 7, 5, ink10);
     }
     leg(-111, -1, dark2);
     leg(-94, 1, dark2);
-    line(-82, -43, -72, -26, 6, ink9);
+    line(-82, -43, -72, -26, 6, ink10);
     oval2(-103, -38, 26, 13, dark2);
     oval2(-103, -40, 24, 11, bay);
     leg(-118, 1, bay);
     leg(-85, -1, bay);
-    line(-118, -42, -134, -65, 15, ink9);
+    line(-118, -42, -134, -65, 15, ink10);
     line(-120, -42, -135, -65, 12, bay);
     r(-135, -70, 4, 10, dark2);
     r(-129, -69, 3, 9, dark2);
     oval2(-135, -59, 10, 8, bay);
     line(-141, -62, -151, -50, 8, bay);
     r(-152, -50, 9, 6, dark2);
-    r(-140, -61, 3, 3, ink9);
+    r(-140, -61, 3, 3, ink10);
     r(-140, -61, 1, 1, "#fff1c7");
-    line(-144, -58, -139, -50, 2, ink9);
-    line(-146, -48, -56, -43, 1, ink9);
-    line(-112, -51, -117, -27, 4, ink9);
+    line(-144, -58, -139, -50, 2, ink10);
+    line(-146, -48, -56, -43, 1, ink10);
+    line(-112, -51, -117, -27, 4, ink10);
     r(-116, -41, 5, 4, gold4);
-    line(-114, -34, -21, -24, 4, ink9);
+    line(-114, -34, -21, -24, 4, ink10);
     line(-114, -34, -21, -24, 1, gold4);
     c.save();
     c.translate(-50, -28);
     c.scale(1.5, 1.5);
     drawActor(c, "merchant", 0, 0, "left", 0, t2, false, { hand: [7, -11] });
     c.restore();
-    r(-61, -36, 101, 13, ink9);
+    r(-61, -36, 101, 13, ink10);
     r(-59, -34, 97, 6, wood2);
-    r(-36, -83, 74, 60, ink9);
+    r(-36, -83, 74, 60, ink10);
     r(-33, -79, 68, 51, wood2);
-    r(-41, -83, 84, 6, ink9);
-    r(-36, -86, 74, 4, ink9);
+    r(-41, -83, 84, 6, ink10);
+    r(-36, -86, 74, 4, ink10);
     r(-38, -80, 78, 2, gold4);
     r(-22, -75, 44, 45, gold4);
     r(-20, -73, 40, 41, "#302236");
@@ -3523,15 +3600,15 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     r(13, -37, 6, 2, gold4);
     for (const side of [-1, 1]) {
       const u = side * 29;
-      r(u - 4, -65, 8, 17, ink9);
+      r(u - 4, -65, 8, 17, ink10);
       r(u - 2, -62, 4, 9, "#ffdd86");
-      oval2(u, -15, 15, 15, ink9);
+      oval2(u, -15, 15, 15, ink10);
       oval2(u, -15, 12, 12, "#39273a");
       for (let k = 0; k < 8; k++) {
         const a = x / 15 + k * Math.PI / 4;
         line(u, -15, u + 11 * Math.cos(a), -15 + 11 * Math.sin(a), 2, "#ba7945");
       }
-      oval2(u, -15, 4, 4, ink9);
+      oval2(u, -15, 4, 4, ink10);
       r(u - 2, -17, 5, 5, gold4);
     }
     c.restore();
@@ -3581,15 +3658,15 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       c.fillStyle = color;
       c.fillRect(x2, y, w, h);
     };
-    const ink9 = "#17162a", red2 = "#963d36", gold4 = "#f4b460";
-    for (let i = 0; i < 17; i++) r(30 - i * 2, -35 - i, 3, 1, ink9);
+    const ink10 = "#17162a", red2 = "#963d36", gold4 = "#f4b460";
+    for (let i = 0; i < 17; i++) r(30 - i * 2, -35 - i, 3, 1, ink10);
     r(-3, -2, 84, 2, "#241b2aa8");
     for (const u of [9, 18, 55, 64]) {
-      r(u, -8, 7, 8, ink9);
+      r(u, -8, 7, 8, ink10);
       r(u + 2, -5, 3, 3, "#916654");
     }
-    r(0, -34, 78, 28, ink9);
-    r(5, -37, 66, 4, ink9);
+    r(0, -34, 78, 28, ink10);
+    r(5, -37, 66, 4, ink10);
     r(11, -36, 55, 2, "#815348");
     r(2, -30, 74, 22, red2);
     r(1, -32, 76, 2, gold4);
@@ -3600,13 +3677,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       r(x2, -19, 7, 2, "#643638");
       if (i % 3 !== 1) {
         r(x2 + 2, -24, 3, 4, "#4a3240");
-        r(x2 + 1, -20, 5, 3, ink9);
+        r(x2 + 1, -20, 5, 3, ink10);
       }
     }
     r(27, -16, 24, 5, "#f4d693");
     r(31, -14, 16, 1, "#80504a");
     r(76, -15, 4, 4, "#ffe7ac");
-    r(77, -8, 5, 2, ink9);
+    r(77, -8, 5, 2, ink10);
     c.restore();
   }
   function traffic(c, t2, id) {
@@ -4248,11 +4325,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       const pad = 4 * i;
       frame3(47 + pad, 4 + pad, 262 - 2 * pad, 258 - 2 * pad, [ink4, brass4, gilt3, bronze, amber2][i], ink4, i === 2 ? 1 : 3);
     }
-    const night = c.createLinearGradient(0, 25, 0, 208);
-    night.addColorStop(0, "#162039");
-    night.addColorStop(0.47, "#364563");
-    night.addColorStop(1, "#8b4e46");
-    r(night, 65, 22, 226, 221);
+    const night2 = c.createLinearGradient(0, 25, 0, 208);
+    night2.addColorStop(0, "#162039");
+    night2.addColorStop(0.47, "#364563");
+    night2.addColorStop(1, "#8b4e46");
+    r(night2, 65, 22, 226, 221);
     for (let i = 0; i < 7; i++) {
       const x = 65 + i * 34, h = 58 + i * 39 % 60;
       r("#293045", x, h, 22, 194 - h);
@@ -4509,7 +4586,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   var umber = "#482332";
   var curl = "#773439";
   var copper = "#ab5236";
-  function face({ r, p, oval: oval2, line }, blink, look, smile2) {
+  function face({ r, p, oval: oval2, line }, blink, look, smile) {
     p(
       ink4,
       138,
@@ -4603,7 +4680,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     for (const d of [1, -1]) {
       const x = (u) => 178 + (u - 178) * d;
       const shape = (color, ...pts) => p(color, ...pts.map((v, i) => i % 2 ? v : x(v)));
-      const shift = d === 1 ? 0 : smile2 ? 1 : -1;
+      const shift = d === 1 ? 0 : smile ? 1 : -1;
       const k = d === 1 ? 0 : 1;
       shape("#d27350", 153, 98, 158, 94 + shift, 171, 95, 174, 99, 172, 105, 157, 105);
       shape("#a4463d", 155, 97, 161, 96 + shift, 170, 97, 173, 101, 172, 103, 161, 101);
@@ -4638,7 +4715,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     r("#fac37d", 178, 116, 1, 3);
     line("#c96643", 169, 114, 167, 116);
     line("#c05740", 186, 114, 188, 116, 189, 117);
-    const lift2 = smile2 ? 2 : 0;
+    const lift2 = smile ? 2 : 0;
     p("#ca6c4c", 166, 120 - lift2, 175, 119, 178, 120, 181, 119, 188, 121 - lift2, 182, 124, 172, 124);
     line("#612534", 166, 120 - lift2, 169, 121 - lift2, 176, 121, 179, 122, 184, 121, 189, 121 - lift2 * 0.7);
     line("#873338", 168, 121 - lift2, 174, 122, 180, 122, 185, 121);
@@ -4780,7 +4857,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     ctx2.drawImage(glass, 0, 0);
     const [hat, hair, tie, dust, buttons] = ["hat", "hair", "tie", "dust", "buttons"].map((k) => Math.round(32 * clamp(state[k])) / 32);
     const blink = (t2 + 1.6) % 4.43 < 0.14, look = Math.sin(t2 * 1.21) > 0.59 ? -1 : 0;
-    const smile2 = hat + hair + tie + dust + buttons > 4.92;
+    const smile = hat + hair + tie + dust + buttons > 4.92;
     const key = [hat, hair, tie, dust, buttons, blink, look].join("/");
     if (lastPose !== key) {
       const c = figure.getContext("2d");
@@ -4789,7 +4866,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       suit(b2, buttons);
       collar(b2, tie);
       dirt(b2, dust);
-      face(b2, blink, look, smile2);
+      face(b2, blink, look, smile);
       locks(b2, hair);
       bowler(b2, hat);
       lastPose = key;
@@ -4862,12 +4939,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const { side } = g.state, p = g.player, cue = g.cue;
     const homes = side === "escort" || side === "late" && cue === "door";
     const workshop = ["repair", "fix", "trade"].includes(side);
-    const shop2 = side === "shop";
+    const shop3 = side === "shop";
     const crowd = side === "late" && ["late", "winner"].includes(cue);
     const family = cue === "parents" || cue === "bell" || side === "job";
     const actor2 = (role, x, y, dir, step = 0) => drawActor(c, role, Math.round(x), Math.round(y), dir, step, t2);
     const walking = g.mode === "walk";
-    const camera2 = walking ? null : homes ? [365, 135] : workshop ? [94, 136] : shop2 && p.x < 180 ? [152, 139] : shop2 && p.x < 220 ? null : family ? [240, 139] : [306, 131];
+    const camera2 = walking ? null : homes ? [365, 135] : workshop ? [94, 136] : shop3 && p.x < 180 ? [152, 139] : shop3 && p.x < 220 ? null : family ? [240, 139] : [306, 131];
     c.save();
     if (camera2) {
       const zoom = 1.69 + (still2 ? 0 : Math.min(age2 / 3, 1) * 0.1);
@@ -4896,11 +4973,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       actor2("soapy", 119, 176, "left");
     } else {
       booth(c, t2);
-      if (shop2) {
+      if (shop3) {
         for (const [i, role] of ["mother", "gent", "lady", "friend", "merchant", "host", "young"].entries())
           actor2(role, 325 - i * 15, 159 + i * 4, i === 0 ? "up" : "right");
       }
-      if (shop2) {
+      if (shop3) {
         actor2("boy", 139, 176, "right");
         const tear = still2 ? 0 : Math.floor(t2 * 9) % 6;
         c.fillStyle = "#91e1ff";
@@ -5709,7 +5786,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function head(p, lift2, awake) {
     drawHead(p, 79 + 11 * lift2, 113 - 23 * lift2, 1.134 - 0.465 * lift2, awake);
   }
-  function drawHead(p, x, y, angle, awake, smile2 = null) {
+  function drawHead(p, x, y, angle, awake) {
     const s = Math.sin(angle), c = Math.cos(angle);
     const project = (a, b) => [Math.round(x + c * a + s * b), Math.round(y - s * a + c * b)];
     const shape = (pts) => {
@@ -5849,12 +5926,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     fill(cheek2, [6, -3, 9, 0, 12, 6, 8, 9, 4, 8, 4, 6]);
     edge2(sun2, [8, -2, 9, 3, 11, 5], 2);
     edge2(rust, [4, 7, 7, 8, 11, 7]);
-    if (smile2 !== null) {
-      const lift2 = Math.round(3 * smile2);
-      if (lift2 > 1) fill("#ffefc8", [0, 13, 7, 14, 14, 12, 10, 15, 6, 15]);
-      edge2(hair, [-1, 14 - lift2, 4, 14, 9, 15, 14, 14 - lift2]);
-      edge2("#ffce87", [5, 16, 9, 17, 12, 16]);
-    } else if (awake) {
+    if (awake) {
       fill("#692738", [3, 14, 5, 12, 10, 12, 13, 14, 12, 17, 10, 17, 8, 16, 4, 17], hair);
       edge2("#fff1cb", [5, 13, 10, 13]);
       edge2("#f8c179", [6, 18, 10, 18]);
@@ -6540,7 +6612,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       drawActor(ctx2, "cop", 285, 180, "left", 0, t2);
       return;
     }
-    const night = game2.state.chapter || 0;
+    const night2 = game2.state.chapter || 0;
     if (id === "window" && mode === "route") stone(ctx2, 290, 173);
     if (cue === "reflection") {
       ctx2.save();
@@ -6553,7 +6625,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     if (id === "church" && mode === "walk" && canRepair(game2.state)) drawCart(ctx2);
     const frozen = still2 || cue === "arrest";
     if (mode === "walk" && !frozen && !["park", "church"].includes(id)) traffic(ctx2, t2, id);
-    twilight(ctx2, night, still2 ? 0 : frozen ? t2 - age2 : t2);
+    twilight(ctx2, night2, still2 ? 0 : frozen ? t2 - age2 : t2);
     if (cue === "duck") duck(ctx2, age2);
     if (destination2) {
       ctx2.fillStyle = "#fcdc95";
@@ -6633,15 +6705,15 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     if (cue === "arrest") add("cop", p.x + 12, p.y, "left", 0, { hand: [2 + 10 * reach, -8 - 7 * reach] });
     if (cue === "offer" || cue === "answer") add("cop", p.x + 18, p.y, "left");
     people.sort((a, b) => a.y - b.y);
-    const cold = night >= 2 && mode === "walk" && !p.step && p.dir !== "up" && t2 % 4 < 1 + night * 0.17;
+    const cold = night2 >= 2 && mode === "walk" && !p.step && p.dir !== "up" && t2 % 4 < 1 + night2 * 0.17;
     for (const a of people) {
       const shiver = cold && a.role === "soapy";
-      const shake = shiver && night >= 4 ? Math.round(Math.sin(t2 * 31)) : 0;
+      const shake = shiver && night2 >= 4 ? Math.round(Math.sin(t2 * 31)) : 0;
       if (a.role === "soapy" && cue === "take") carryUmbrella(ctx2, a.x, a.y, "right", 0, t2);
       else if (a.role === "mother" && cue === "returned") carryUmbrella(ctx2, a.x, a.y, "left", 0, t2, 0, "mother");
       else drawActor(ctx2, a.role, a.x + shake, a.y, a.dir, a.step, t2, shiver, a.pose);
       if (a.pose?.violin) violin(ctx2, a.x, a.y, still2 ? 0 : t2);
-      if (a.role === "soapy" && mode === "walk") breath(ctx2, p, t2, night);
+      if (a.role === "soapy" && mode === "walk") breath(ctx2, p, t2, night2);
     }
     if (cue === "wind") {
       for (let i = 0; i < 3; i++) {
@@ -6801,18 +6873,18 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     beat(tune, shift, tick, time, period) {
       const bar = Math.floor(tick / 8), n = tick % 8;
-      const chord = harmony[bar], notes = themes[tune][bar];
-      const note = (midi, len, gain, type = "sine", swell = 0.015) => this.tone(hz(midi + shift), time, period * len, gain, type, this.music, swell);
+      const chord = harmony[bar], notes2 = themes[tune][bar];
+      const note = (midi, len, gain, type2 = "sine", swell = 0.015) => this.tone(hz(midi + shift), time, period * len, gain, type2, this.music, swell);
       if (tune === "hymn") {
         if (!n) {
           chord.forEach((m, i) => note(m - 12, 8.55, i ? 0.05 : 0.088, "sine", 0.22));
           note(chord[1], 8.3, 0.027, "triangle", 0.2);
         }
-        if (notes[n]) {
-          const duration3 = notes.slice(n + 1).findIndex(Boolean) + 1 || 8 - n;
-          note(notes[n], duration3 + 0.46, 0.103, "sine", 0.09);
-          note(notes[n] + 12, duration3 + 0.36, 0.042, "sine", 0.11);
-          note(notes[n] + 19, duration3 + 0.26, 0.012, "sine", 0.12);
+        if (notes2[n]) {
+          const duration3 = notes2.slice(n + 1).findIndex(Boolean) + 1 || 8 - n;
+          note(notes2[n], duration3 + 0.46, 0.103, "sine", 0.09);
+          note(notes2[n] + 12, duration3 + 0.36, 0.042, "sine", 0.11);
+          note(notes2[n] + 19, duration3 + 0.26, 0.012, "sine", 0.12);
         }
       } else {
         const jaunty = tune === "street";
@@ -6821,18 +6893,18 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
           note(chord[2], jaunty ? 1 : 3, 0.033);
           note(chord[3], jaunty ? 1 : 3, 0.031);
         }
-        if (notes[n]) note(
-          notes[n] + (jaunty ? 0 : 12),
+        if (notes2[n]) note(
+          notes2[n] + (jaunty ? 0 : 12),
           jaunty ? 1.15 : 3.15,
           jaunty ? 0.063 : 0.044,
           jaunty ? "triangle" : "sine"
         );
       }
     }
-    tone(freq, at, duration3, level, type = "sine", bus = this.master, attack = 5e-3, endFreq = 0) {
+    tone(freq, at, duration3, level, type2 = "sine", bus = this.master, attack = 5e-3, endFreq = 0) {
       const ctx2 = this.ctx;
       const osc = ctx2.createOscillator(), env = ctx2.createGain();
-      osc.type = type;
+      osc.type = type2;
       osc.frequency.setValueAtTime(freq, at);
       if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, at + duration3);
       env.gain.setValueAtTime(0, at);
@@ -6862,7 +6934,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     play(name) {
       if (!this.ctx || this.muted || this.id === "silent" || globalThis.document?.hidden) return;
       const now = this.ctx.currentTime;
-      const fx = (f, d, v, offset = 0, end = 0, type = "sine") => this.tone(f, now + offset, d, v, type, this.id === "opening" ? this.music : this.master, 5e-3, end);
+      const fx = (f, d, v, offset = 0, end = 0, type2 = "sine") => this.tone(f, now + offset, d, v, type2, this.id === "opening" ? this.music : this.master, 5e-3, end);
       switch (name) {
         case "chime":
           [1, 2.03, 2.42, 3.07, 4.21].forEach((h, i) => fx(196 * h, 4.7 / (1 + i * 0.48), 0.13 / (i + 1)));
@@ -7038,9 +7110,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         source.stop(at + length);
         voices.add(source);
       }
-      function tone(delay, length, startHz, endHz, level, type = "sine") {
+      function tone(delay, length, startHz, endHz, level, type2 = "sine") {
         const osc = ctx2.createOscillator();
-        osc.type = type;
+        osc.type = type2;
         osc.frequency.setValueAtTime(hz2(startHz), now + delay);
         osc.frequency.exponentialRampToValueAtTime(hz2(endHz), now + delay + length);
         voice(osc, osc, delay, length, level, 4e-3);
@@ -7287,13 +7359,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     for (let i = 0; i < 8; i++) rect2(p.w - 8 + i, p.h - 1 - i, 8 - i, 1, "#bd996c");
     return layer2;
   }
-  function print(c, id, x, y, turn = 0, scale = 1, opacity = 1) {
+  function print(c, id, x, y, turn2 = 0, scale = 1, opacity = 1) {
     if (!cache3.has(id)) cache3.set(id, makePrint(id));
     const p = sheets[id];
     c.save();
     c.globalAlpha = opacity;
     c.translate(Math.round(x), Math.round(y));
-    c.rotate(turn * Math.PI / 2);
+    c.rotate(turn2 * Math.PI / 2);
     c.scale(scale, scale);
     const dx = -Math.floor(p.w / 2), dy = -Math.floor(p.h / 2);
     c.translate(dx, dy + 2);
@@ -7897,7 +7969,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     } }, "对着玻璃整理仪表，每项 20 分", content2, css3);
     const { canvas, find, on, run } = field;
     const fx = createFoley(host.sound, host.signal);
-    const clock = find(".clockface"), number = find(".clockface strong"), hand2 = find(".clockface .hand");
+    const clock = find(".clockface"), number2 = find(".clockface strong"), hand2 = find(".clockface .hand");
     const heading = find(".mirror-deck b"), detail = find(".mirror-deck .msg");
     const action = find(".action"), practice = find(".practice");
     const duties = tasks.map((_, i) => find(".duty-" + i));
@@ -7908,7 +7980,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const playing = () => view.phase === "ready" || view.phase === "playing";
     function clockText() {
       const seconds = untimed ? "∞" : view.phase === "won" ? (limit - remaining).toFixed(1) : (Math.ceil(remaining * 10) / 10).toFixed(1);
-      if (number.textContent !== seconds) number.textContent = seconds;
+      if (number2.textContent !== seconds) number2.textContent = seconds;
       hand2.style.transform = `rotate(${360 * (1 - remaining / limit)}deg)`;
       clock.classList.toggle("urgent", remaining <= 5 && !untimed && view.phase !== "won");
     }
@@ -9729,7 +9801,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   }
   function drawPortrait(c, { role, mood }, blink = false) {
     const [shade, coat2, rim2, hair, hat] = costumes[role];
-    const ink9 = "#201a2a", skin2 = "#f2b078", sun3 = "#ffda98", shadow3 = "#b9614b", ivory2 = "#fff1c4";
+    const ink10 = "#201a2a", skin2 = "#f2b078", sun3 = "#ffda98", shadow4 = "#b9614b", ivory2 = "#fff1c4";
     const r = (x, y, w, h, color) => {
       c.fillStyle = color;
       c.fillRect(x, y, w, h);
@@ -9737,14 +9809,14 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     c.clearRect(0, 0, 48, 48);
     const child = role === "boy", lady = role === "lady", severe = ["angry", "stern"].includes(mood);
     const shy = ["awkward", "low", "hurt"].includes(mood), proud = mood === "proud";
-    const wide = mood === "startled" || mood === "awkward", smile2 = ["happy", "relief"].includes(mood);
-    r(7, 43, 34, 5, ink9);
-    r(13, 39, 22, 5, ink9);
+    const wide = mood === "startled" || mood === "awkward", smile = ["happy", "relief"].includes(mood);
+    r(7, 43, 34, 5, ink10);
+    r(13, 39, 22, 5, ink10);
     r(9, 44, 30, 4, coat2);
     r(14, 40, 20, 4, rim2);
     r(18, 39, 13, 9, shade);
     r(20, 40, 9, 6, ivory2);
-    r(23, 44, 4, 4, ink9);
+    r(23, 44, 4, 4, ink10);
     if (role === "soapy") {
       r(15, 40, 18, 4, "#8b3536");
       r(16, 40, 16, 2, "#ee8759");
@@ -9753,15 +9825,15 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     if (role === "cop") r(33, 44, 4, 4, "#ffca61");
     c.save();
     c.translate(0, shy ? 2 : proud ? -1 : 0);
-    r(11, 12, 25, 22, ink9);
-    r(14, 33, 19, 5, ink9);
-    r(17, 37, 13, 3, ink9);
+    r(11, 12, 25, 22, ink10);
+    r(14, 33, 19, 5, ink10);
+    r(17, 37, 13, 3, ink10);
     r(12, 14, 23, 19, hair);
-    r(14, 17, 19, 16, shadow3);
+    r(14, 17, 19, 16, shadow4);
     r(17, 16, 17, 18, skin2);
     r(15, 31, 17, 5, skin2);
     r(18, 35, 11, 3, skin2);
-    r(11, 26, 4, 5, shadow3);
+    r(11, 26, 4, 5, shadow4);
     r(12, 26, 3, 3, skin2);
     r(32, 18, 2, 11, sun3);
     r(14, 16, 3, 8, hair);
@@ -9774,13 +9846,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     for (const left of [true, false]) {
       const x = left ? 18 : 28, y = wide ? 20 : proud && left ? 21 : 22;
       const dy = (severe ? 2 : shy ? -2 : proud ? -1 : 0) * (left ? 1 : -1);
-      r(x - 1, y - (dy > 0 ? dy : 0), 3, 2, ink9);
-      r(x + 2, y + (dy < 0 ? dy : 0), 3, 2, ink9);
-      if (blink || mood === "relief" || mood === "hurt") r(x, 26, 4, 1, ink9);
+      r(x - 1, y - (dy > 0 ? dy : 0), 3, 2, ink10);
+      r(x + 2, y + (dy < 0 ? dy : 0), 3, 2, ink10);
+      if (blink || mood === "relief" || mood === "hurt") r(x, 26, 4, 1, ink10);
       else {
         r(x, 25, 4, wide ? 4 : 3, ivory2);
-        r(x + (shy ? 0 : 2), 25, 2, wide ? 4 : 3, ink9);
-        if (proud || severe) r(x, 25, 4, 1, shadow3);
+        r(x + (shy ? 0 : 2), 25, 2, wide ? 4 : 3, ink10);
+        if (proud || severe) r(x, 25, 4, 1, shadow4);
       }
       if (lady || mood === "awkward" || mood === "angry") r(x - 1, 29, 5, 2, "#e37a5e");
       if (role === "judge") {
@@ -9790,7 +9862,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         r(x + 4, 25, 1, 3, shade);
       }
     }
-    r(25, 26, 2, 5, shadow3);
+    r(25, 26, 2, 5, shadow4);
     r(26, 27, 2, 3, sun3);
     if (["cop", "gent"].includes(role)) {
       r(20, 31, 12, 2, hair);
@@ -9798,16 +9870,16 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       r(30, 32, 4, 2, hair);
     }
     if (wide) {
-      r(24, 33, 4, 3, ink9);
+      r(24, 33, 4, 3, ink10);
       r(25, 35, 2, 1, "#e17664");
     } else if (severe) {
-      r(22, 33, 8, 3, ink9);
+      r(22, 33, 8, 3, ink10);
       r(23, 34, 6, 1, ivory2);
     } else {
-      r(22, 34, 7, 1, ink9);
-      r(28, shy ? 35 : smile2 || proud ? 33 : 34, 2, 1, ink9);
-      if (smile2 || shy) r(21, shy ? 35 : 33, 2, 1, ink9);
-      if (proud) r(30, 32, 1, 2, ink9);
+      r(22, 34, 7, 1, ink10);
+      r(28, shy ? 35 : smile || proud ? 33 : 34, 2, 1, ink10);
+      if (smile || shy) r(21, shy ? 35 : 33, 2, 1, ink10);
+      if (proud) r(30, 32, 1, 2, ink10);
     }
     if (hat === "hair") {
       r(13, 10, 20, 7, hair);
@@ -9816,13 +9888,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       r(10, 15, 5, 11, hair);
     } else {
       const top = hat === "top" ? 1 : child ? 9 : 5;
-      r(10, top + 4, 26, 12 - top, ink9);
-      r(13, top, 20, 6, ink9);
+      r(10, top + 4, 26, 12 - top, ink10);
+      r(13, top, 20, 6, ink10);
       r(12, top + 5, 22, 11 - top, shade);
       r(14, top + 1, 18, 5, coat2);
       r(14, top + 2, 6, 2, rim2);
       r(12, 13, 22, 2, role === "soapy" ? "#ad4c40" : rim2);
-      r(6, 16, 35, 3, ink9);
+      r(6, 16, 35, 3, ink10);
       r(9, 16, 29, 1, rim2);
       if (role === "cop") {
         r(21, 8, 7, 5, "#ef9d39");
@@ -9848,18 +9920,18 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   // src/art/spring.js
   var benchArea = { x: 241, y: 108, w: 187, h: 86 };
   function pencil(c) {
-    const box = (x, y, w, h, ink9) => {
-      c.fillStyle = ink9;
+    const box = (x, y, w, h, ink10) => {
+      c.fillStyle = ink10;
       c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
     };
-    const line = (x, y, a, b, ink9, w = 1) => {
+    const line = (x, y, a, b, ink10, w = 1) => {
       const n = Math.max(Math.abs(a - x), Math.abs(b - y), 1);
-      for (let i = 0; i <= n; i++) box(x + (a - x) * i / n, y + (b - y) * i / n, w, w, ink9);
+      for (let i = 0; i <= n; i++) box(x + (a - x) * i / n, y + (b - y) * i / n, w, w, ink10);
     };
-    const oval2 = (x, y, w, h, ink9) => {
+    const oval2 = (x, y, w, h, ink10) => {
       for (let j = -h; j <= h; j++) {
         const d = Math.round(w * Math.sqrt(1 - j * j / (h * h)));
-        box(x - d, y + j, 2 * d + 1, 1, ink9);
+        box(x - d, y + j, 2 * d + 1, 1, ink10);
       }
     };
     return { box, line, oval: oval2 };
@@ -9998,7 +10070,10 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function title(hasSave, unlocked2 = false, spring2 = unlocked2, count = 0) {
     const { x, y, w, h } = benchArea;
     return `<div class="splash">
-    <nav class="hudnav">${shortcut("collection", "结局图鉴", count + "/" + Object.keys(endings).length)}${shortcut("opening", "重看片头", "▶")}${shortcut("classroom", "课堂演示", "P")}</nav>
+    <nav class="hudnav"><button data-do="collection" class="album-link">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4Q8 3 12 6Q16 3 22 4V19Q16 18 12 21Q8 18 2 19ZM12 6V21M5 9L9 10M15 10L19 9M5 13L9 14M15 14L19 13"/></svg>
+      结局图鉴<small>${count} / ${Object.keys(endings).length}</small>
+    </button>${shortcut("opening", "重看片头", "▶")}${shortcut("classroom", "课堂演示", "P")}</nav>
     ${spring2 ? `<button class="bench" data-do="spring" aria-label="第二年春天，看看长椅" style="left:${x / 4.8}%;top:${y / 2.7}%;width:${w / 4.8}%;height:${h / 2.7}%"></button>` : ""}
     <div class="home">
       <div class="overline">THE COP AND THE ANTHEM</div>
@@ -10006,7 +10081,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       <div class="sub">欧·亨利</div>
       <div class="menu">
         ${hasSave ? menuChoice("continue", "继续游戏", "ENTER", true) : ""}
-        ${unlocked2 ? menuChoice("arcade", "小游戏选关", "01 – 08") : ""}
+        ${unlocked2 ? menuChoice("arcade", "小游戏选关", "01 – 09") : ""}
         ${menuChoice("new", "开始游戏", hasSave ? "＋" : "ENTER", !hasSave)}
         ${menuChoice("help", "操作说明", "?")}
       </div>
@@ -10108,7 +10183,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function ending(unlocked2 = true) {
     return `<div class="credits"><div><h2>警察与赞美诗</h2>
     <p>原著　欧·亨利</p>
-    <div class="actions">${btn("review", "回看这一夜", true)}${btn("journal", "翻看手记")}${unlocked2 ? btn("arcade", "小游戏选关") : ""}${btn("home", "返回标题")}</div>
+    <div class="actions">${btn("review", "回看这一夜", true)}${btn("journal", "翻看手记")}${btn("collection", "结局图鉴")}${unlocked2 ? btn("arcade", "小游戏选关") : ""}${btn("home", "返回标题")}</div>
   </div></div>`;
   }
   function failed() {
@@ -10141,19 +10216,14 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     <p>${copy}</p><div class="actions">${btn("fork", id === "trade" ? "回到教堂外" : "回到买票前", true)}
     ${btn("collection", "结局图鉴")}${btn("retell", "回看结局")}${btn("home", "返回标题")}</div></article></section>`;
   }
-  function collection(seen2) {
-    const hints2 = ["听完教堂的赞美诗，翻到手记的最后一页。", "排队的人都在看售票窗。有人在看别处吗？", "带着五分钱和一份清白的记录去兑奖。", "一张彩票能把刚刚发生的事一笔勾销吗？", "雪茄店旁有人招工。教堂外的车辙有什么不对？", "整晚别惹麻烦。小饭馆的盘子、雪茄店的黑伞，有人记得你的好意。"];
-    return panel("结局图鉴　" + seen2.size + " / " + hints2.length, `<div class="entries">${Object.entries(endings).map(([key, [kind2, title2, copy]], i) => seen2.has(key) ? `<article><h3>${kind2}　·　${title2}</h3><p>${copy}</p></article>` : `<article class="locked"><h3>0${i + 1}　尚未解锁</h3><p>${hints2[i]}</p></article>`).join("")}</div>
-    <div class="actions">${btn("close", "返回", true)}</div>`);
-  }
   function replayResult(room, result, error = false) {
     const [field, unit2] = room.variant === "wash" ? ["washed", "只盘子洗净"] : metrics[room.id];
     const score2 = result?.[field];
     const line = error ? "小游戏未能启动。" : Number.isSafeInteger(score2) ? "本次成绩　" + score2 + " " + unit2 : "本次挑战完成。";
     return panel(room.game, `<p>${line}</p><div class="actions">${btn("again", error ? "重试" : "再玩一次", true)}${btn("arcade", "返回选关")}</div>`, "", false);
   }
-  function overlay(type, g, saveProblem = false, preview = false) {
-    switch (type) {
+  function overlay(type2, g, saveProblem = false, preview = false) {
+    switch (type2) {
       case "spring":
         return `<button class="spring-note" data-do="close">${newGoal}</button>`;
       case "classroom":
@@ -10304,11 +10374,642 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
   };
 
+  // src/art/prints.js
+  var ink9 = "#17172c";
+  var shadow3 = "#302338";
+  var cream4 = "#fff3bf";
+  var amber3 = "#ffc46d";
+  var type = {
+    A: "25755",
+    B: "65656",
+    C: "34443",
+    D: "65556",
+    E: "74647",
+    F: "74644",
+    G: "34553",
+    H: "55755",
+    I: "72227",
+    K: "55655",
+    L: "44447",
+    M: "57755",
+    N: "57775",
+    O: "25552",
+    P: "65644",
+    R: "65655",
+    S: "34216",
+    T: "72222",
+    U: "55557",
+    W: "55775",
+    Y: "55222",
+    0: "75557",
+    1: "26227",
+    3: "71717",
+    5: "74717",
+    6: "64757",
+    7: "71222",
+    ":": "02020",
+    "$": "34716",
+    "-": "00700"
+  };
+  function tools2(c) {
+    const p = brushes2(c), { box, rand, oval: oval2, path } = p;
+    p.text = (word, x, y, s, color) => {
+      let left = x - (word.length * 4 - 1) * s / 2;
+      for (const ch of word) {
+        const glyph = type[ch];
+        if (glyph) {
+          for (let j = 0; j < 5; j++) for (let k = 0; k < 3; k++)
+            if (Number(glyph[j]) & 4 >> k) box(color, left + s * k, y + j * s, s, s);
+        }
+        left += 4 * s;
+      }
+    };
+    p.plank = (y, h) => {
+      box("#743c36", 0, y, 320, h);
+      for (let i = y; i < y + h; i += 14) {
+        box("#381f30", 0, i, 320);
+        box("#b86942", 0, i + 1, 320);
+        box(i % 3 ? "#8b4736" : "#985139", 0, i + 2, 320, 10);
+        for (let j = 0; j < 45; j++) box(j % 3 ? "#e383492b" : "#381e2938", rand(320), i + 2 + rand(10), rand(32) + 1);
+      }
+    };
+    p.snow = (n = 112) => {
+      for (let i = 0; i < n; i++) {
+        const x = rand(320), y = rand(180);
+        box(i % 2 ? "#fff5d89f" : "#f2f5ffdc", x, y, i % 7 ? 1 : 2, i % 8 ? 1 : 2);
+        if (!(i % 18)) {
+          box(cream4, x - 1, y, 3);
+          box(cream4, x, y - 1, 1, 3);
+        }
+      }
+    };
+    p.actor = (role, x, y, s, dir, step = 0, pose2 = null) => {
+      c.save();
+      c.translate(x, y);
+      c.scale(s, s);
+      drawActor(c, role, 0, 0, dir, step, 1, false, pose2);
+      c.restore();
+    };
+    p.star = (x, y, r, color) => {
+      const pts = [];
+      for (let k = 0; k < 10; k++) {
+        const a = k * Math.PI / 5, d = k % 2 ? r * 0.45 : r;
+        pts.push(Math.round(x + d * Math.sin(a)), Math.round(y - d * Math.cos(a)));
+      }
+      p.poly(color, pts);
+    };
+    p.spark = (x, y, s = 3) => {
+      box("#ffe598", x - s, y, 2 * s + 1);
+      box(cream4, x, y - s, 1, 2 * s + 1);
+      box("#fffcef", x - 1, y - 1, 3, 3);
+    };
+    p.lamp = (x, y, h) => {
+      oval2("#20192c90", x, y, 12, 2);
+      box(ink9, x - 2, y - h, 5, h);
+      box("#976151", x - 1, y - h, 1, h - 1);
+      for (const [w, k] of [[6, 4], [4, 11], [3, 16]]) box(ink9, x - w, y - k, w * 2 + 1, k);
+      const top = y - h;
+      box(ink9, x - 7, top - 16, 15, 17);
+      box("#ea8b3d", x - 5, top - 16, 11, 14);
+      box(cream4, x - 3, top - 15, 7, 12);
+      path("#633b3d", [x, top - 16, x, top - 2]);
+      p.poly(ink9, [x - 10, top - 16, x - 10, top - 18, x, top - 26, x + 10, top - 18, x + 10, top - 16]);
+      oval2(ink9, x, top - 26, 2);
+      box("#a9745f", x - 8, top - 18, 16);
+      p.glow("#ffad42ba", x, top - 9, 32);
+      p.glow("#ffdc7288", x, top - 8, 14);
+    };
+    return p;
+  }
+  function skyline2(p, y, day = false) {
+    const { box, rand } = p;
+    for (const color of day ? ["#af7482", "#845373", "#523961"] : ["#605177", "#3b375f", "#202040"]) {
+      for (let x = -4; x < 320; ) {
+        const w = 8 + rand(21), h = 10 + rand(42);
+        box(color, x, y - h, w, h);
+        box(color, x + 3, y - h - 3, w - 8, 5);
+        if (rand(3) === 0) box(color, x + 4, y - h - 11, 2, 12);
+        for (let a = x + 2; a < x + w - 3; a += 5) for (let b = y - h + 4; b < y - 2; b += 6) {
+          const light3 = rand(8);
+          box(light3 < 2 ? "#ffc16b" : light3 === 2 ? "#df8762" : "#171a3b44", a, b, 2, 3);
+        }
+        x += w + rand(4);
+      }
+    }
+  }
+  function branch(p, x, y, angle, len, width) {
+    const { rand, path } = p;
+    const x1 = Math.round(x + len * Math.cos(angle)), y1 = Math.round(y + len * Math.sin(angle));
+    path("#291f39", [x, y, x1, y1], width);
+    if (width > 2) path("#6b4558", [x, y, x1, y1]);
+    if (len < 11) return;
+    branch(p, x1, y1, angle - 0.28 - rand(30) * 0.01, len * 0.68, Math.max(1, width - 2));
+    branch(p, x1, y1, angle + 0.18 + rand(38) * 0.01, len * 0.74, Math.max(1, width - 2));
+  }
+  function river(p) {
+    const { box, oval: oval2, wash: wash2, glow, rand } = p;
+    wash2(0, 120, ["#111638", "#343070", "#b26485", "#fdb578"]);
+    for (let i = 0; i < 95; i++) box("#ffe6b788", rand(320), rand(76));
+    oval2("#fff1c5", 202, 35, 15);
+    glow("#ffde9655", 202, 35, 42);
+    skyline2(p, 109);
+    wash2(109, 71, ["#413764", "#29294c", "#15162c"]);
+    for (let i = 0; i < 340; i++) {
+      const x = rand(320), y = 110 + rand(56);
+      box(i % 5 === 0 ? "#ff9e5766" : "#aea2db38", x, y, rand(11) + 1);
+      if (i % 7 === 0) box("#ffe49c74", 200 + rand(19) - 12, y, rand(10) + 1);
+    }
+  }
+  function prison(p) {
+    const { box, oval: oval2, path, poly, glow } = p;
+    river(p);
+    poly(ink9, [146, 126, 222, 126, 214, 134, 156, 134]);
+    box("#ae6d51", 158, 115, 50, 11);
+    box(ink9, 155, 113, 56, 3);
+    for (let x = 162; x < 205; x += 6) box(cream4, x, 118, 3, 4);
+    for (const x of [170, 184]) {
+      box(ink9, x, 103, 7, 11);
+      box("#ba6140", x, 105, 7, 2);
+    }
+    box(amber3, 151, 127, 66);
+    for (let i = 0; i < 9; i++) oval2("#bea2ca48", 170 - i * 6, 101 - i * 2, 3 + i, 2 + i);
+    p.snow();
+    for (const x of [8, 68, 128, 245, 305]) {
+      box(ink9, x - 5, 0, 12, 165);
+      box("#383247", x - 4, 0, 3, 150);
+      box("#b5785a", x + 5, 0, 1, 147);
+      box("#171425", x + 1, 0, 4, 149);
+    }
+    box(ink9, 0, 0, 320, 9);
+    box("#282139", 0, 9, 320, 4);
+    box("#121426", 0, 149, 320, 31);
+    box("#625069", 0, 147, 320, 3);
+    box("#342942", 0, 150, 320, 7);
+    for (const x of [0, 25, 105, 185, 265]) box(ink9, x, 149, 2, 10);
+    poly("#881f35", [0, 150, 42, 138, 88, 147, 155, 155, 158, 180, 82, 180, 79, 162, 5, 164], ink9);
+    path("#d04539", [0, 154, 45, 148, 101, 154, 141, 163, 147, 180], 4);
+    path("#ee7046", [2, 159, 50, 152, 102, 157, 133, 165, 137, 180], 2);
+    oval2(ink9, 81, 146, 57, 8);
+    oval2("#713739", 81, 144, 56, 6);
+    poly("#542639", [41, 142, 43, 115, 51, 103, 64, 98, 103, 98, 115, 104, 120, 115, 122, 143], ink9);
+    poly("#a55536", [58, 108, 68, 100, 100, 100, 115, 107, 119, 124, 86, 121, 62, 116]);
+    path("#f69d56", [78, 99, 102, 99, 114, 105, 119, 116, 120, 128], 2);
+    box(ink9, 42, 127, 80, 14);
+    box("#47344a", 46, 129, 74, 2);
+    path("#cc7850", [84, 147, 117, 144, 135, 141]);
+    glow("#f48d432d", 130, 123, 56);
+  }
+  function meeting(p) {
+    const { box, wash: wash2, oval: oval2, poly, path, rand, glow, actor: actor2 } = p;
+    wash2(0, 128, ["#5c527e", "#dc7775", "#ffcd77", "#ffebb6"]);
+    oval2(cream4, 171, 55, 25);
+    glow("#ffb74385", 171, 56, 65);
+    skyline2(p, 121, true);
+    for (const side of [0, 1]) {
+      p.c.save();
+      if (side) {
+        p.c.translate(320, 0);
+        p.c.scale(-1, 1);
+      }
+      poly("#442438", [0, -5, 88, -5, 111, 119, 0, 130]);
+      for (let i = 0; i < 8; i++) box("#a35945", 0, 5 + i * 14, 87 + i * 2, 1);
+      for (const x of [8, 42, 76]) {
+        box(shadow3, x - 4, 0, 26, 104);
+        box("#774449", x, 0, 19, 101);
+        box("#9c5343", x + 4, 0, 11, 98);
+        box("#d37d4d", x + 15, 0, 3, 100);
+        box("#e79e5c", x - 3, 97, 25, 3);
+        box("#613642", x - 5, 100, 29, 8);
+        box("#3a263c", x - 9, 108, 37, 14);
+      }
+      for (let j = 0; j < 5; j++) {
+        box("#643446", 0, 119 + j * 6, 110 - j * 9, 6);
+        box("#ef9461", 0, 119 + j * 6, 110 - j * 9, 1);
+      }
+      p.c.restore();
+    }
+    wash2(147, 33, ["#a0594c", "#502d47"]);
+    for (let i = 0; i < 150; i++) box("#ffa86252", rand(320), 148 + rand(32), rand(16) + 2);
+    for (let i = 0; i < 8; i++) {
+      const x = 125 + rand(75), y = 20 + rand(30);
+      path("#815064", [x - 2, y - 1, x, y + 1, x + 2, y - 1]);
+    }
+    p.lamp(47, 148, 80);
+    p.lamp(273, 148, 80);
+    oval2("#402338ac", 133, 155, 39, 4);
+    oval2("#402338ac", 191, 156, 25, 4);
+    actor2("soapy", 129, 154, 2.55, "right", 0, { hand: [9, -11] });
+    actor2("boy", 182, 156, 2.2, "left", 1, { hand: [9, -15] });
+    path("#422438", [133, 114, 115, 138], 3);
+    path("#ed9956", [133, 114, 115, 138]);
+    box(ink9, 103, 130, 23, 16);
+    box("#9c4935", 105, 131, 19, 13);
+    box("#f3974c", 105, 132, 19, 2);
+    box(amber3, 113, 136, 4, 4);
+    box(ink9, 149, 115, 18, 13);
+    box(cream4, 150, 116, 16, 11);
+    path("#b55a44", [150, 117, 158, 123, 165, 117]);
+    for (const x of [148, 163]) {
+      box("#b76044", x, 124, 5, 4);
+      box("#f7b575", x, 123, 5, 3);
+    }
+    glow("#ffae4f50", 159, 105, 52);
+    for (let i = 0; i < 50; i++) box("#ffe28a99", rand(320), rand(160), 2);
+  }
+  function tracks(p) {
+    const { box, oval: oval2, poly, wash: wash2, glow, rand, path } = p;
+    wash2(0, 96, ["#53568c", "#a595cd", "#ffac94", "#ffda98"]);
+    oval2(cream4, 109, 55, 19);
+    glow("#ffb36599", 109, 55, 42);
+    for (let i = 0; i < 45; i++) box("#ffe1d244", rand(320), rand(45), 20 + rand(42));
+    for (const col of ["#a97999", "#7b6383", "#5b557c"]) {
+      for (let x = 0; x < 320; x += 8) oval2(col, x, 98, 14, rand(16) + 3);
+    }
+    wash2(98, 82, ["#ffdec3", "#e3cce1", "#a9a4d7"]);
+    for (let i = 0; i < 190; i++) box(i % 2 ? "#ffefde78" : "#927aab4a", rand(320), 102 + rand(78), rand(17) + 1);
+    for (const x of [0, 53, 275, 308]) branch(p, x, 107, -1.66, 33 + rand(18), 6);
+    for (const x of [4, 30, 56, 82, 108, 254, 280, 306]) {
+      box("#514162", x, 95, 4, 22);
+      box("#fff0e1", x - 1, 94, 6, 3);
+      box("#685075", x, 101, 26, 4);
+      box("#ffeedd", x, 101, 26);
+    }
+    for (const dx of [-1, 1]) {
+      poly("#816788", [184 + dx * 16, 109, 187 + dx * 19, 109, 230 + dx * 52, 180, 216 + dx * 52, 180]);
+      path("#fff4dc", [186 + dx * 16, 109, 231 + dx * 52, 180], 2);
+    }
+    oval2("#74588b88", 195, 121, 56, 6);
+    for (const [role, x] of [["soapy", 169], ["merchant", 204]]) p.actor(role, x, 109, 1.67, "up");
+    for (const x of [150, 217]) {
+      box(ink9, x, 93, 11, 30);
+      box("#68506b", x + 3, 94, 6, 28);
+      for (let j = 0; j < 5; j++) box(ink9, x, 95 + j * 6, 10);
+    }
+    box(ink9, 154, 90, 69, 28);
+    for (let i = 0; i < 3; i++) {
+      box("#904539", 156, 92 + 8 * i, 65, 7);
+      box("#e99752", 156, 92 + 8 * i, 65);
+    }
+    for (const x of [160, 211]) {
+      box("#362535", x, 90, 5, 26);
+      box("#edb873", x + 1, 94, 2, 2);
+    }
+    box("#4b2b35", 180, 83, 14, 8);
+    box(ink9, 172, 88, 30, 16);
+    box("#b64a3f", 174, 90, 26, 11);
+    box("#f9bc5c", 174, 91, 26, 2);
+    box(cream4, 185, 95, 4, 4);
+    branch(p, 0, 182, -1.41, 68, 12);
+    branch(p, 307, 171, -1.76, 73, 12);
+    p.snow(108);
+  }
+  function hotel(p) {
+    const { box, oval: oval2, poly, path, glow } = p;
+    river(p);
+    box("#502734", 142, 0, 178, 125);
+    for (let i = 0; i < 4; i++) {
+      const y = 4 + i * 31;
+      for (let x = 151; x < 320; x += 27) {
+        box("#241929", x, y, 25, 30);
+        box("#78373a", x + 2, y + 2, 21, 26);
+        box("#ab5a40", x + 3, y + 4, 19, 23);
+        box(shadow3, x + 10, y + 6, 6, 5);
+        if ((x + i) % 4) {
+          oval2(amber3, x + 12, y + 9, 4);
+          oval2(shadow3, x + 12, y + 9, 2);
+          box(amber3, x + 11, y + 12, 3, 11);
+          box(amber3, x + 14, y + 18, 3, 4);
+        }
+      }
+    }
+    for (const x of [6, 67, 134]) {
+      box(ink9, x, 0, 7, 120);
+      box("#ac5347", x, 0, 2, 120);
+    }
+    box(ink9, 0, 31, 134, 5);
+    for (let j = 0; j < 4; j++) {
+      const x = 40 - j * 11;
+      poly("#632138", [x - 22, 0, x + 26, 0, x - 5, 70, x + 11, 124, x - 20, 124]);
+      path("#ad303f", [x + 17, 0, x - 9, 70, x + 6, 122], 5);
+    }
+    box("#c98040", 0, 68, 39, 7);
+    box(cream4, 0, 69, 39, 1);
+    box(ink9, 170, 10, 124, 41);
+    box("#d59e51", 172, 12, 120, 37);
+    box("#381e2c", 174, 14, 116, 33);
+    p.text("HOTEL", 232, 20, 4, cream4);
+    for (const x of [182, 282]) p.star(x, 30, 5, amber3);
+    p.plank(119, 61);
+    oval2("#331729aa", 240, 152, 66, 11);
+    for (const [y, color] of [[147, ink9], [143, "#bf6f3d"], [139, ink9], [135, "#673132"]]) oval2(color, 242, y, 50, 8);
+    p.c.save();
+    p.c.beginPath();
+    p.c.rect(0, 0, 320, 134);
+    p.c.clip();
+    oval2("#9d4932", 242, 132, 42, 35);
+    oval2("#e59234", 235, 131, 33, 33);
+    oval2("#ffd665", 227, 123, 21, 19);
+    oval2(cream4, 220, 117, 9, 6);
+    p.c.restore();
+    box("#512130", 195, 133, 96, 5);
+    box(amber3, 198, 133, 88, 2);
+    box("#5a2630", 236, 85, 12, 14);
+    box(amber3, 239, 85, 5, 12);
+    oval2(shadow3, 242, 85, 15, 6);
+    oval2(amber3, 242, 84, 14, 4);
+    box(cream4, 232, 82, 16, 2);
+    p.spark(215, 113, 5);
+    box("#3d2032", 112, 0, 29, 119);
+    box("#8c4434", 116, 0, 18, 119);
+    for (const [r, col] of [[24, ink9], [22, "#e09340"], [17, cream4], [15, "#653335"]]) oval2(col, 124, 53, r);
+    box(ink9, 117, 75, 15, 74);
+    for (const y of [125, 138]) box(ink9, 128, y, 23, 10);
+    box(amber3, 119, 74, 11, 73);
+    box(cream4, 121, 74, 3, 70);
+    box("#cc682e", 127, 75, 3, 69);
+    for (const y of [127, 140]) box(amber3, 129, y, 19, 6);
+    for (const y of [81, 87, 118]) {
+      box("#863634", 114, y, 21, 6);
+      box("#ffdd6a", 114, y, 21, 3);
+    }
+    oval2(ink9, 124, 38, 8);
+    oval2("#edaa4c", 123, 36, 6);
+    p.spark(110, 38, 5);
+    glow("#ffbb524b", 127, 56, 66);
+    glow("#ffaa4644", 214, 120, 65);
+  }
+  function ticket(p) {
+    const { c, box, oval: oval2, path, poly } = p;
+    p.plank(0, 180);
+    c.save();
+    c.translate(147, 92);
+    c.rotate(-0.13);
+    box("#250e23a6", -106, -54, 224, 126);
+    box("#ffdfa1", -110, -60, 220, 120);
+    for (let i = -57; i < 60; i += 6) for (const x of [-110, 110]) oval2("#683732", x, i, 2);
+    for (let i = 0; i < 320; i++) box("#a2382126", p.rand(212) - 106, p.rand(116) - 58, 2);
+    for (const k of [5, 8]) {
+      const x = 110 - k, y = 60 - k;
+      path("#902f32", [-x, -y, x, -y, x, y, -x, y, -x, -y]);
+    }
+    box("#b2332f", -99, -49, 198, 26);
+    p.text("GOLD STAR", 0, -43, 3, cream4);
+    for (const x of [-79, 79]) p.star(x, -36, 10, amber3);
+    p.text("$50000", -24, -13, 5, "#512032");
+    p.text("731", 72, -8, 3, "#a92624");
+    for (let y = -22; y < 50; y += 5) box("#bd6942", 49, y, 1, 3);
+    p.star(72, 29, 13, "#bd7437");
+    box("#994739", -82, 38, 114, 1);
+    path("#904639", [-91, 32, -85, 38]);
+    path("#904639", [-91, 38, -85, 32]);
+    c.restore();
+    oval2("#35182999", 271, 142, 40, 10);
+    box(ink9, 249, 108, 43, 36);
+    box("#364166", 253, 110, 34, 29);
+    box("#736080", 254, 112, 4, 25);
+    oval2(ink9, 270, 110, 21, 8);
+    oval2("#8d7890", 270, 102, 14, 5);
+    oval2("#11112b", 270, 101, 11, 3);
+    poly(ink9, [131, 131, 187, 141, 291, 174, 259, 180, 181, 153]);
+    poly("#ffbc5f", [131, 131, 165, 134, 159, 146], shadow3);
+    path("#69314a", [131, 131, 149, 138]);
+    path(amber3, [182, 140, 178, 153], 3);
+    path("#716175", [197, 147, 281, 173], 2);
+    for (const x of [-92, 48, 188]) poly("#18173363", [x, 0, x + 48, 0, x + 171, 180, x + 123, 180]);
+    for (const [x, y] of [[9, 58], [74, 11]]) {
+      for (let a = 0; a < 390; a++) {
+        const t2 = a * Math.PI / 180;
+        for (const [r, col, w] of [[33, ink9, 14], [33, "#48506e", 10], [36, "#c2ccdd", 2], [29, "#858eaa", 2]])
+          box(col, x + r * Math.cos(t2) - w / 2, y + r * Math.sin(t2) - w / 2, w, w);
+      }
+      box(ink9, x - 13, y + 23, 29, 20);
+      box("#646780", x - 11, y + 25, 25, 16);
+      box("#ccbfb7", x - 11, y + 25, 25, 2);
+      oval2(ink9, x + 1, y + 31, 3);
+      box(ink9, x, y + 31, 3, 7);
+    }
+    p.spark(46, 54);
+    p.spark(101, 30);
+  }
+  function breakfast(p) {
+    const { box, oval: oval2, wash: wash2, glow, poly, path, rand } = p;
+    wash2(0, 117, ["#d57676", "#ffbc6a", "#ffe8a5"]);
+    oval2("#fffbd9", 128, 44, 26);
+    skyline2(p, 117, true);
+    for (const x of [2, 70, 177, 268, 297]) {
+      box("#482338", x, 0, 11, 120);
+      box("#a95942", x + 8, 0, 3, 105);
+      box(amber3, x + 10, 0, 1, 105);
+    }
+    box(shadow3, 0, 22, 320, 7);
+    box("#f1a953", 0, 28, 320, 2);
+    box("#562739", 0, 103, 320, 14);
+    box("#ef9251", 0, 104, 320, 3);
+    glow("#ffba49bb", 126, 46, 95);
+    p.plank(114, 66);
+    for (const x of [30, 92, 198]) poly("#ffcb6359", [x, 114, x + 45, 114, x + 18, 180, x - 27, 180]);
+    box("#b93934", 0, 132, 176, 48);
+    for (let y = 135; y < 180; y += 12) box("#ffdeae6a", 0, y, 176, 6);
+    for (let x = 0; x < 176; x += 12) box("#ffdeae6a", x, 132, 6, 48);
+    oval2("#422038a1", 107, 153, 83, 18);
+    oval2("#95665b", 108, 147, 80, 18);
+    oval2(cream4, 108, 143, 80, 18);
+    oval2("#e7a371", 108, 143, 67, 12);
+    for (let y = 137; y > 108; y -= 8) {
+      oval2("#843131", 108, y, 51, 12);
+      oval2("#dc6931", 108, y - 3, 51, 12);
+      oval2("#ffbf63", 108, y - 6, 51, 12);
+    }
+    oval2("#ad3f26", 110, 104, 34, 9);
+    path("#ad3f26", [93, 108, 124, 110, 134, 114, 134, 134], 5);
+    box("#fa8730", 135, 115, 2, 16);
+    box("#ef9e22", 96, 97, 22, 10);
+    box(cream4, 96, 96, 22, 7);
+    p.spark(87, 103);
+    oval2("#422038b3", 236, 145, 47, 9);
+    oval2("#68353a", 271, 116, 22, 21);
+    oval2("#ffd898", 271, 115, 20, 20);
+    oval2("#70363b", 271, 115, 13, 13);
+    oval2("#66303a", 230, 138, 34, 9);
+    box("#ba6443", 195, 90, 70, 48);
+    oval2("#ba6443", 230, 135, 35, 10);
+    box("#ffd792", 195, 90, 49, 46);
+    oval2("#ffd792", 220, 135, 24, 7);
+    box(cream4, 199, 95, 10, 39);
+    box("#943936", 195, 105, 70, 5);
+    box("#943936", 195, 112, 70, 2);
+    oval2("#fff2c1", 230, 92, 35, 10);
+    oval2("#783532", 230, 92, 31, 7);
+    oval2("#331e2a", 230, 94, 28, 5);
+    for (const x of [209, 226, 239]) {
+      let y = 86;
+      for (let i = 0; i < 26; i++, y -= 2) oval2("#fff8d028", x + Math.sin(i * 0.36) * 4, y, 2 + i * 0.16, 3);
+    }
+    box("#265558", 23, 93, 21, 34);
+    box("#337369", 27, 80, 13, 21);
+    box("#87bb78", 26, 96, 4, 27);
+    path("#617538", [34, 84, 33, 54], 2);
+    poly("#7c903a", [33, 74, 48, 62, 55, 64, 44, 74]);
+    for (let i = 0; i < 8; i++) oval2(cream4, 33 + 9 * Math.cos(i * 0.785), 51 + 9 * Math.sin(i * 0.785), 5);
+    oval2("#ff9938", 33, 51, 6);
+    glow("#ffdb7766", 119, 92, 70);
+    for (let i = 0; i < 54; i++) box("#fff5a793", rand(320), rand(103), 2);
+  }
+  function night(p) {
+    river(p);
+    for (let i = 0; i < 320; i += 11) p.box(ink9, i, 136, 4, 44);
+    p.box(ink9, 0, 136, 320, 5);
+    p.box("#8a6381", 0, 136, 320);
+    branch(p, 2, 190, -1.3, 77, 10);
+    branch(p, 318, 190, -1.9, 74, 10);
+    p.lamp(52, 180, 101);
+    p.lamp(268, 180, 101);
+    p.snow();
+  }
+  var images = { original: prison, job: meeting, rich: hotel, seized: ticket, trade: tracks, grace: breakfast };
+  function drawPrint(c, id) {
+    c.save();
+    c.imageSmoothingEnabled = false;
+    const p = tools2(c);
+    (id ? images[id] : night)(p);
+    const shade = c.createRadialGradient(160, 87, 62, 160, 87, 182);
+    shade.addColorStop(0, "#100e2400");
+    shade.addColorStop(1, "#0c0c2866");
+    p.box(shade, 0, 0, 320, 180);
+    c.restore();
+  }
+
+  // src/album.js
+  var ids = Object.keys(endings);
+  var ticket2 = "在广场喷泉边拾五分硬币，在西餐厅地毯下找到晚报。";
+  var shop = "到达第六大道后，听赞美诗前，去金星彩票店。";
+  var notes = {
+    original: {
+      place: "布莱克韦尔岛",
+      time: "入冬的第一场雪",
+      alt: "铁窗外的夜航船，窗台上的旧帽子和红围巾",
+      hint: "教堂里漏出几声琴音。苏比想要的那间暖屋子，谁会替他安排？",
+      steps: ["在街上留下违法记录，或错过洗碗换餐、帮忙还伞中的任意一件事。", "沿主线走到老教堂，听完赞美诗。", "写完手记，跟随警察走进治安法庭。"]
+    },
+    job: {
+      place: "市政厅",
+      time: "来年冬天，下午五点",
+      alt: "夕阳下，小男孩在市政厅的台阶前等信差苏比下班",
+      hint: "金星彩票店前，人人都踮起脚尖望着窗口。只有一个人低着头。",
+      steps: [ticket2, "到第六大道后，听琴前去彩票店。先「问问男孩」，选「送他回家」。", "在榆树街，敲两盏灯下的蓝门。"]
+    },
+    rich: {
+      place: "苏比的旅馆",
+      time: "深夜，仍有空房",
+      alt: "旅馆前台的黄铜钥匙和一只金色的铃",
+      hint: "广场喷泉边的一点亮光，值多少钱？百老汇西餐厅门口的晚报上，也许有答案。",
+      steps: [ticket2, shop, "买票时没有违法记录。选「排队买票」，再付五分买一张。"]
+    },
+    seized: {
+      place: "金星彩票店",
+      time: "兑奖前一刻",
+      alt: "桌上的七三一号中奖彩票、钢笔和手铐，签名处一片空白",
+      hint: "售票员只看号码。站在他身后的警察，认的却是人。",
+      steps: [ticket2, shop, "买票前已砸窗、逃单、纠缠路人、闹事或偷伞，任一项即可。排队付五分买票。"]
+    },
+    trade: {
+      place: "教堂外的雪道",
+      time: "次日清晨",
+      alt: "雪地里笔直的两道车辙，货车上放着工具箱",
+      hint: "雪茄店旁贴了张招工告示。教堂外的雪地上，两行车辙一深一浅。",
+      steps: ["在雪茄店旁读施工告示。", "到老教堂外调查车辙，听琴前去找车夫。", "选「停稳车，检查左后轮」。"]
+    },
+    grace: {
+      place: "街角小饭馆",
+      time: "清晨六点，开门营业",
+      alt: "窗前新煎的松饼和热气腾腾的杯子",
+      hint: "有人记得是谁洗净了那摞盘子。也有人记得，那把黑伞是怎么回到主人手里的。",
+      steps: ["整晚守法。在小饭馆选「洗碗换一顿晚餐」。", "到雪茄店，选「帮忙寻找失主」。", "在老教堂听完赞美诗，写完手记。"]
+    }
+  };
+  var number = (i) => String(i + 1).padStart(2, "0");
+  var lock = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3"/></svg>';
+  var print2 = '<canvas width="320" height="180"></canvas>';
+  function collection(seen2) {
+    return `<section class="album" role="dialog" aria-label="结局图鉴">
+    <header><h2>结局图鉴</h2><span>NEW YORK　·　1900s</span>
+      <div>已收集　<b>${seen2.size}</b> / ${ids.length}</div><button data-do="close" aria-label="关闭结局图鉴">×</button>
+    </header>
+    <div class="leaves">
+      <figure><button class="photograph" data-zoom>${print2}<span>放大看图</span></button><figcaption></figcaption></figure>
+      <article aria-live="polite"></article>
+    </div>
+    <nav aria-label="切换结局">
+      <button data-step="-1" aria-label="上一页">‹</button>
+      ${ids.map((id, i) => `<button data-page="${i}" aria-label="${number(i)} ${seen2.has(id) ? endings[id][1] : "尚未解锁"}">
+        ${print2}${seen2.has(id) ? "" : lock}<b>${number(i)}</b></button>`).join("")}
+      <button data-step="1" aria-label="下一页">›</button>
+    </nav>
+  </section>`;
+  }
+  function storyPage(id, unlocked2) {
+    const { hint: hint2, steps: steps2 } = notes[id], [kind2, title2, copy] = endings[id];
+    return `<div class="postmark" aria-hidden="true">NEW YORK<i>★</i>U. S. A.</div>
+    <small>Nº ${number(ids.indexOf(id))}　─　${unlocked2 ? kind2 : "未收集"}</small>
+    <h3>${unlocked2 ? title2 : "尚未解锁"}</h3>
+    ${unlocked2 ? `<p>${copy}</p><h4>关键选择</h4><ol>${steps2.map((s) => `<li>${s}</li>`).join("")}</ol>` : `<h4>街角线索</h4><p>${hint2}</p><footer>走到这个结局后，照片和关键选择会留在这里。</footer>`}`;
+  }
+  function mountAlbum(panel3, seen2, preferred) {
+    const root = panel3.querySelector(".album"), photo = root.querySelector(".photograph");
+    const pages = [...root.querySelectorAll("[data-page]")];
+    const picture = photo.querySelector("canvas").getContext("2d");
+    let current = 0, cover2;
+    for (const [i, page] of pages.entries()) {
+      const canvas = page.querySelector("canvas"), ctx2 = canvas.getContext("2d");
+      if (seen2.has(ids[i])) drawPrint(ctx2, ids[i]);
+      else if (cover2) ctx2.drawImage(cover2, 0, 0);
+      else {
+        drawPrint(ctx2);
+        cover2 = canvas;
+      }
+    }
+    function show2(index) {
+      current = (index + ids.length) % ids.length;
+      const id = ids[current], unlocked2 = seen2.has(id), note = notes[id];
+      root.classList.toggle("sealed", !unlocked2);
+      pages.forEach((button, i) => button.setAttribute("aria-current", String(i === current)));
+      picture.drawImage(pages[current].querySelector("canvas"), 0, 0);
+      photo.disabled = !unlocked2;
+      photo.setAttribute("aria-label", unlocked2 ? "放大查看，" + note.alt : "照片尚未解锁");
+      root.querySelector("figcaption").innerHTML = unlocked2 ? `${note.place}<span>${note.time}</span>` : `${lock}　未寄出的明信片`;
+      root.querySelector("article").innerHTML = storyPage(id, unlocked2);
+    }
+    function zoom() {
+      if (photo.disabled) return;
+      const large = root.classList.toggle("enlarged");
+      photo.querySelector("span").textContent = large ? "返回图鉴" : "放大看图";
+      photo.setAttribute("aria-label", large ? "返回图鉴" : "放大查看，" + notes[ids[current]].alt);
+      if (large) photo.focus({ preventScroll: true });
+    }
+    root.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (b?.hasAttribute("data-page")) show2(Number(b.dataset.page));
+      else if (b?.dataset.step) show2(current + Number(b.dataset.step));
+      else if (b === photo) zoom();
+    };
+    show2(Math.max(0, seen2.has(preferred) ? ids.indexOf(preferred) : ids.findIndex((id) => seen2.has(id))));
+    return (key) => {
+      if (root.classList.contains("enlarged")) {
+        if (["escape", "enter", " ", "e"].includes(key)) zoom();
+      } else if (key === "arrowleft" || key === "arrowright" || /^[1-6]$/.test(key)) {
+        show2(key === "arrowleft" ? current - 1 : key === "arrowright" ? current + 1 : Number(key) - 1);
+        root.closest("#game").focus({ preventScroll: true });
+      } else if (["enter", " ", "e"].includes(key)) zoom();
+      else if (key === "escape") return false;
+      return true;
+    };
+  }
+
   // src/art/opening.js
   var duration2 = 20;
   var impact = 1.5;
   var street = 3;
-  var smile = 6.5;
+  var turn = 6.5;
   var match = 10;
   var dusk = 16.8;
   var unit = (x) => Math.max(0, Math.min(1, x));
@@ -10319,7 +11020,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   var fade = (t2, a, b, d) => ease2((t2 - a) / d) * ease2((b - t2) / d);
   function credits(t2) {
     if (t2 >= 0.2 && t2 < street) return ["line", "「要是我砸了这块玻璃……」", fade(t2, 0.2, street, 0.28)];
-    if (t2 >= 4.15 && t2 < smile) return ["line", "「谁砸的？人呢？」", fade(t2, 4.15, smile, 0.26)];
+    if (t2 >= 4.15 && t2 < turn) return ["line", "「谁砸的？人呢？」", fade(t2, 4.15, turn, 0.26)];
     if (t2 >= 6.92 && t2 < match) return ["line", "苏比最怕的，是警察放他走。", fade(t2, 6.92, match, 0.38)];
     if (t2 >= 12 && t2 < dusk) return ["title", "警察与赞美诗", fade(t2, 12, dusk, 0.82)];
     if (t2 >= dusk) return ["place", "傍晚　·　麦迪逊广场", fade(t2, dusk, duration2, 0.46)];
@@ -10332,6 +11033,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     [3.6, "bootNear"],
     [3.88, "bootNear"],
     [4.16, "bootNear"],
+    [6.92, "bootNear"],
+    [7.21, "boot"],
+    [7.5, "boot"],
+    [7.79, "step"],
+    [8.08, "step"],
     [11.1, "chime"]
   ];
   function frame(c, x, y, z, draw2) {
@@ -10349,7 +11055,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     c.fillRect(0, 0, 480, 270);
     c.restore();
   }
-  function shop(c, t2, still2) {
+  function shop2(c, t2, still2) {
     const a = t2 - impact, p = still2 ? 0.65 : ease2(t2 / street);
     const time = still2 ? 0 : t2;
     frame(c, 293 + 7 * p, 111, 2.65 + p * 1.5, () => {
@@ -10369,52 +11075,37 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       drawActor(c, "cop", Math.round(426 - run * 100), 173, "left", run < 1 ? 1 + Math.floor(a * 7) % 2 : 0, a);
     });
   }
-  var portrait;
-  function closeUp(c, t2, still2) {
-    const a = still2 ? 2.3 : t2 - smile, p = ease2(a / 3.5), grin = ease2((a - 0.74) / 0.95);
-    frame(c, 311 + 5 * p, 110, 5, () => drawStreet(c, "window", a, { brokenWindow: true }));
-    cover(c, "#1d192c", 0.52);
-    if (!portrait) {
-      portrait = document.createElement("canvas");
-      portrait.width = 132;
-      portrait.height = 108;
-    }
-    const ctx2 = portrait.getContext("2d"), b = brushes2(ctx2);
-    ctx2.clearRect(0, 0, 132, 108);
-    const ink9 = "#13152b", shade = "#20213a";
-    b.poly(shade, [3, 108, 14, 86, 20, 82, 47, 72, 81, 72, 107, 84, 116, 108], ink9);
-    b.poly("#36405b", [14, 107, 21, 85, 45, 77, 70, 87, 99, 81, 108, 108]);
-    b.poly("#57617c", [24, 84, 45, 76, 40, 81, 53, 100, 26, 91]);
-    b.path("#858092", [21, 87, 36, 80, 40, 80]);
-    b.poly("#fde1a4", [62, 80, 83, 79, 91, 108, 76, 108]);
-    b.poly(ink9, [70, 86, 80, 84, 79, 92, 87, 108, 81, 108, 75, 93]);
-    b.poly("#75253a", [39, 68, 52, 63, 84, 63, 93, 72, 90, 80, 77, 86, 55, 88, 47, 108, 34, 108, 44, 86], ink9);
-    b.poly("#b5343a", [40, 70, 48, 65, 83, 65, 91, 73, 84, 81, 63, 84, 45, 80]);
-    b.path("#ff8347", [42, 69, 49, 75, 63, 79, 77, 78, 88, 73], 2);
-    b.poly("#e04a32", [45, 81, 56, 85, 48, 90, 40, 107, 36, 107, 41, 93]);
-    drawHead(b, 63, 52 - Math.round(grin * 2), -0.05 + 0.14 * grin, a < 0.63 || a > 0.75, grin);
-    const size = 3.15 + 0.53 * p;
-    c.drawImage(
-      portrait,
-      Math.round(170 - size * 63),
-      Math.round(135 - size * 52),
-      Math.round(132 * size),
-      Math.round(108 * size)
-    );
-    const { poly, path, glow } = brushes2(c);
-    c.save();
-    c.translate(Math.round(12 * p), 0);
-    poly("#10152b", [431, 0, 480, 0, 480, 270, 314, 270, 321, 224, 335, 198, 359, 177, 413, 154, 426, 125, 408, 105, 401, 74]);
-    poly("#573341", [402, 66, 431, 49, 426, 102, 444, 136, 427, 134, 411, 105]);
-    poly("#263453", [401, 146, 423, 118, 480, 132, 480, 204, 462, 171, 407, 166]);
-    path("#5d7194", [406, 144, 424, 120, 480, 132], 3);
-    poly("#1e2949", [326, 270, 334, 220, 360, 192, 429, 164, 453, 174, 480, 206, 480, 270]);
-    poly("#b77748", [354, 186, 414, 158, 444, 165, 379, 194], ink9);
-    path("#ffd384", [355, 185, 414, 157, 444, 164], 2);
-    poly("#12152b", [378, 44, 404, 0, 480, 0, 480, 76, 392, 60]);
-    path("#4c5878", [379, 43, 407, 50, 467, 54], 3);
-    glow("#ffbd5533", 373, 180, 44);
-    c.restore();
+  function parting(c, t2, still2) {
+    const a = still2 ? 1.6 : t2 - turn;
+    const follows = ease2((a - 0.62) / 1.05), lift2 = ease2((a - 2.33) / 1.17);
+    const x = 271 + Math.round(18 * follows), y = 171;
+    const reach = ease2((a - 0.68) / 0.5) * (1 - ease2((a - 1.82) / 0.55));
+    const cameraX = 300 + 7 * Math.sin(Math.PI * follows);
+    frame(c, cameraX, 145 - 33 * lift2, 2.83 + 0.47 * follows + 1.7 * lift2, () => {
+      drawStreet(c, "window", a + 3.5, { brokenWindow: true });
+      fragments(c, { x: 300, y: 112 }, a + 5);
+      drawActor(
+        c,
+        "soapy",
+        x,
+        y,
+        "right",
+        follows > 0 && follows < 1 ? 1 + Math.floor(a * 7) % 2 : 0,
+        a + 3.5,
+        false,
+        reach > 0 ? { hand: [2 + 9 * reach, -8 - 7 * reach] } : null
+      );
+      const walk = Math.max(0, a - 0.37);
+      drawActor(
+        c,
+        "cop",
+        326 + Math.round(walk * 43),
+        173,
+        a < 0.18 ? "left" : walk ? "right" : "up",
+        walk ? 1 + Math.floor(walk * 8) % 2 : 0,
+        a + 3.5
+      );
+    });
   }
   function windows(c, t2, still2) {
     const church2 = ease2((t2 - 10.52) / 1.06);
@@ -10454,9 +11145,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function drawOpening(c, t2, still2) {
     c.save();
     c.imageSmoothingEnabled = false;
-    if (t2 < street) shop(c, t2, still2);
-    else if (t2 < smile) encounter(c, t2, still2);
-    else if (t2 < match) closeUp(c, t2, still2);
+    if (t2 < street) shop2(c, t2, still2);
+    else if (t2 < turn) encounter(c, t2, still2);
+    else if (t2 < match) parting(c, t2, still2);
     else if (t2 < dusk) windows(c, t2, still2);
     else park3(c, t2, still2);
     const g = c.createRadialGradient(240, 122, 80, 240, 122, 269);
@@ -10503,6 +11194,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   var lastBadges = [];
   var inkReady = 0;
   var film = null;
+  var albumKey = null;
   var unlockKey = "cop-anthem.arcade";
   var endingKey = "cop-anthem.endings.v1";
   var seen = /* @__PURE__ */ new Set();
@@ -10517,9 +11209,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     noStorage = true;
   }
   try {
-    const ids = JSON.parse(localStorage.getItem(endingKey) || "[]");
-    if (Array.isArray(ids)) {
-      for (const id of Object.keys(endings)) if (ids.includes(id)) seen.add(id);
+    const ids2 = JSON.parse(localStorage.getItem(endingKey) || "[]");
+    if (Array.isArray(ids2)) {
+      for (const id of Object.keys(endings)) if (ids2.includes(id)) seen.add(id);
     }
   } catch {
   }
@@ -10647,6 +11339,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function openPanel(name, content4) {
     stop();
     popup = name;
+    albumKey = null;
+    $("utilities").inert = name === "collection";
     panel2.hidden = !name;
     ui.inert = !!name;
     panel2.innerHTML = name ? content4 ?? overlay(name, game, noStorage, classroom || demo !== -1) : "";
@@ -10785,13 +11479,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     for (const [at, name] of effects) if (from < at && now >= at) sound.play(name);
     drawOpening(ctx, now, still);
-    const [type, text, opacity] = credits(now);
+    const [type2, text, opacity] = credits(now);
     const { line, card } = film;
-    card.hidden = type !== "title";
+    card.hidden = type2 !== "title";
     line.hidden = !card.hidden;
     if (card.hidden) {
       if (line.textContent !== text) line.textContent = text;
-      line.className = type;
+      line.className = type2;
       line.style.opacity = opacity;
     } else card.style.opacity = opacity;
   }
@@ -10815,9 +11509,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       case "choose2":
         choose(game, Number(action.at(-1)));
         break;
-      case "collection":
+      case "collection": {
+        const preferred = game.mode === "end" ? kindEnding(game.state) ? "grace" : "original" : game.state?.side;
         openPanel("collection", collection(seen));
+        albumKey = mountAlbum(panel2, seen, preferred);
         break;
+      }
       case "retell":
         if (game.mode === "epilogue") enterSide(game, { job: "late", trade: "fix" }[game.state.side] || "purchase");
         break;
@@ -11074,6 +11771,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       return;
     }
     if (popup) {
+      if (albumKey?.(k)) return;
       if (popup === "classroom" && /^[1-9]$/.test(k)) {
         start2(initial(Number(k) - 1), true);
         return;
