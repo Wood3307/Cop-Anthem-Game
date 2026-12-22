@@ -954,10 +954,19 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     ctx2.save();
     ctx2.translate(Math.round(x), Math.round(y));
     if (dir === "left") ctx2.scale(-1, 1);
-    r(-8, -1, 16, 2, "#0c0a1c69");
-    r(-6, -2, 12, 4, "#0c0a1c48");
+    if (!pose2?.noShadow) {
+      r(-8, -1, 16, 2, "#0c0a1c69");
+      r(-6, -2, 12, 4, "#0c0a1c48");
+    }
     kid = role === "boy";
     for (const leg of [-1, 1]) {
+      const kick = leg > 0 && pose2?.kick;
+      if (kick) {
+        ctx2.save();
+        ctx2.translate(2, -7);
+        ctx2.rotate(-kick);
+        ctx2.translate(-2, 7);
+      }
       const high = walking && (step === 1 ? leg < 0 : leg > 0);
       const dx = side ? walking && step === 1 ? high ? -5 : 1 : leg - 2 : leg * 2 - 2;
       const dy = high ? -1 : 0;
@@ -967,6 +976,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       const shoe = dx + (side || leg > 0 ? 0 : -1);
       r(shoe, -2 + dy, 5, 2, actorInk);
       r(shoe + 1, -2 + dy, 2, 1, role === "soapy" ? "#9b6652" : "#4c4857");
+      if (kick) ctx2.restore();
     }
     if (step === 2) ctx2.translate(0, 1);
     const w = side ? 4 : 5;
@@ -1133,8 +1143,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     if (pose2?.hatLift) ctx2.translate(0, Math.round(pose2.hatLift));
     if (gesture) {
-      const [hx, hy] = gesture.map(Math.round);
-      const ex = Math.round(hx / 2) - 2, ey = Math.round((-14 + hy) / 2) + 3;
+      const hx = Math.round(gesture[0]), hy = Math.round(gesture[1]) - (step === 2 ? 1 : 0);
+      const ex = hy <= -20 ? Math.max(7, hx - 1) : Math.round(hx / 2) - 2;
+      const ey = Math.round((-14 + hy) / 2) + 3;
       for (const [w2, color] of [[4, actorInk], [2, coat2]]) {
         for (const [a, b, u, v] of [[0, -14, ex, ey], [ex, ey, hx, hy]]) {
           const n = Math.max(1, Math.abs(u - a), Math.abs(v - b));
@@ -1145,6 +1156,31 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       r(hx - 1, hy, 2, 1, cheek3);
     }
     ctx2.restore();
+  }
+  function carryUmbrella(c, x, y, dir, step, t2, lift2 = 0) {
+    const sign = dir === "left" ? -1 : 1;
+    const tipX = x + sign * 10, tipY = y - Math.round(lift2);
+    c.save();
+    c.translate(tipX, tipY);
+    c.scale(sign, 1);
+    const r = (x2, y2, w, h, ink9) => {
+      c.fillStyle = ink9;
+      c.fillRect(x2, y2, w, h);
+    };
+    r(-1, -21, 3, 21, actorInk);
+    r(-1, -22, 6, 2, "#d19656");
+    r(3, -21, 2, 4, "#d19656");
+    r(0, -22, 4, 1, actorGold);
+    for (let i = 0; i < 11; i++) {
+      const w = Math.floor((12 - i) / 3);
+      r(-w, -12 + i, 2 * w + 1, 1, "#161329");
+    }
+    r(1, -11, 1, 7, "#837491");
+    r(-3, -9, 7, 1, "#997983");
+    r(-1, -1, 3, 2, actorGold);
+    c.restore();
+    drawActor(c, "soapy", x, y, dir, step, t2, false, { hand: [10, tipY - y - 15] });
+    return [tipX, tipY];
   }
 
   // src/art/places.js
@@ -4381,6 +4417,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         ctx2.fillStyle = "#d98f52";
         ctx2.fillRect(-9, -3, 3, 1);
         ctx2.restore();
+        ctx2.fillStyle = "#171729";
+        ctx2.fillRect(293, 116, 5, 5);
+        ctx2.fillStyle = "#efa570";
+        ctx2.fillRect(294, 117, 3, 3);
+        ctx2.fillStyle = "#ffe2a6";
+        ctx2.fillRect(294, 117, 2, 1);
       }
       drawActor(ctx2, "soapy", 259, 181, "up", 0, t2);
       drawActor(ctx2, "cop", 285, 180, "left", 0, t2);
@@ -4397,7 +4439,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       ctx2.fillRect(destination2.x, destination2.y - 2, 1, 5);
     }
     const people = [];
-    const add = (role, x, y, dir = "down", step = 0) => people.push({ role, x, y, dir, step });
+    const add = (role, x, y, dir = "down", step = 0, pose2 = null) => people.push({ role, x, y, dir, step, pose: pose2 });
     if (room.npc && !(id === "window" && (game2.done || cue === "run" || cue === "chase"))) {
       add(room.npc[0], 132, 185, p.x > 132 ? "right" : "left");
     }
@@ -4417,9 +4459,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       ctx2.fillRect(295, 146, 10, 1);
       ctx2.fillRect(295, 148, 6, 1);
     }
-    if (room.actor && !(["umbrella", "lady"].includes(id) && (cue === "away" || cue === "discard" || game2.done))) {
-      const x = cue === "arm" ? 289 : cue === "take" ? 311 : 306;
-      add(room.actor, x, cue === "arm" ? 172 : 165, p.x < x ? "left" : "right");
+    const shove = still2 ? 1 : Math.min(1, age2 * 2);
+    const pushedX = p.x - Math.round(10 * shove);
+    if (room.actor && !["arm", "turned"].includes(cue) && !(["umbrella", "lady"].includes(id) && (cue === "away" || cue === "discard" || game2.done))) {
+      const x = cue === "take" ? 311 : 306;
+      add(room.actor, x, 165, p.x < x ? "left" : "right");
     }
     if (id === "lady" || id === "umbrella") add("cop", 382, 163, "left");
     if (["cop", "run"].includes(cue)) add("cop", 323, 174, "left");
@@ -4433,33 +4477,41 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       const approach = still2 ? 1 : Math.min(1, lineAge / 1.05);
       add("cop", p.x + 12 + Math.round((1 - approach) * 49), p.y, "left", approach < 1 ? walk : 0);
     }
-    if (cue === "take") {
-      ctx2.fillStyle = "#131222";
-      ctx2.fillRect(284, 154, 2, 17);
-      ctx2.fillRect(281, 158, 8, 10);
-      ctx2.fillStyle = "#b68044";
-      ctx2.fillRect(283, 152, 4, 2);
-    }
     if (cue === "fall") {
       ctx2.save();
-      ctx2.translate(p.x - 9, 177);
-      ctx2.rotate(-Math.min(1, age2 * 4) * Math.PI / 2);
-      drawActor(ctx2, "soapy", 0, 0, "left", 0, t2);
+      const angle = still2 ? 1 : Math.min(1, age2 * 4);
+      ctx2.fillStyle = "#0c0a1c80";
+      ctx2.fillRect(p.x - 16 - Math.round(23 * angle), 182, 15 + Math.round(17 * angle), 3);
+      ctx2.translate(p.x - 9, 182 - Math.round(5 * angle));
+      ctx2.rotate(-angle * Math.PI / 2);
+      drawActor(ctx2, "soapy", 0, 0, "left", 0, t2, false, { noShadow: true });
       ctx2.restore();
     } else if (cue === "dance") {
-      add("soapy", p.x, p.y - Math.abs(Math.sin(age2 * 6)) * 9, ["down", "left", "up", "right"][Math.floor(age2 * 4) % 4], walk);
+      ctx2.fillStyle = "#0c0a1c80";
+      ctx2.fillRect(p.x - 7, p.y - 1, 14, 2);
+      add("soapy", p.x, p.y - Math.abs(Math.sin(age2 * 6)) * 9, ["down", "left", "up", "right"][Math.floor(age2 * 4) % 4], walk, { noShadow: true });
     } else if (cue === "turned") {
-      add("soapy", p.x - 10 * Math.min(1, age2 * 2), p.y, "left", age2 < 0.55 ? walk : 0);
+      add("soapy", pushedX, p.y, "left", shove < 1 ? walk : 0);
+      const release = still2 ? 1 : Math.max(0, Math.min(1, (age2 - 0.52) * 3));
+      add(
+        room.actor,
+        pushedX + 13,
+        p.y,
+        "left",
+        shove < 1 ? walk : 0,
+        release === 1 ? null : { hand: [12 - 10 * release, -14 + 6 * release] }
+      );
     } else add("soapy", p.x, p.y, cue === "arrest" ? "right" : p.dir, p.step);
-    if (cue === "arrest") add("cop", p.x + 12, p.y, "left");
+    const reach = still2 ? 1 : Math.min(1, age2 / 0.32);
+    if (cue === "arm") add("lady", p.x + 13, p.y, "left", 0, { hand: [2 + 10 * reach, -8 - 3 * reach] });
+    if (cue === "arrest") add("cop", p.x + 12, p.y, "left", 0, { hand: [2 + 10 * reach, -8 - 7 * reach] });
     people.sort((a, b) => a.y - b.y);
     const cold = night >= 2 && mode === "walk" && !p.step && p.dir !== "up" && t2 % 4 < 1 + night * 0.17;
     for (const a of people) {
       const shiver = cold && a.role === "soapy";
       const shake = shiver && night >= 4 ? Math.round(Math.sin(t2 * 31)) : 0;
-      const reach = still2 ? 1 : Math.min(1, age2 / 0.32);
-      const pose2 = cue === "arrest" && a.role === "cop" ? { hand: [2 + 10 * reach, -8 - 7 * reach] } : null;
-      drawActor(ctx2, a.role, a.x + shake, a.y, a.dir, a.step, t2, shiver, pose2);
+      if (a.role === "soapy" && cue === "take") carryUmbrella(ctx2, a.x, a.y, "right", 0, t2);
+      else drawActor(ctx2, a.role, a.x + shake, a.y, a.dir, a.step, t2, shiver, a.pose);
       if (a.role === "soapy" && mode === "walk") breath(ctx2, p, t2, night);
     }
     if (cue === "wind") {
@@ -5496,17 +5548,52 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       box("#bb8e71", 250 + i * 3, 118 - i, 1, 2);
     }
   }
-  function support({ poly, path, box }, lift2) {
-    const x = Math.round(95 - 32 * lift2), reach = Math.round(19 * lift2), y = Math.round(129 - 19 * lift2);
-    poly(rust, [x + 10, 141, x - 1, 142, x - 6, 147, x - reach, 149, x - reach, 153, x + 8, 152, x + 17, 147], ink5);
-    poly(face2, [x + 10, 142, x - 1, 143, x - 5, 148, x - reach + 1, 150, x - reach + 2, 152, x + 6, 150, x + 13, 146]);
-    path(sun2, [x - 6, 148, x, 143, x + 6, 143]);
-    if (reach > 4) box(cheek2, x - reach + 3, 151, reach - 4);
-    poly("#e5c598", [x + 9, 141, x + 14, 139, x + 18, 150, x + 12, 151], ink5);
-    poly(shadow2, [x + 12, 139, 93, 133, 111, y, 132, y - 3, 162, 140, 167, 148, 132, 153, x + 16, 152], ink5);
-    poly(wool, [x + 14, 139, 97, 134, 113, y + 2, 124, y + 3, 133, 145, 104, 150, x + 18, 147]);
-    path(seam, [x + 17, 140, 98, 136, 113, y + 3, 125, y + 5], 2);
-    path(ink5, [x + 21, 140, x + 25, 150]);
+  function support({ poly, path, box, oval: oval2 }, project) {
+    const [x, y] = project(119, 120);
+    oval2("#23152999", 93, 153, 36, 2);
+    poly(shadow2, [x - 10, y, x + 9, y - 3, 126, 140, 120, 151, 111, 153, 99, 144], ink5);
+    poly(wool, [x - 8, y + 1, x + 3, y + 2, 112, 136, 102, 141], ink5);
+    path(seam, [x - 7, y + 4, 105, 134], 2);
+    poly(rust, [
+      83,
+      141,
+      71,
+      139,
+      66,
+      140,
+      63,
+      143,
+      58,
+      146,
+      56,
+      149,
+      56,
+      152,
+      60,
+      152,
+      61,
+      153,
+      70,
+      153,
+      74,
+      150,
+      80,
+      149
+    ], ink5);
+    poly(face2, [80, 142, 71, 140, 66, 141, 63, 144, 59, 146, 57, 150, 62, 151, 71, 150, 76, 147, 80, 147]);
+    path(sun2, [59, 146, 66, 142, 71, 141, 76, 142]);
+    path(cheek2, [61, 151, 64, 147, 67, 146]);
+    path(cheek2, [65, 152, 68, 148, 70, 148]);
+    poly(cheek2, [79, 146, 72, 145, 67, 149, 68, 152, 73, 151, 75, 149, 80, 148], rust);
+    path(sun2, [68, 150, 72, 147, 75, 147]);
+    poly("#f3d5a1", [77, 139, 85, 137, 89, 150, 80, 151], ink5);
+    poly(shadow2, [81, 137, 100, 132, 112, 131, 120, 138, 121, 148, 115, 153, 85, 153], ink5);
+    poly(wool, [83, 138, 100, 134, 112, 133, 119, 139, 117, 146, 87, 149]);
+    poly(seam, [84, 138, 102, 134, 111, 134, 102, 137, 88, 141]);
+    path(ink5, [88, 136, 92, 151]);
+    path(seam, [89, 137, 92, 147]);
+    path(shadow2, [106, 136, 113, 144, 110, 145, 115, 149]);
+    for (const u of [95, 100]) box(gold, u, 145, 2, 2);
   }
   function coat({ poly, path, oval: oval2, box }) {
     poly(shadow2, [
@@ -5965,6 +6052,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         trousers2(p);
       }),
       railing: layer(arms),
+      support: layer(() => {
+      }),
       chest: layer(() => {
       }),
       face: layer(() => {
@@ -5982,12 +6071,14 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     a.clearRect(0, 0, W2, H2);
     b.clearRect(0, 0, W2, H2);
     const p = brushes2(a), cosine = Math.cos(lift2 * 0.18), sine = Math.sin(lift2 * 0.18);
-    support(p, lift2);
-    scarfEnd(p, lift2);
+    const rear = layers.support.getContext("2d");
+    rear.clearRect(0, 0, W2, H2);
     const project = (x, y) => [
       Math.round(215 + (x - 215) * cosine - (y - 131) * sine),
       Math.round(131 + (x - 215) * sine + (y - 131) * cosine)
     ];
+    scarfEnd(brushes2(rear), lift2);
+    support(brushes2(rear), project);
     const points2 = (pts) => {
       const out = [];
       for (let i = 0; i < pts.length; i += 2) out.push(...project(pts[i], pts[i + 1]));
@@ -6022,6 +6113,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       path("#543851", [x - 3, y + beat, x, y + 1, x + 3, y + beat]);
     }
     for (const x of [43, 431]) glow("#ffdf7444", x, 56, 18 + Math.sin(t2 * 5 + x) * 3);
+    ctx2.drawImage(layers.support, 0, 0);
     ctx2.drawImage(layers.chest, shake, inhale);
     ctx2.drawImage(layers.face, shake, Math.round(inhale * 0.42));
     ctx2.drawImage(layers.railing, 0, 0);
@@ -7145,7 +7237,10 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const startle = clamp2(age2 / 0.35, 0, 1), retreat = clamp2((age2 - 0.35) / 0.6, 0, 1);
     const jump = Math.sin(Math.PI * startle);
     ctx2.save();
-    ctx2.translate(388 + Math.round(12 * startle + 27 * retreat), 180 - Math.round(jump * 10));
+    ctx2.translate(388 + Math.round(12 * startle + 27 * retreat), 180);
+    ctx2.fillStyle = "#0c0a1c80";
+    ctx2.fillRect(-14, -2, 28, 4);
+    ctx2.translate(0, -Math.round(jump * 10));
     ctx2.scale(2, 2);
     drawActor(
       ctx2,
@@ -7156,7 +7251,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       retreat > 0 && retreat < 1 ? 1 + Math.floor(age2 * 9) % 2 : 0,
       t2,
       false,
-      age2 > 0 ? { hatLift: jump * 4, hand: [5, -17] } : null
+      age2 > 0 ? { noShadow: true, hatLift: jump * 4, hand: [5, -17] } : { noShadow: true }
     );
     if (age2 > 0.04 && age2 < 0.72) {
       ctx2.fillStyle = "#ffe190";
@@ -8146,7 +8241,17 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       const shift = walking ? (1 - age2 / 0.46) * 17 : 0;
       actor(c, "soapy", 107 + part * 17 - shift, 164, 3, soapyDir, t2, walking ? stride : 0, soapyPose);
       if (cabX !== void 0 && cabX > -54) drawCab(c, cabX, boarded, t2);
-      if (!boarded && ladyX < 505) actor(c, "lady", ladyX, ladyY, 3, ladyStep ? "right" : turned ? ladyDir : "up", t2, ladyStep);
+      if (!boarded && ladyX < 505) actor(
+        c,
+        "lady",
+        ladyX,
+        ladyY,
+        3,
+        ladyStep ? "right" : turned ? ladyDir : "up",
+        t2,
+        ladyStep,
+        ladyY < 163 ? { noShadow: true } : null
+      );
       if (part === lines.length || scene2?.beat === 0 && scene2.script === soup) {
         c.fillStyle = "#20162b";
         c.fillRect(238, 69, 9, 20);
@@ -8238,26 +8343,24 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const v = clamp2(age2 / 0.54, 0, count === dance.length ? 0.5 : 1), lift2 = Math.sin(Math.PI * v);
     const kick = move2 === 0 || move2 === 2, sign = move2 === 0 ? -1 : 1;
     const dir = move2 === 3 ? ["down", "left", "up", "right", "down"][Math.floor(v * 4)] : "down";
+    const height2 = move2 === 1 ? Math.round(23 * lift2) : 0;
+    const half = 16 - Math.round(height2 * 0.2);
+    c.fillStyle = "#0c0a1c80";
+    c.fillRect(300 - half, 179, half * 2, 4);
     c.save();
-    c.translate(300 + Math.round((kick ? sign * 7 : 0) * lift2), 181 - Math.round((move2 === 1 ? 23 : 5) * lift2));
-    c.scale(2, 2);
-    if (kick && lift2 > 0.08) {
-      c.scale(sign, 1);
-      c.save();
-      c.beginPath();
-      c.rect(-10, -34, 20, 28);
-      c.rect(-10, -6, 10, 9);
-      c.clip();
-      drawActor(c, "soapy", 0, 0, dir, 0, t2);
-      c.restore();
-      c.translate(2, -7);
-      c.rotate(-lift2 * 1.87);
-      c.fillStyle = "#121627";
-      c.fillRect(-2, 0, 4, 7);
-      c.fillRect(-2, 6, 6, 2);
-      c.fillStyle = "#825d53";
-      c.fillRect(-1, 0, 2, 6);
-    } else drawActor(c, "soapy", 0, 0, dir, lift2 > 0.1 ? 1 : 0, t2);
+    c.translate(300, 181 - height2);
+    c.scale(kick ? sign * 2 : 2, 2);
+    drawActor(
+      c,
+      "soapy",
+      0,
+      0,
+      dir,
+      move2 === 1 && lift2 > 0.1 ? 1 : 0,
+      t2,
+      false,
+      { noShadow: true, kick: kick ? lift2 * 1.87 : 0 }
+    );
     c.restore();
     sparkle(c, 300 + (kick ? sign * 21 : 0), move2 === 1 ? 101 : 162, age2, 28);
   }
@@ -8348,6 +8451,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   // src/minigames/umbrella.js
   var pace = [0, 0, 2, 1, 2, 0, 2, 1];
   var goal = 6;
+  var tapImpact = 0.3;
   var start = () => ({ pos: 0, gap: 2, turn: 0 });
   function advance(state, stride) {
     const pos = Math.min(goal, state.pos + stride);
@@ -8408,25 +8512,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       c.fillStyle = "#f3b35e";
       for (let i = x + 13; i < man - 10; i += 6) c.fillRect(i, 157, 3, 1);
     }
-    drawActor(c, "soapy", x, 181, held2 ? "left" : "right", moving.player ? stride : 0, t2);
     if (held2) {
-      const tip = x - 10, y = 182 - (tapped ? Math.round(Math.abs(Math.sin(age2 * 12)) * 4) : 0);
-      c.fillStyle = "#121428";
-      c.fillRect(tip - 1, y - 26, 3, 26);
-      c.fillRect(tip, y - 27, 6, 2);
-      c.fillRect(tip + 4, y - 26, 2, 4);
-      for (let j = 0; j < 17; j++) {
-        const w = Math.floor((17 - j) / 4);
-        c.fillRect(tip - w, y - 19 + j, 2 * w + 1, 1);
-      }
-      c.fillStyle = "#96768a";
-      c.fillRect(tip - 2, y - 18, 1, 10);
-      c.fillRect(tip - 4, y - 16, 9, 1);
-      c.fillStyle = "#eab458";
-      c.fillRect(tip - 1, y - 1, 3, 2);
-      c.fillRect(tip + 1, y - 27, 4, 1);
-      if (tapped) sparkle(c, tip, y, age2, 16);
+      const lift2 = tapped ? 4 * Math.sin(Math.PI * Math.min(1, age2 / tapImpact)) : 0;
+      const [tip, y] = carryUmbrella(c, x, 181, "left", moving.player ? stride : 0, t2, lift2);
+      if (tapped && age2 >= tapImpact) sparkle(c, tip, y, age2 - tapImpact, 16);
     } else {
+      drawActor(c, "soapy", x, 181, "right", 0, t2);
       const y = 108 + Math.round(Math.sin(t2 * 4) * 2);
       c.fillStyle = "#ffdb72";
       for (let i = 0; i < 6; i++) c.fillRect(322 + i, y + i, 11 - i * 2, 1);
@@ -8478,8 +8569,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         state = advance(prev, stride);
         phase = "move";
         tapped = stride === 0;
-        if (tapped) fx("button", -7);
-        else host.sound.play("step");
+        if (!tapped) host.sound.play("step");
       } else return;
       age2 = 0;
       update();
@@ -8487,7 +8577,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     for (const [i, b] of [tap, single, double].entries()) on(b, "click", () => act2(i));
     update();
     return run((c, t2, dt) => {
+      const previous2 = age2;
       age2 += dt;
+      if (tapped && previous2 < tapImpact && age2 >= tapImpact) fx("button", -7);
       if (phase === "move" && age2 >= 0.62) {
         phase = state.result;
         age2 = 0;
