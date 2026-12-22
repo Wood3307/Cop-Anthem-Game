@@ -1,5 +1,5 @@
-import { chapters, attempts } from './story.js';
-import { routes, peaceful, kind, kindEnding, routeLines, churchLines, offer, noteFor } from './routes.js';
+import { chapters, attempts, alternatives } from './story.js';
+import { routes, peaceful, kind, kindEnding, routeLines, originalLines, offer, noteFor } from './routes.js';
 import { canRepair, openShop, readSide, enterSide, useSide, sidePoints, sideTargets } from './detour.js';
 import { corners, detailLines, metrics, readNight, spotIds, umbrellaClue, yaleClue } from './night.js';
 
@@ -206,9 +206,12 @@ export class Game {
     if(this.mode!=='route')return;
     const {id,before}=this.room,r=routes[id];
     if(index===0)return this.talk(before,()=>this.launch());
-    if(index===1&&r.before)return this.talk(r.before,()=>this.launch('wash'));
-    if(index!==1&&!(index===2&&r.pass))return;
-    (this.state.results??={})[id]=index===2?'pass':'peace';
+    if(index===1){
+      const {variant}=alternatives.find(room=>room.id===id);
+      return this.talk(r.before||[],()=>this.launch(variant));
+    }
+    if(index!==2||!r.pass)return;
+    (this.state.results??={})[id]='pass';
     this.after(false);
   }
   finishActivity(skipped,result) {
@@ -217,13 +220,12 @@ export class Game {
     const id=this.room.id;
     const metric=result?.[metrics[id][0]];
     const results = this.state.results ??= {};
-    const wash=this.variant==='wash';
-    results[id]=wash?'peace':skipped?'skip':Number.isSafeInteger(metric)&&metric>=0?metric:'done';
-    this.after(skipped&&!wash);
+    results[id]=this.variant?'peace':skipped?'skip':Number.isSafeInteger(metric)&&metric>=0?metric:'done';
+    this.after(skipped&&!this.variant);
   }
   cancelActivity() {
     if(this.mode!=='mini')return;
-    if(this.state.stage==='after')this.after(false);
+    if(this.state.stage==='bridge'||this.state.stage==='after')this.after(this.state.stage==='bridge');
     else this.walk();
   }
   launch(variant) {
@@ -232,12 +234,13 @@ export class Game {
     this.effects.update();
     this.effects.play(this.room.id, {
       variant,
-      // The glass is already broken during the slow-motion aftermath.
-      // Escape or reloading here must not turn the ticket into a clean win.
-      onImpact: shots=>{
-        if(this.mode!=='mini'||this.room.id!=='window')return;
-        (this.state.results??={}).window=shots;
-        this.checkpoint('after');
+      // Save the act immediately. A partial performance has no final score yet.
+      onImpact: score=>{
+        const id=this.room.id;
+        if(this.mode!=='mini'||variant||!routes[id]?.charge||this.state.stage!=='task')return;
+        const finished=Number.isSafeInteger(score)&&score>=0;
+        (this.state.results??={})[id]=finished?score:'skip';
+        this.checkpoint(finished?'after':'bridge');
       },
       onComplete: result => this.finishActivity(false,result), onSkip: () => this.finishActivity(true),
       onCancel: () => this.cancelActivity(), onError: () => { this.mode = 'error'; this.effects.update(); }
@@ -245,11 +248,11 @@ export class Game {
   }
   after(bridge) {
     this.checkpoint(bridge ? 'bridge' : 'after');
-    const { after, id } = this.room;
+    const { id } = this.room;
     if (bridge) return this.talk(this.room.bridge, () => this.after(false));
     const alt=peaceful(this.state,id);
     const yale=id==='theater'&&!alt&&this.state.heard.includes(0);
-    const lines=alt?routeLines(this.state,this.room):id==='church'?churchLines(this.state,after):after;
+    const lines=alt?routeLines(this.state,this.room):originalLines(this.state,this.room);
     this.talk(yale?[...lines,yaleClue]:lines, () => {
       if(yale)this.award('yale');
       if (id === 'church') return this.decide();

@@ -50,7 +50,12 @@ test('all 144 combinations preserve the chosen acts, charges and church outcome'
       take(index);assert.equal(game.state.stage,'exit');
       if(index===0&&r.charge)expected.push(r.charge);
       assert.deepEqual(charges(game.state),expected);
-      assert.equal(game.records.at(-1).record,index===0?game.room.record:index===1?r.record:r.passing);
+      const record=game.records.at(-1).record;
+      if(i===2&&index===0){
+        assert.match(record,/五分钱/);
+        assert.ok(log.some(line=>line.includes('只有五分钱')));
+        assert.ok(!log.some(line=>line.includes('连一个子儿也没有')));
+      }else assert.equal(record,index===0?game.room.record:index===1?r.record:r.passing);
       go('exit');
       assert.equal(readSide(game.state,expected.length?'seized':'rich'),expected.length?'seized':'rich');
     }

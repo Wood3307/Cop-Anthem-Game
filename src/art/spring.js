@@ -89,7 +89,7 @@ function morning() {
 export function springFrame(t) {
   return {snow:Math.max(0,1-t/10),growth:Math.max(0,Math.min(1,(t-3)/5))};
 }
-export function drawSpring(c,t,still=false) {
+export function drawSpring(c,t,still=false,grace=false) {
   landscape??=morning();
   c.drawImage(landscape,0,0);
   const {box,line,oval}=pencil(c);
@@ -117,9 +117,19 @@ export function drawSpring(c,t,still=false) {
       line(355,y+4,x+s*5*growth,h-2,'#f3ed89');
     }
   }
-  // A corner of paper protrudes from the gap under the backrest.
-  box(328,151,23,10,'#704333');box(329,150,21,9,'#ffedb7');
-  box(333,153,12,1,'#aa7751');box(333,155,8,1,'#aa7751');
+  if(grace){
+    oval(340,163,20,3,'#542e38');
+    box(323,152,34,11,'#ffe9c9');
+    for(const x of [325,352])box(x,152,2,11,'#af443a');
+    for(const y of [156,152]){
+      oval(340,y,11,4,'#884427');oval(340,y-1,11,3,'#f2b456');
+    }
+    box(337,149,6,3,'#ffed95');
+    for(let i=0;i<3;i++)box(333+6*i,141-(still?i:(t*7+i*3)%8),1,5,'#fff6dc99');
+  }else{
+    box(328,151,23,10,'#704333');box(329,150,21,9,'#ffedb7');
+    box(333,153,12,1,'#aa7751');box(333,155,8,1,'#aa7751');
+  }
   const w=still?3:Math.round(3+2*Math.sin(3*t));
   box(351-w,148,2*w+1,1,'#fffad4');box(351,148-w,1,2*w+1,'#fffad4');
 }

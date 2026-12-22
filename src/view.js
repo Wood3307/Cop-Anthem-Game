@@ -15,7 +15,9 @@ const names = ['序章','第一章','第二章','第三章','第四章','第五�
 export function title(hasSave, unlocked=false, spring=unlocked, count=0) {
   const {x,y,w,h}=benchArea;
   return `<div class="splash">
-    <nav class="hudnav"><button data-do="collection" class="album-link">
+    <nav class="hudnav">
+      <button data-do="notes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L5 15L17 3L21 7L9 19ZM14 6L18 10M5 15L9 19M13 20H21"/></svg>创作手记</button>
+      <button data-do="collection" class="album-link">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4Q8 3 12 6Q16 3 22 4V19Q16 18 12 21Q8 18 2 19ZM12 6V21M5 9L9 10M15 10L19 9M5 13L9 14M15 14L19 13"/></svg>
       结局图鉴<small>${count} / ${Object.keys(endings).length}</small>
     </button>${shortcut('opening','重看片头','▶')}${shortcut('classroom','课堂演示','P')}</nav>
@@ -26,7 +28,7 @@ export function title(hasSave, unlocked=false, spring=unlocked, count=0) {
       <div class="sub">欧·亨利</div>
       <div class="menu">
         ${hasSave ? menuChoice('continue','继续游戏','ENTER',true) : ''}
-        ${unlocked ? menuChoice('arcade','小游戏选关','01 – 09') : ''}
+        ${unlocked ? menuChoice('arcade','小游戏选关','01 – '+String(arcadeRooms.length).padStart(2,'0')) : ''}
         ${menuChoice('new','开始游戏',hasSave ? '＋' : 'ENTER',!hasSave)}
         ${menuChoice('help','操作说明','?')}
       </div>
@@ -150,7 +152,7 @@ export function routeChoice(g){
     <div class="actions">${[r.original,r.peaceful,r.pass].filter(Boolean).map((label,i)=>
       btn('route'+i,'<kbd>'+(i+1)+'</kbd> '+label)).join('')}</div>
     <button class="rethink" data-do="rethink">再想想　Esc</button>
-    <small>选择后继续剧情　·　小游戏里的「仅跳过操作」仍会执行所选行动</small>
+    <small>「仅跳过操作」仍会执行所选行动${r.charge?'　·　行动发生后，退出也会留下记录':''}</small>
   </section>`;
 }
 
@@ -173,9 +175,16 @@ export function epilogue(g){
     ${btn('collection','结局图鉴')}${btn('retell','回看结局')}${btn('home','返回标题')}</div></article></section>`;
 }
 
-
+export function springNote(grace=false){
+  return `<button class="spring-note" data-do="close">${grace?'餐巾里裹着两张热煎饼。<br>小饭馆六点开门。今天，我又是第一个到的。':newGoal}</button>`;
+}
+export function replayEnd(id){
+  const [kind,title,copy]=endings[id];
+  return `<section class="branch-end"><article><small>回看　·　${kind}</small><h2>${title}</h2>
+    <p>${copy}</p><div class="actions">${btn('stopWatch','返回图鉴',true)}${btn('rewatch','再看一次')}</div></article></section>`;
+}
 export function replayResult(room,result,error=false) {
-  const [field,unit]=room.variant==='wash'?['washed','只盘子洗净']:metrics[room.id];
+  const [field,unit]=room.metric||(room.variant?['mistakes','次重试']:metrics[room.id]);
   const score=result?.[field];
   const line=error?'小游戏未能启动。':Number.isSafeInteger(score)?'本次成绩　'+score+' '+unit:'本次挑战完成。';
   return panel(room.game,`<p>${line}</p><div class="actions">${btn('again',error?'重试':'再玩一次',true)}${btn('arcade','返回选关')}</div>`,'',false);
@@ -183,7 +192,7 @@ export function replayResult(room,result,error=false) {
 export function overlay(type,g,saveProblem=false,preview=false) {
   switch(type) {
     case 'spring':
-      return `<button class="spring-note" data-do="close">${newGoal}</button>`;
+      return springNote();
     case 'classroom':
       return panel('课堂演示',`<p>按 1–9 选场，P 切换场景。演示不会写入存档，返回标题即可退出。</p>
         <div class="route">${chapters.map((room,i)=>`<button data-scene="${i}"><small>${names[i]}</small>${room.place}</button>`).join('')}</div>
@@ -191,8 +200,8 @@ export function overlay(type,g,saveProblem=false,preview=false) {
     case 'arcade':
       return panel('小游戏选关',`<p>任选一关重玩。这里的成绩不会改动主线手记和存档。</p>
         <div class="route arcade">${arcadeRooms.map((room,i)=>
-          `<button data-play="${room.variant||room.id}"><small>0${i+1}　${room.place}</small>${room.game}</button>`).join('')}</div>
-        <p class="hint">按数字键 1 至 9 选关　 ·　 Esc 返回</p>`,'spread');
+          `<button data-play="${room.variant||room.id}"><small>${String(i+1).padStart(2,'0')}　${room.place}</small>${room.game}</button>`).join('')}</div>
+        <p class="hint">点击任一关卡　 ·　 前九关也可按 1 至 9　 ·　 Esc 返回</p>`,'spread');
     case 'finale':
       return panel('夜已经深了',`<p>铁栏杆那边，教堂里传来了琴声。</p>
         ${openShop(g.state)?'<p>九点的钟声一响，金星彩票店也要关窗了。</p>':''}

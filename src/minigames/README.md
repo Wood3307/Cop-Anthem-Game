@@ -60,9 +60,10 @@ export default function mount({ id, root, signal, sound, complete, skip, cancel 
 
 - `id` 是章节标识。每次进入都有新的 `root`，宽高为宿主的 100%。只在这个元素内挂载 DOM 或 Canvas。主线负责地图、对话、转场和存档。
 - `sound` 是全局音效实例。使用 `sound.play(name)` 复用音效和静音设置。可选值为 `click`、`step`、`glass`、`door`、`coin`、`fall`、`bell`、`note`、`confirm`。
-- `complete(result?)` 直接进入 `after`。可选结果会传给宿主的 `onComplete`。当前主线不保存分数，局内评价应在调用前显示。
+- `complete(result?)` 直接进入 `after`。原著路线保存对应的成绩，善意路线保存行动。独立选关只显示当次结果。
+- `impact(score?)` 在主线行动实际发生时立即记录，退出会继续剧情。已有最终成绩时传入数字，否则不传，正常完成后再用 `complete` 提交成绩。
 - `skip()` 播放 `bridge` 再进入 `after`。比如跳过投掷时，过场会补上石头飞出和碎玻璃声。未接入的关卡也走这条路径。
-- `cancel()` 让主角回到当前场景，可以再次尝试。小游戏内自行处理失误和重试。每局只有首次结束信号有效。
+- `cancel()` 在行动前让主角回到当前场景，可以再次尝试。行动后会从已记录的节点继续。每局只有首次结束信号有效。
 - 退出后 `signal.aborted` 为真。事件监听器使用 `{ signal }`，异步加载可以把 `signal` 传给 `fetch` 等 API。等待结束后先检查 `signal.aborted`。定时器、动画帧、自建音频等资源通过返回的清理函数释放。
 - `mount` 可以同步或异步，返回清理函数或不返回值。Promise 完成不会自动推进剧情。初始化抛错或拒绝时交给宿主的 `onError`，普通事件回调中的异常请在小游戏内部处理。
 - 宿主调用 `startMinigame(id, { root, sound, onComplete, onSkip, onCancel, onError })`，立即获得 `dispose()`。它用于离开页面、按 Esc 或切换关卡，静默清理且可重复调用。同一宿主启动新关卡也会停止旧实例。旧实例延迟返回的清理函数会执行，旧回调无法推进新关卡。

@@ -34,6 +34,33 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .hudnav{position:absolute;right:10.05cqw;top:3.5%;display:flex;gap:.65cqw}
 .hudnav button{font-size:1.17cqw;width:auto;min-width:3.2cqw;padding:0 .8cqw;gap:.5cqw;display:flex;justify-content:center}
 .hudnav small{font:1.02cqw Georgia;color:var(--gold)}
+.hudnav [data-do=notes]{color:var(--gold);border-color:#cc995b}
+.hudnav [data-do=notes]:hover{background:#473037}
+#overlay:has(.notebook)~#utilities{visibility:hidden}
+.notebook{width:85cqw;height:47cqw;display:grid;grid-template-columns:23cqw 1fr;background:#171c32;border:.16cqw solid #e6bc77;box-shadow:0 0 0 .36cqw #111529,0 1.5cqw 4cqw #090b19a6}
+.notebook aside{display:flex;flex-direction:column;justify-content:space-between;padding:2cqw 1.55cqw;border-right:.35cqw solid #a36340}
+.notebook h2{display:flex;align-items:center;gap:1cqw;font:700 2.55cqw var(--serif);color:var(--gold);letter-spacing:.12em}
+.notebook h2:before,.notebook h2:after{content:"";height:1px;background:#af8857;flex:1}
+.notebook nav{display:grid;gap:.32cqw}
+.notebook nav button{display:flex;align-items:center;text-align:left;height:3.73cqw;padding:0 1.4cqw;gap:1.55cqw;font-size:1.46cqw}
+.notebook nav small{font:1.24cqw Georgia,serif;color:#dfa666}
+.notebook nav [aria-current],.notebook nav [aria-current]:hover{background:#ffce83;color:#2b2030;box-shadow:inset .35cqw 0 #c37247;font-weight:700}
+.notebook nav [aria-current] small{color:#733e31}
+.notebook canvas{width:100%;border:1px solid #b18b5f}
+.notebook article{min-height:0;display:grid;grid-template-rows:auto 1fr auto;padding:2.35cqw 3.3cqw 1.55cqw;color:#372631;background:linear-gradient(90deg,#c79666,#efd3a2 2%,#f8e6c1 8%,#ffefcd 66%,#f7dfb5);box-shadow:inset 0 0 0 .45cqw #f9e3b955,inset 0 0 0 .55cqw #8c57383d}
+.notebook header,.notebook footer{display:flex;align-items:center;justify-content:space-between;gap:1cqw}
+.notebook header{padding-bottom:1.2cqw;border-bottom:.13cqw solid #92603c80}
+.notebook h3{font:700 2.25cqw/1.35 var(--serif);color:#6f3526}
+.notebook header button{flex:none;width:3cqw;height:3cqw;font-size:2.1cqw}
+.notebook article button:hover:not(:disabled){color:#8f3424;background:#ca844c30}
+.notebook article button:focus-visible{outline-color:#8f4325}
+.notes-copy{overflow:auto;overscroll-behavior:contain;margin:1.4cqw -.9cqw 1.4cqw 0;padding-right:.9cqw;scrollbar-width:thin;scrollbar-color:#a97749 transparent;outline:none;user-select:text}
+.notes-copy p{font-size:1.49cqw;line-height:1.86;letter-spacing:.018em;text-align:justify}
+.notes-copy>*+*{margin-top:1.14cqw}
+.byline{display:flex;align-items:baseline;gap:1.22cqw}
+.byline b{flex:none;padding:0 .65cqw;text-align:center;font:700 1.58cqw/2.7cqw var(--serif);color:#ffe5aa;background:#873a2e}
+.notebook footer{padding-top:.8cqw;border-top:.1cqw solid #92603c80;color:#733925;font:1.3cqw Georgia,var(--serif)}
+.notebook footer button{padding:.55cqw .9cqw;font:700 1.5cqw var(--serif)}
 #game[data-mode=opening] #world{cursor:default}
 .opening .hudnav,#game[data-mode=opening] #utilities{top:2.75%}
 .opening .hudnav button{background:transparent;border-color:transparent;box-shadow:none}
@@ -135,8 +162,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .route button{display:grid;align-content:center;gap:.5cqw;padding:.98cqw;font-size:1.32cqw;background:#232a41;text-align:left;border:.1cqw solid #a691634a}
 .route small{font-size:.98cqw;color:var(--gold)}
 .route .here{border-color:var(--gold);background:#3b3843}
-.route.arcade{grid-template-columns:repeat(3,1fr);gap:1cqw;margin:1.8cqw 0}
-.arcade button{padding:1.55cqw 1.2cqw;gap:.9cqw;font:700 1.74cqw var(--serif);box-shadow:inset 0 -.25cqw #101323}
+.route.arcade{grid-template-columns:repeat(4,1fr);gap:.7cqw;margin:1cqw 0}
+.route.arcade button{padding:.95cqw 1.1cqw;gap:.6cqw;font:700 1.58cqw var(--serif);box-shadow:inset 0 -.25cqw #101323}
+.arcade button:nth-child(n+9){background:#20373b;border-color:#8ea58a77}
 .arcade small{font:1.1cqw "Microsoft YaHei",sans-serif;letter-spacing:.03em}
 .arcade button:is(:hover,:focus-visible){border-color:var(--gold);background:#403443}
 .credits .actions{justify-content:center}
@@ -203,6 +231,14 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   .hudnav button,.demo-tag,.btn,.route button{min-height:4.7cqw;font-size:1.65cqw}
   .hudnav button{min-width:6.5cqw}
   .hudnav small{display:none}
+  .notebook{width:88cqw;height:49cqw;grid-template-columns:24cqw 1fr}
+  .notebook article{padding:1.55cqw 2.9cqw 1.2cqw}
+  .notebook header{padding-bottom:.6cqw}
+  .notes-copy{margin-block:1.05cqw}
+  .notebook nav button,.notebook footer button{font-size:1.85cqw;height:4.1cqw}
+  .notebook header button{width:4.2cqw;height:4.2cqw;font-size:2.8cqw}
+  .notes-copy p{font-size:1.85cqw;line-height:1.62}
+  .notebook nav small,.notebook footer span{font-size:1.6cqw}
   .hud p,.murmur,.interact{font-size:1.75cqw}
   .hud .purpose,.ribbon{font-size:1.42cqw}
   .interact{min-height:4.9cqw}
@@ -250,6 +286,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .photograph:is(:hover,:focus-visible):enabled span,.enlarged .photograph span{opacity:1}
 .album figcaption{margin-top:1.42cqw;padding:0 .4cqw;font:bold 1.6cqw var(--serif);letter-spacing:.12em}
 .album figcaption span{margin-left:auto;font:1.16cqw var(--serif);color:#edd1a1}
+.album:not(.sealed) figcaption{margin-top:.85cqw}
+.album [data-watch]{margin-left:1.3cqw;padding:.68cqw .95cqw;font:bold 1.35cqw var(--serif);color:#33212c;background:var(--gold);box-shadow:0 .2cqw #a46438}
+.album [data-watch]:hover:not(:disabled){background:#ffdf99;color:#33212c}
 .album article{position:relative;padding:2.1cqw 2.6cqw 1.4cqw;color:#412d24;
   background:linear-gradient(90deg,#74533861,transparent 2%,#fffcdd44 5%,transparent 30%,#efcb9133),
     repeating-linear-gradient(4deg,#a380500a 0 1px,transparent 1px 3px),#f9e7c4;

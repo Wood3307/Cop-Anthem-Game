@@ -67,6 +67,12 @@ export function storyPage(id,unlocked){
       `<h4>街角线索</h4><p>${hint}</p><footer>走到这个结局后，照片和关键选择会留在这里。</footer>`}`;
 }
 
+export function caption(id,unlocked){
+  if(!unlocked)return `${lock}　未寄出的明信片`;
+  const {place,time}=notes[id];
+  return `${place}<span>${time}</span><button data-watch="${id}" aria-label="回看${endings[id][1]}">▶ 回看剧情</button>`;
+}
+
 export function mountAlbum(panel,seen,preferred){
   const root=panel.querySelector('.album'), photo=root.querySelector('.photograph');
   const pages=[...root.querySelectorAll('[data-page]')];
@@ -86,7 +92,7 @@ export function mountAlbum(panel,seen,preferred){
     picture.drawImage(pages[current].querySelector('canvas'),0,0);
     photo.disabled=!unlocked;
     photo.setAttribute('aria-label',unlocked?'放大查看，'+note.alt:'照片尚未解锁');
-    root.querySelector('figcaption').innerHTML=unlocked?`${note.place}<span>${note.time}</span>`:`${lock}　未寄出的明信片`;
+    root.querySelector('figcaption').innerHTML=caption(id,unlocked);
     root.querySelector('article').innerHTML=storyPage(id,unlocked);
   }
   function zoom(){

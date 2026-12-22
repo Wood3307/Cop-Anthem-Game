@@ -232,4 +232,12 @@ export const cast = {
 
 export const attempts = chapters.filter(c => c.record);
 export const playable = chapters.filter(c => c.game);
-export const arcadeRooms = [...playable,{id:'diner',place:'小饭馆后厨',game:'热汤的价钱',variant:'wash'}];
+export const alternatives = [
+  {id:'diner',place:'小饭馆后厨',game:'热汤的价钱',variant:'wash',metric:['washed','只盘子洗净']},
+  {id:'restaurant',place:'西餐厅门口',game:'您先请',variant:'door'},
+  {id:'window',place:'第六大道',game:'脚下的缺口',variant:'pave'},
+  {id:'lady',place:'日用品商店',game:'劳驾，小姐',variant:'ask'},
+  {id:'theater',place:'大剧院门前',game:'街角的掌声',variant:'listen'},
+  {id:'umbrella',place:'雪茄店',game:'月牙的主人',variant:'claim'},
+];
+export const arcadeRooms = [...playable,...alternatives];

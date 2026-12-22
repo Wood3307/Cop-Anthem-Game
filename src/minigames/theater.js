@@ -111,6 +111,7 @@ export default function mount(host) {
     if(precise) perfect++;
     fx('button',i*2);
     move=i;count++;age=0;misses=0;
+    if(count===1)host.impact();
     // Keep the regular tempo even if a move was a little early or late.
     if(slow)phase=0;
     else hit=true;

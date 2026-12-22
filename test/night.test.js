@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Game, initial, readCheckpoint, point } from '../src/game.js';
 import { achievements, allDetails, inventory, newGoal, oldGoal, spotIds, yaleClue } from '../src/night.js';
 import { overlay, plan, ending, title, replayResult } from '../src/view.js';
-import { playable } from '../src/story.js';
+import { playable, arcadeRooms } from '../src/story.js';
 
 function run(state,skip=false,result={mistakes:0}) {
   const saves=[];
@@ -133,7 +133,8 @@ test('replay menu lists all activities and can show a zero score',()=>{
   for(const page of [title(true,false),ending(false)])assert.doesNotMatch(page,/小游戏选关/);
   for(const page of [title(true,true),ending(true)])assert.match(page,/小游戏选关/);
   const html=overlay('arcade');
-  assert.deepEqual([...html.matchAll(/data-play="(\w+)"/g)].map(m=>m[1]),[...playable.map(r=>r.id),'wash']);
+  assert.deepEqual([...html.matchAll(/data-play="(\w+)"/g)].map(m=>m[1]),arcadeRooms.map(r=>r.variant||r.id));
+  assert.ok(title(true,true).includes('01 – '+arcadeRooms.length));
   assert.match(replayResult(playable[4],{mistakes:0}),/0 次改口/);
 });
 
