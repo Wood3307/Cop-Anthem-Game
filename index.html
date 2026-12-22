@@ -43,6 +43,33 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .hudnav{position:absolute;right:10.05cqw;top:3.5%;display:flex;gap:.65cqw}
 .hudnav button{font-size:1.17cqw;width:auto;min-width:3.2cqw;padding:0 .8cqw;gap:.5cqw;display:flex;justify-content:center}
 .hudnav small{font:1.02cqw Georgia;color:var(--gold)}
+.hudnav [data-do=notes]{color:var(--gold);border-color:#cc995b}
+.hudnav [data-do=notes]:hover{background:#473037}
+#overlay:has(.notebook)~#utilities{visibility:hidden}
+.notebook{width:85cqw;height:47cqw;display:grid;grid-template-columns:23cqw 1fr;background:#171c32;border:.16cqw solid #e6bc77;box-shadow:0 0 0 .36cqw #111529,0 1.5cqw 4cqw #090b19a6}
+.notebook aside{display:flex;flex-direction:column;justify-content:space-between;padding:2cqw 1.55cqw;border-right:.35cqw solid #a36340}
+.notebook h2{display:flex;align-items:center;gap:1cqw;font:700 2.55cqw var(--serif);color:var(--gold);letter-spacing:.12em}
+.notebook h2:before,.notebook h2:after{content:"";height:1px;background:#af8857;flex:1}
+.notebook nav{display:grid;gap:.32cqw}
+.notebook nav button{display:flex;align-items:center;text-align:left;height:3.73cqw;padding:0 1.4cqw;gap:1.55cqw;font-size:1.46cqw}
+.notebook nav small{font:1.24cqw Georgia,serif;color:#dfa666}
+.notebook nav [aria-current],.notebook nav [aria-current]:hover{background:#ffce83;color:#2b2030;box-shadow:inset .35cqw 0 #c37247;font-weight:700}
+.notebook nav [aria-current] small{color:#733e31}
+.notebook canvas{width:100%;border:1px solid #b18b5f}
+.notebook article{min-height:0;display:grid;grid-template-rows:auto 1fr auto;padding:2.35cqw 3.3cqw 1.55cqw;color:#372631;background:linear-gradient(90deg,#c79666,#efd3a2 2%,#f8e6c1 8%,#ffefcd 66%,#f7dfb5);box-shadow:inset 0 0 0 .45cqw #f9e3b955,inset 0 0 0 .55cqw #8c57383d}
+.notebook header,.notebook footer{display:flex;align-items:center;justify-content:space-between;gap:1cqw}
+.notebook header{padding-bottom:1.2cqw;border-bottom:.13cqw solid #92603c80}
+.notebook h3{font:700 2.25cqw/1.35 var(--serif);color:#6f3526}
+.notebook header button{flex:none;width:3cqw;height:3cqw;font-size:2.1cqw}
+.notebook article button:hover:not(:disabled){color:#8f3424;background:#ca844c30}
+.notebook article button:focus-visible{outline-color:#8f4325}
+.notes-copy{overflow:auto;overscroll-behavior:contain;margin:1.4cqw -.9cqw 1.4cqw 0;padding-right:.9cqw;scrollbar-width:thin;scrollbar-color:#a97749 transparent;outline:none;user-select:text}
+.notes-copy p{font-size:1.49cqw;line-height:1.86;letter-spacing:.018em;text-align:justify}
+.notes-copy>*+*{margin-top:1.14cqw}
+.byline{display:flex;align-items:baseline;gap:1.22cqw}
+.byline b{flex:none;padding:0 .65cqw;text-align:center;font:700 1.58cqw/2.7cqw var(--serif);color:#ffe5aa;background:#873a2e}
+.notebook footer{padding-top:.8cqw;border-top:.1cqw solid #92603c80;color:#733925;font:1.3cqw Georgia,var(--serif)}
+.notebook footer button{padding:.55cqw .9cqw;font:700 1.5cqw var(--serif)}
 #game[data-mode=opening] #world{cursor:default}
 .opening .hudnav,#game[data-mode=opening] #utilities{top:2.75%}
 .opening .hudnav button{background:transparent;border-color:transparent;box-shadow:none}
@@ -144,8 +171,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .route button{display:grid;align-content:center;gap:.5cqw;padding:.98cqw;font-size:1.32cqw;background:#232a41;text-align:left;border:.1cqw solid #a691634a}
 .route small{font-size:.98cqw;color:var(--gold)}
 .route .here{border-color:var(--gold);background:#3b3843}
-.route.arcade{grid-template-columns:repeat(3,1fr);gap:1cqw;margin:1.8cqw 0}
-.arcade button{padding:1.55cqw 1.2cqw;gap:.9cqw;font:700 1.74cqw var(--serif);box-shadow:inset 0 -.25cqw #101323}
+.route.arcade{grid-template-columns:repeat(4,1fr);gap:.7cqw;margin:1cqw 0}
+.route.arcade button{padding:.95cqw 1.1cqw;gap:.6cqw;font:700 1.58cqw var(--serif);box-shadow:inset 0 -.25cqw #101323}
+.arcade button:nth-child(n+9){background:#20373b;border-color:#8ea58a77}
 .arcade small{font:1.1cqw "Microsoft YaHei",sans-serif;letter-spacing:.03em}
 .arcade button:is(:hover,:focus-visible){border-color:var(--gold);background:#403443}
 .credits .actions{justify-content:center}
@@ -212,6 +240,14 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   .hudnav button,.demo-tag,.btn,.route button{min-height:4.7cqw;font-size:1.65cqw}
   .hudnav button{min-width:6.5cqw}
   .hudnav small{display:none}
+  .notebook{width:88cqw;height:49cqw;grid-template-columns:24cqw 1fr}
+  .notebook article{padding:1.55cqw 2.9cqw 1.2cqw}
+  .notebook header{padding-bottom:.6cqw}
+  .notes-copy{margin-block:1.05cqw}
+  .notebook nav button,.notebook footer button{font-size:1.85cqw;height:4.1cqw}
+  .notebook header button{width:4.2cqw;height:4.2cqw;font-size:2.8cqw}
+  .notes-copy p{font-size:1.85cqw;line-height:1.62}
+  .notebook nav small,.notebook footer span{font-size:1.6cqw}
   .hud p,.murmur,.interact{font-size:1.75cqw}
   .hud .purpose,.ribbon{font-size:1.42cqw}
   .interact{min-height:4.9cqw}
@@ -259,6 +295,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .photograph:is(:hover,:focus-visible):enabled span,.enlarged .photograph span{opacity:1}
 .album figcaption{margin-top:1.42cqw;padding:0 .4cqw;font:bold 1.6cqw var(--serif);letter-spacing:.12em}
 .album figcaption span{margin-left:auto;font:1.16cqw var(--serif);color:#edd1a1}
+.album:not(.sealed) figcaption{margin-top:.85cqw}
+.album [data-watch]{margin-left:1.3cqw;padding:.68cqw .95cqw;font:bold 1.35cqw var(--serif);color:#33212c;background:var(--gold);box-shadow:0 .2cqw #a46438}
+.album [data-watch]:hover:not(:disabled){background:#ffdf99;color:#33212c}
 .album article{position:relative;padding:2.1cqw 2.6cqw 1.4cqw;color:#412d24;
   background:linear-gradient(90deg,#74533861,transparent 2%,#fffcdd44 5%,transparent 30%,#efcb9133),
     repeating-linear-gradient(4deg,#a380500a 0 1px,transparent 1px 3px),#f9e7c4;
@@ -615,7 +654,15 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   };
   var attempts = chapters.filter((c) => c.record);
   var playable = chapters.filter((c) => c.game);
-  var arcadeRooms = [...playable, { id: "diner", place: "小饭馆后厨", game: "热汤的价钱", variant: "wash" }];
+  var alternatives = [
+    { id: "diner", place: "小饭馆后厨", game: "热汤的价钱", variant: "wash", metric: ["washed", "只盘子洗净"] },
+    { id: "restaurant", place: "西餐厅门口", game: "您先请", variant: "door" },
+    { id: "window", place: "第六大道", game: "脚下的缺口", variant: "pave" },
+    { id: "lady", place: "日用品商店", game: "劳驾，小姐", variant: "ask" },
+    { id: "theater", place: "大剧院门前", game: "街角的掌声", variant: "listen" },
+    { id: "umbrella", place: "雪茄店", game: "月牙的主人", variant: "claim" }
+  ];
+  var arcadeRooms = [...playable, ...alternatives];
 
   // src/routes.js
   var routes = {
@@ -624,10 +671,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       prompt: "一只烤野鸭，抵得上好几晚的房钱。苏比把领带扶正了。",
       action: "看看菜单",
       original: "整理衣着，试着入座",
-      peaceful: "不进餐厅，主动离开",
+      peaceful: "帮客人扶门，随后离开",
       lines: [
-        ["苏比心想", "要是我现在转身，他们可就没法把我撵出来了。", "polite"],
-        ["", "苏比替一位太太扶住了旋转门。领班在玻璃后面向他欠了欠身。"],
+        ["", "最后一位客人走进餐厅。苏比松开旋转门，领班在玻璃后面向他欠了欠身。", "polite"],
         ["苏比心想", "瞧，一口没吃，倒像位常客。"]
       ],
       record: "我没进去。领班倒向我行了个礼。",
@@ -638,12 +684,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       prompt: "橱窗里亮着三盏灯。石头就在脚边，警察就在街角。",
       action: "看看脚边的石头",
       original: "举起石头，砸碎橱窗",
-      peaceful: "放下石头，继续赶路",
+      peaceful: "把石头铺回路面",
       charge: "砸坏帽店橱窗",
       lines: [
-        ["", "苏比掂了掂石头。玻璃里，那位戴旧礼帽的先生也正举着手。", "reflection"],
-        ["苏比心想", "这么冷的天，掌柜的拿什么挡风呢？"],
-        ["", "他把石头按回松动的路面。一个赶电车的人从上头跑过，连步子也没绊一下。", "bell"]
+        ["", "苏比用鞋跟踩了踩刚铺好的石头。身后的橱窗里，那位戴旧礼帽的先生也跟着跺了跺脚。"],
+        ["", "一个赶电车的人从上头跑过，连步子也没绊一下。", "bell"]
       ],
       record: "我把石头按回了原处。玻璃里还照得出我的帽子。",
       reply: ["赶车人", "多谢！昨天我就在那块松动的石头上绊了一跤。"]
@@ -680,9 +725,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       peaceful: "礼貌地问路",
       charge: "在街头纠缠路人",
       lines: [
-        ["苏比", "劳驾，去大剧院该怎么走？", "polite"],
-        ["姑娘", "沿着这条街。听见有人拉琴，就到了。"],
-        ["", "苏比脱帽道谢。姑娘又转身去看那只剃须杯。警察替他们让出了路。"]
+        ["", "姑娘替苏比指了去剧院的路，转身又去看那只剃须杯。警察往旁边让了让。", "polite"],
+        ["苏比心想", "奇怪。好好问一句，人家倒肯告诉我该往哪儿走。"]
       ],
       record: "她告诉我，听见琴声就到剧院了。",
       reply: ["卖花童", "先生，走这边。您听，琴响了！"]
@@ -692,13 +736,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       prompt: "一位街头艺人刚把琴弓搁上琴弦。旁边的警察正呵着手。",
       action: "走近街头艺人",
       original: "装醉，闹一场",
-      peaceful: "安静听完一曲",
+      peaceful: "听完一曲，带头鼓掌",
       charge: "在剧院门口闹事",
       lines: [
-        ["", "街头艺人拉起一段轻快的调子。苏比在大衣口袋里，用两根手指替他打拍子。", "busker"],
+        ["", "掌声渐渐稀了。街头艺人把琴弓搁在臂弯里，向苏比鞠了一躬。", "busker"],
         ["警察", "这曲子叫什么？"],
         ["苏比", "我只记得最后一句。小时候听母亲唱过。"],
-        ["", "曲终，苏比第一个鼓起掌来。警察把手套夹在腋下，也跟着拍了两下。"]
+        ["警察", "我也是。刚才您一拍手，我也跟着拍了。"]
       ],
       record: "在剧院外，警察和我一起给一位琴师鼓了掌。",
       reply: ["观众", "多亏您带头鼓掌，他又拉了一支曲子。"]
@@ -711,9 +755,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       peaceful: "帮忙寻找失主",
       charge: "拿走黑绸伞",
       lines: [
-        ["苏比", "先生，这把伞是您的吗？", "polite"],
-        ["男人", "说来也怪，我今早在小饭馆捡的，一路撑到这儿，竟快当成自己的了。"],
-        ["店员", "有位太太找过它！她说伞柄上磕掉了一小块，像个月牙。"],
+        ["男人", "说来也怪，我今早在小饭馆捡的，一路撑到这儿，竟快当成自己的了。", "polite"],
         ["", "店员朝街对面招了招手。那位太太赶过来，一眼认出了柄上的缺口。", "returned"],
         ["太太", "可算找着了。劳驾，您叫什么名字？"],
         ["苏比", "我叫苏比。您慢走，前头那段路正在翻修。"]
@@ -728,7 +770,18 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   var peaceful = (s, id) => kind(s, id) || s.results?.[id] === "pass";
   function noteFor(s, room) {
     const route = routes[room.id];
+    if (room.id === "diner" && !peaceful(s, "diner") && s.found?.includes("fountain"))
+      return "五分钱抵不了一顿晚饭。我请伙计叫警察，他叫来另一个伙计，把我扔到了街上。";
     return peaceful(s, room.id) ? kind(s, room.id) ? route.record : route.passing : room.record;
+  }
+  function originalLines(s, room) {
+    if (room.id === "church") return churchLines(s, room.after);
+    if (room.id === "diner" && s.found?.includes("fountain")) return [
+      ["", "苏比隔着衣袋捏了捏那枚五分硬币。这连半块馅饼也买不来。"],
+      ["苏比", "先生，我只有五分钱。这顿饭的账，我可付不起。"],
+      ...room.after.slice(1)
+    ];
+    return room.after;
   }
   function charges(s) {
     const through = s.chapter + Number(["bridge", "after", "exit"].includes(s.stage));
@@ -1045,15 +1098,19 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function inventory(state) {
     const n = state.chapter + Number(state.stage === "exit");
     const items = [
-      ["旧礼帽", n > 5 ? "帽檐里还夹着一张剧院门票。奇怪，我分明是在外头演的。" : "这顶旧礼帽，掸掸灰还能戴。"],
+      ["旧礼帽", kind(state, "theater") ? "我没买票，却听了三句好琴。散场的时候，我冲琴师摘了摘帽子。" : n > 5 ? "帽檐里还夹着一张剧院门票。奇怪，我分明是在外头演的。" : "这顶旧礼帽，掸掸灰还能戴。"],
       ["黑领带", n > 4 && !peaceful(state, "lady") ? "刚才为了搭话，我又把它扶正了一遍。送我领带的女传教士要是瞧见了……" : "感恩节那天一位女传教士送的，连结都替我打好了。"],
-      ["旧皮鞋", kind(state, "restaurant") ? "我在西餐厅门口跺了跺脚。鞋底又松了一点。" : n > 3 && !peaceful(state, "diner") ? "西餐厅嫌它破，小饭馆倒没意见。眼下，左鞋底又多了道缝。" : n > 1 ? "从背心往上都过了关，偏偏这双鞋替我作了自我介绍。" : "鞋底有些松。只要别有人往下瞧就行。"],
+      ["旧皮鞋", kind(state, "window") ? "第六大道上那块石头，还是我用鞋跟踩平的。左鞋底倒比它松了。" : kind(state, "restaurant") ? "我在西餐厅门口跺了跺脚。鞋底又松了一点。" : n > 3 && !peaceful(state, "diner") ? "西餐厅嫌它破，小饭馆倒没意见。眼下，左鞋底又多了道缝。" : n > 1 ? "从背心往上都过了关，偏偏这双鞋替我作了自我介绍。" : "鞋底有些松。只要别有人往下瞧就行。"],
       ["星期日报纸", n > 0 ? "只剩大衣里那页。棕榈滩的广告倒印得暖和。" : "昨夜的三份报纸，一份护胸，一份裹脚，另一份盖膝头。"]
     ];
     if (state.found?.includes("leaf")) items.push(["压平的枯叶", "霜神的名片。背面还压着一道木纹。"]);
     if (state.found?.includes("fountain") && !["purchase", "rich", "seized", "job"].includes(state.side)) items.push(["五分硬币", "广场喷泉旁捡到的，恰好够买一张彩票。"]);
     if (state.found?.includes("mat")) items.push(["晚报剪页", "第六大道的金星彩票店，五分一张，九点停售。"]);
-    if (state.found?.includes("tag")) items.push(["招领单抄件", state.secrets?.includes("umbrella") ? "三个认领的人，一把谁也不肯认的伞。" : "黑绸伞，铜柄上缺了一弯月牙。要去雪茄店问问。"]);
+    if (state.found?.includes("tag")) items.push([
+      "招领单抄件",
+      kind(state, "umbrella") ? "铜柄上那弯月牙对上了。太太撑着伞回了家，我在招领单上写了个「已领」。" : state.results?.umbrella === "pass" ? "黑绸伞还靠在雪茄店门边。希望失主记得来找。" : state.secrets?.includes("umbrella") ? "三个认领的人，一把谁也不肯认的伞。" : "黑绸伞，铜柄上缺了一弯月牙。要去雪茄店问问。"
+    ]);
+    else if (kind(state, "umbrella")) items.push(["失主的谢笺", "谢谢您认出了铜柄上的月牙。今夜下雨，我可有伞了。"]);
     if (state.found?.includes("petal")) items.push(["玫瑰花瓣", n >= 7 ? "颜色已经淡了，袖口还留着一点香气。" : "藏在袖口里，别让风吹跑了。"]);
     if (kind(state, "diner")) items.push(["叠好的餐巾", "伙计在上头写着开门的时间，清晨六点。"]);
     if (n >= 7 && !peaceful(state, "umbrella")) items.push(["一截黑线", "绸伞早丢进坑里了，线头却还想跟我回家。"]);
@@ -1313,9 +1370,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       if (this.mode !== "route") return;
       const { id, before } = this.room, r = routes[id];
       if (index === 0) return this.talk(before, () => this.launch());
-      if (index === 1 && r.before) return this.talk(r.before, () => this.launch("wash"));
-      if (index !== 1 && !(index === 2 && r.pass)) return;
-      ((_a = this.state).results ?? (_a.results = {}))[id] = index === 2 ? "pass" : "peace";
+      if (index === 1) {
+        const { variant } = alternatives.find((room) => room.id === id);
+        return this.talk(r.before || [], () => this.launch(variant));
+      }
+      if (index !== 2 || !r.pass) return;
+      ((_a = this.state).results ?? (_a.results = {}))[id] = "pass";
       this.after(false);
     }
     finishActivity(skipped, result) {
@@ -1325,13 +1385,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       const id = this.room.id;
       const metric = result?.[metrics[id][0]];
       const results = (_a = this.state).results ?? (_a.results = {});
-      const wash2 = this.variant === "wash";
-      results[id] = wash2 ? "peace" : skipped ? "skip" : Number.isSafeInteger(metric) && metric >= 0 ? metric : "done";
-      this.after(skipped && !wash2);
+      results[id] = this.variant ? "peace" : skipped ? "skip" : Number.isSafeInteger(metric) && metric >= 0 ? metric : "done";
+      this.after(skipped && !this.variant);
     }
     cancelActivity() {
       if (this.mode !== "mini") return;
-      if (this.state.stage === "after") this.after(false);
+      if (this.state.stage === "bridge" || this.state.stage === "after") this.after(this.state.stage === "bridge");
       else this.walk();
     }
     launch(variant) {
@@ -1340,13 +1399,14 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       this.effects.update();
       this.effects.play(this.room.id, {
         variant,
-        // The glass is already broken during the slow-motion aftermath.
-        // Escape or reloading here must not turn the ticket into a clean win.
-        onImpact: (shots2) => {
+        // Save the act immediately. A partial performance has no final score yet.
+        onImpact: (score2) => {
           var _a;
-          if (this.mode !== "mini" || this.room.id !== "window") return;
-          ((_a = this.state).results ?? (_a.results = {})).window = shots2;
-          this.checkpoint("after");
+          const id = this.room.id;
+          if (this.mode !== "mini" || variant || !routes[id]?.charge || this.state.stage !== "task") return;
+          const finished = Number.isSafeInteger(score2) && score2 >= 0;
+          ((_a = this.state).results ?? (_a.results = {}))[id] = finished ? score2 : "skip";
+          this.checkpoint(finished ? "after" : "bridge");
         },
         onComplete: (result) => this.finishActivity(false, result),
         onSkip: () => this.finishActivity(true),
@@ -1359,11 +1419,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     after(bridge) {
       this.checkpoint(bridge ? "bridge" : "after");
-      const { after, id } = this.room;
+      const { id } = this.room;
       if (bridge) return this.talk(this.room.bridge, () => this.after(false));
       const alt = peaceful(this.state, id);
       const yale = id === "theater" && !alt && this.state.heard.includes(0);
-      const lines2 = alt ? routeLines(this.state, this.room) : id === "church" ? churchLines(this.state, after) : after;
+      const lines2 = alt ? routeLines(this.state, this.room) : originalLines(this.state, this.room);
       this.talk(yale ? [...lines2, yaleClue] : lines2, () => {
         if (yale) this.award("yale");
         if (id === "church") return this.decide();
@@ -1666,8 +1726,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     c.save();
     c.translate(tipX, tipY);
     c.scale(sign, 1);
-    const r = (x2, y2, w, h, ink10) => {
-      c.fillStyle = ink10;
+    const r = (x2, y2, w, h, ink11) => {
+      c.fillStyle = ink11;
       c.fillRect(x2, y2, w, h);
     };
     r(-1, -21, 3, 21, actorInk);
@@ -3316,7 +3376,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     canvas.width = 480;
     canvas.height = 270;
     const c = canvas.getContext("2d");
-    const dark2 = "#291b30", wood2 = "#783537", oak2 = "#af5739", brass5 = "#ec9f55", gold4 = "#ffe591", bone = "#fff0ca";
+    const dark2 = "#291b30", wood2 = "#783537", oak2 = "#af5739", brass5 = "#ec9f55", gold5 = "#ffe591", bone = "#fff0ca";
     function r(x, y, w, h, color) {
       c.fillStyle = color;
       c.fillRect(Math.round(x), Math.round(y), w, h);
@@ -3346,7 +3406,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       r(x - 1, 0, 2, y, dark2);
       r(x - 5, y - 12, 10, 7, dark2);
       for (let j = 0; j < 10; j++) r(x - 5 - j, y - 7 + j, 10 + j * 2, 1, "#215050");
-      oval2(x, y + 4, 7, 5, gold4);
+      oval2(x, y + 4, 7, 5, gold5);
       r(x - 16, y + 2, 32, 3, brass5);
       r(x - 12, y + 5, 24, 2, bone);
       const g = c.createRadialGradient(x, y + 9, 0, x, y + 9, 66);
@@ -3416,7 +3476,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     for (const x of [216, 279]) frame3(x, 151, 9, 28, dark2, oak2);
     frame3(203, 145, 94, 15, dark2, oak2);
     r(202, 145, 96, 4, brass5);
-    r(204, 144, 91, 2, gold4);
+    r(204, 144, 91, 2, gold5);
     bottle(283, 144, "#a43f34");
     frame3(222, 134, 11, 9, bone, wood2);
     r(215, 133, 12, 12, bone);
@@ -3497,8 +3557,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const flap = Math.round(3 * Math.sin(t2 * 11));
     ctx2.save();
     ctx2.translate(228, 122 - hop);
-    function r(x, y, w, h, ink10) {
-      ctx2.fillStyle = ink10;
+    function r(x, y, w, h, ink11) {
+      ctx2.fillStyle = ink11;
       ctx2.fillRect(x, y, w, h);
     }
     for (const s of [-1, 1]) {
@@ -3525,7 +3585,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 
   // src/minigames/cab.js
   function drawCab(c, x, passenger, t2) {
-    const ink10 = "#171527", wood2 = "#813e36", gold4 = "#e2aa5f", bay = "#a75234", dark2 = "#552a2c";
+    const ink11 = "#171527", wood2 = "#813e36", gold5 = "#e2aa5f", bay = "#a75234", dark2 = "#552a2c";
     const r = (u, v, w, h, color) => {
       c.fillStyle = color;
       c.fillRect(Math.round(u), Math.round(v), w, h);
@@ -3548,43 +3608,43 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       const reach = stride * phase, lift2 = Math.max(0, reach * 6);
       line(u, -31, u + reach * 8, -17 - lift2, 5, color);
       line(u + reach * 8, -17 - lift2, u + reach * 12, -5 - lift2, 4, color);
-      r(u + reach * 12 - 2, -5 - lift2, 7, 5, ink10);
+      r(u + reach * 12 - 2, -5 - lift2, 7, 5, ink11);
     }
     leg(-111, -1, dark2);
     leg(-94, 1, dark2);
-    line(-82, -43, -72, -26, 6, ink10);
+    line(-82, -43, -72, -26, 6, ink11);
     oval2(-103, -38, 26, 13, dark2);
     oval2(-103, -40, 24, 11, bay);
     leg(-118, 1, bay);
     leg(-85, -1, bay);
-    line(-118, -42, -134, -65, 15, ink10);
+    line(-118, -42, -134, -65, 15, ink11);
     line(-120, -42, -135, -65, 12, bay);
     r(-135, -70, 4, 10, dark2);
     r(-129, -69, 3, 9, dark2);
     oval2(-135, -59, 10, 8, bay);
     line(-141, -62, -151, -50, 8, bay);
     r(-152, -50, 9, 6, dark2);
-    r(-140, -61, 3, 3, ink10);
+    r(-140, -61, 3, 3, ink11);
     r(-140, -61, 1, 1, "#fff1c7");
-    line(-144, -58, -139, -50, 2, ink10);
-    line(-146, -48, -56, -43, 1, ink10);
-    line(-112, -51, -117, -27, 4, ink10);
-    r(-116, -41, 5, 4, gold4);
-    line(-114, -34, -21, -24, 4, ink10);
-    line(-114, -34, -21, -24, 1, gold4);
+    line(-144, -58, -139, -50, 2, ink11);
+    line(-146, -48, -56, -43, 1, ink11);
+    line(-112, -51, -117, -27, 4, ink11);
+    r(-116, -41, 5, 4, gold5);
+    line(-114, -34, -21, -24, 4, ink11);
+    line(-114, -34, -21, -24, 1, gold5);
     c.save();
     c.translate(-50, -28);
     c.scale(1.5, 1.5);
     drawActor(c, "merchant", 0, 0, "left", 0, t2, false, { hand: [7, -11] });
     c.restore();
-    r(-61, -36, 101, 13, ink10);
+    r(-61, -36, 101, 13, ink11);
     r(-59, -34, 97, 6, wood2);
-    r(-36, -83, 74, 60, ink10);
+    r(-36, -83, 74, 60, ink11);
     r(-33, -79, 68, 51, wood2);
-    r(-41, -83, 84, 6, ink10);
-    r(-36, -86, 74, 4, ink10);
-    r(-38, -80, 78, 2, gold4);
-    r(-22, -75, 44, 45, gold4);
+    r(-41, -83, 84, 6, ink11);
+    r(-36, -86, 74, 4, ink11);
+    r(-38, -80, 78, 2, gold5);
+    r(-22, -75, 44, 45, gold5);
     r(-20, -73, 40, 41, "#302236");
     if (passenger) {
       c.save();
@@ -3597,19 +3657,19 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       c.restore();
     }
     r(-20, -38, 40, 6, wood2);
-    r(13, -37, 6, 2, gold4);
+    r(13, -37, 6, 2, gold5);
     for (const side of [-1, 1]) {
       const u = side * 29;
-      r(u - 4, -65, 8, 17, ink10);
+      r(u - 4, -65, 8, 17, ink11);
       r(u - 2, -62, 4, 9, "#ffdd86");
-      oval2(u, -15, 15, 15, ink10);
+      oval2(u, -15, 15, 15, ink11);
       oval2(u, -15, 12, 12, "#39273a");
       for (let k = 0; k < 8; k++) {
         const a = x / 15 + k * Math.PI / 4;
         line(u, -15, u + 11 * Math.cos(a), -15 + 11 * Math.sin(a), 2, "#ba7945");
       }
-      oval2(u, -15, 4, 4, ink10);
-      r(u - 2, -17, 5, 5, gold4);
+      oval2(u, -15, 4, 4, ink11);
+      r(u - 2, -17, 5, 5, gold5);
     }
     c.restore();
   }
@@ -3658,32 +3718,32 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       c.fillStyle = color;
       c.fillRect(x2, y, w, h);
     };
-    const ink10 = "#17162a", red2 = "#963d36", gold4 = "#f4b460";
-    for (let i = 0; i < 17; i++) r(30 - i * 2, -35 - i, 3, 1, ink10);
+    const ink11 = "#17162a", red2 = "#963d36", gold5 = "#f4b460";
+    for (let i = 0; i < 17; i++) r(30 - i * 2, -35 - i, 3, 1, ink11);
     r(-3, -2, 84, 2, "#241b2aa8");
     for (const u of [9, 18, 55, 64]) {
-      r(u, -8, 7, 8, ink10);
+      r(u, -8, 7, 8, ink11);
       r(u + 2, -5, 3, 3, "#916654");
     }
-    r(0, -34, 78, 28, ink10);
-    r(5, -37, 66, 4, ink10);
+    r(0, -34, 78, 28, ink11);
+    r(5, -37, 66, 4, ink11);
     r(11, -36, 55, 2, "#815348");
     r(2, -30, 74, 22, red2);
-    r(1, -32, 76, 2, gold4);
-    r(2, -11, 74, 1, gold4);
+    r(1, -32, 76, 2, gold5);
+    r(2, -11, 74, 1, gold5);
     for (let i = 0; i < 8; i++) {
       const x2 = 4 + i * 9;
       r(x2, -28, 7, 11, i % 3 ? "#f7b567" : "#ffe39a");
       r(x2, -19, 7, 2, "#643638");
       if (i % 3 !== 1) {
         r(x2 + 2, -24, 3, 4, "#4a3240");
-        r(x2 + 1, -20, 5, 3, ink10);
+        r(x2 + 1, -20, 5, 3, ink11);
       }
     }
     r(27, -16, 24, 5, "#f4d693");
     r(31, -14, 16, 1, "#80504a");
     r(76, -15, 4, 4, "#ffe7ac");
-    r(77, -8, 5, 2, ink10);
+    r(77, -8, 5, 2, ink11);
     c.restore();
   }
   function traffic(c, t2, id) {
@@ -4942,7 +5002,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const shop3 = side === "shop";
     const crowd = side === "late" && ["late", "winner"].includes(cue);
     const family = cue === "parents" || cue === "bell" || side === "job";
-    const actor2 = (role, x, y, dir, step = 0) => drawActor(c, role, Math.round(x), Math.round(y), dir, step, t2);
+    const actor3 = (role, x, y, dir, step = 0) => drawActor(c, role, Math.round(x), Math.round(y), dir, step, t2);
     const walking = g.mode === "walk";
     const camera2 = walking ? null : homes ? [365, 135] : workshop ? [94, 136] : shop3 && p.x < 180 ? [152, 139] : shop3 && p.x < 220 ? null : family ? [240, 139] : [306, 131];
     c.save();
@@ -4958,46 +5018,46 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     if (homes) {
       drawStreet(c, "elm", t2);
       if (side === "late") {
-        actor2("host", 370, 158, "down");
-        actor2("boy", 369, 179, "up");
-        actor2("soapy", 348, 181, "right");
+        actor3("host", 370, 158, "down");
+        actor3("boy", 369, 179, "up");
+        actor3("soapy", 348, 181, "right");
       } else {
         const x = Math.max(12, Math.min(468, p.x + (p.dir === "left" ? 16 : -16)));
-        actor2("boy", x, p.y - 3, p.dir, p.step);
-        actor2("soapy", p.x, p.y, p.dir, p.step);
+        actor3("boy", x, p.y - 3, p.dir, p.step);
+        actor3("soapy", p.x, p.y, p.dir, p.step);
       }
     } else if (workshop) {
       drawPlace(c, "church", t2);
       drawCart(c, 80, 166, cue === "fixed" || side === "trade");
-      actor2("merchant", 55, 174, "right");
-      actor2("soapy", 119, 176, "left");
+      actor3("merchant", 55, 174, "right");
+      actor3("soapy", 119, 176, "left");
     } else {
       booth(c, t2);
       if (shop3) {
         for (const [i, role] of ["mother", "gent", "lady", "friend", "merchant", "host", "young"].entries())
-          actor2(role, 325 - i * 15, 159 + i * 4, i === 0 ? "up" : "right");
+          actor3(role, 325 - i * 15, 159 + i * 4, i === 0 ? "up" : "right");
       }
       if (shop3) {
-        actor2("boy", 139, 176, "right");
+        actor3("boy", 139, 176, "right");
         const tear = still2 ? 0 : Math.floor(t2 * 9) % 6;
         c.fillStyle = "#91e1ff";
         c.fillRect(143, 160 + tear, 1, 2);
         c.fillStyle = "#e5f5ff";
         c.fillRect(145, 159 + tear, 1, 1);
-        actor2("soapy", p.x, p.y, p.dir, p.step);
+        actor3("soapy", p.x, p.y, p.dir, p.step);
       } else if (family) {
-        actor2("gent", 263, 173, "left");
-        actor2("mother", 281, 176, "left");
-        actor2("boy", 247, 181, "left");
-        actor2("soapy", 218, 182, "right");
+        actor3("gent", 263, 173, "left");
+        actor3("mother", 281, 176, "left");
+        actor3("boy", 247, 181, "left");
+        actor3("soapy", 218, 182, "right");
       } else if (crowd) {
-        actor2("mother", 325, 159, "up");
-        actor2("soapy", 299, 171, "right");
+        actor3("mother", 325, 159, "up");
+        actor3("soapy", 299, 171, "right");
       } else {
-        actor2("soapy", 317, 170, "up");
+        actor3("soapy", 317, 170, "up");
         if (["caught", "salute"].includes(cue) || side === "seized") {
           const q = still2 || side === "seized" ? 1 : Math.min(1, age2 / 1.2);
-          actor2("cop", 382 - 43 * q, 171, "left", q < 1 ? 1 + Math.floor(t2 * 7) % 2 : 0);
+          actor3("cop", 382 - 43 * q, 171, "left", q < 1 ? 1 + Math.floor(t2 * 7) % 2 : 0);
         }
       }
       if (["ticketWin", "winner"].includes(cue) || ["rich", "job"].includes(side)) {
@@ -6176,10 +6236,10 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .episode .deck .msg {font-size:1.54cqw;color:#fff4da}
 `;
   var clamp2 = (v, min, max) => Math.max(min, Math.min(max, v));
-  function stage({ id, root, signal, skip, cancel }, goal2, content4, css9 = "", title2) {
+  function stage({ id, root, signal, skip, cancel }, goal2, content4, css10 = "", title2) {
     const chapter = chapters.find((c) => c.id === id);
     const name = title2 || chapter.game;
-    root.innerHTML = `<style>${styles}${css9}</style>
+    root.innerHTML = `<style>${styles}${css10}</style>
     <section class="episode" tabindex="-1" aria-label="${name}">
       <canvas class="playfield" width="480" height="270" aria-label="${goal2}"></canvas>
       <section class="hud"><b>${name}</b><time>${chapter.place}</time><p>${goal2}</p></section>
@@ -7264,9 +7324,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     if (x < (y < 112 ? 198 : 221)) return 0;
     return x < (y < 127 ? 296 : 317) ? 1 : 2;
   }
-  function edge(c, paper) {
+  function edge(c, paper2) {
     c.beginPath();
-    paper.edge.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+    paper2.edge.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
     c.closePath();
   }
   var letters = {
@@ -7295,11 +7355,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       c.fillStyle = col;
       c.fillRect(x, y, w, h);
     };
-    const paper = ["#ead7ab", "#ffedc1", "#f0dbba"][id];
+    const paper2 = ["#ead7ab", "#ffedc1", "#f0dbba"][id];
     const tint = ["#914437", "#355065", "#4c5c48"][id];
     edge(c, p);
     c.clip();
-    rect2(0, 0, p.w, p.h, paper);
+    rect2(0, 0, p.w, p.h, paper2);
     for (let i = 0; i < 230; i++) rect2((i * 137 + 31) % p.w, (i * i * 17 + i * 7) % p.h, 1, 1, "#99704220");
     const left = id === 2 ? 24 : 5;
     const right = [76, 93, 75][id], top = 5;
@@ -7342,13 +7402,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       rect2(60, 47, 15, 2);
       rect2(63, 44, 10, 8);
       rect2(65, 42, 6, 12);
-      rect2(66, 46, 4, 2, paper);
+      rect2(66, 46, 4, 2, paper2);
     } else {
       column(25, 23, 19, 7);
       column(47, 23, 27, 7);
       rect2(4, 5, 15, 9, tint);
-      rect2(6, 7, 11, 1, paper);
-      rect2(6, 10, 6, 1, paper);
+      rect2(6, 7, 11, 1, paper2);
+      rect2(6, 10, 6, 1, paper2);
     }
     const fold2 = Math.floor(p.w / 2);
     rect2(fold2 - 1, 0, 2, p.h, "#67382124");
@@ -7607,7 +7667,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       note.textContent = describe();
       fx("shine");
     }
-    function caption(title2, line, ready = false) {
+    function caption2(title2, line, ready = false) {
       find(".wind").hidden = false;
       find(".wind b").textContent = title2;
       find(".wind .msg").textContent = line;
@@ -7640,7 +7700,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         find(".hud p").hidden = true;
         find(".paper-controls").hidden = true;
         canvas.style.cursor = "default";
-        caption("昨夜的麦迪逊广场", "苏比掖好报纸，闭上了眼。");
+        caption2("昨夜的麦迪逊广场", "苏比掖好报纸，闭上了眼。");
         return;
       }
       g.selected = next;
@@ -7736,11 +7796,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       if (phase === "warm" && elapsed >= 1.5) {
         phase = "gust";
         fx("gust");
-        caption("昨夜的麦迪逊广场", "一阵冷风掀起了报纸，直往大衣里钻。");
+        caption2("昨夜的麦迪逊广场", "一阵冷风掀起了报纸，直往大衣里钻。");
       }
       if (phase === "gust" && elapsed >= 3.4) {
         phase = "end";
-        caption("昨夜的麦迪逊广场", "苏比冻得一夜也没睡好。", true);
+        caption2("昨夜的麦迪逊广场", "苏比冻得一夜也没睡好。", true);
       }
       const gust = phase === "gust" ? clamp2((elapsed - 1.5) / 1.9, 0, 1) : phase === "end" ? 1 : 0;
       const target4 = g.placed.filter(Boolean).length / 3 * Math.max(0, 1 - gust * 2);
@@ -7969,7 +8029,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     } }, "对着玻璃整理仪表，每项 20 分", content2, css3);
     const { canvas, find, on, run } = field;
     const fx = createFoley(host.sound, host.signal);
-    const clock = find(".clockface"), number2 = find(".clockface strong"), hand2 = find(".clockface .hand");
+    const clock = find(".clockface"), number3 = find(".clockface strong"), hand2 = find(".clockface .hand");
     const heading = find(".mirror-deck b"), detail = find(".mirror-deck .msg");
     const action = find(".action"), practice = find(".practice");
     const duties = tasks.map((_, i) => find(".duty-" + i));
@@ -7980,7 +8040,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const playing = () => view.phase === "ready" || view.phase === "playing";
     function clockText() {
       const seconds = untimed ? "∞" : view.phase === "won" ? (limit - remaining).toFixed(1) : (Math.ceil(remaining * 10) / 10).toFixed(1);
-      if (number2.textContent !== seconds) number2.textContent = seconds;
+      if (number3.textContent !== seconds) number3.textContent = seconds;
       hand2.style.transform = `rotate(${360 * (1 - remaining / limit)}deg)`;
       clock.classList.toggle("urgent", remaining <= 5 && !untimed && view.phase !== "won");
     }
@@ -8703,6 +8763,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         if (f === 1) {
           if (aligned(dropX)) {
             host.sound.play("coin");
+            if (dish === 3) host.impact(slips);
             set("landed", dish === 3 ? "苏比拿起餐巾，擦了擦嘴。" : "盘子放稳了。");
           } else {
             host.sound.play("fall");
@@ -8717,7 +8778,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         y = Math.round(dest + (height - 67 - dest) * Math.sin(f * Math.PI / 2));
         if (f === 1) set("balance", stackHint);
       } else if (phase === "landed") {
-        if (dish === 3 && previous2 < 0.9 && age2 >= 0.9) msg.textContent = "伙计，结账！";
+        if (dish === 3 && previous2 < 0.9 && age2 >= 0.9) msg.textContent = "伙计，这顿饭我付不起。";
         x = Math.round(dropX + (stack - dropX) * Math.min(1, age2 * 5));
         y = dest;
         if (age2 > (dish === 3 ? 1.58 : 0.68)) {
@@ -8908,6 +8969,450 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     });
   }
 
+  // src/minigames/kind.js
+  var ink9 = "#141629";
+  var gold4 = "#ffcb77";
+  var paper = "#fff0cd";
+  var css5 = `
+.episode .favor .buttons{display:flex;gap:.8cqw;margin-top:.9cqw}
+.episode .favor button{flex:1;padding:.58cqw .3cqw;min-height:3.9cqw;font-size:1.52cqw}
+.episode .favor b{white-space:nowrap}
+.episode .favor .selected{border-color:#ffcf80;background:#413744;color:#ffda92}
+.episode .favor .msg{line-height:1.5}
+.episode .favor .msg.bad{color:#ffbb9e}
+`;
+  function setup(host, goal2, labels) {
+    const room = alternatives.find((r) => r.id === host.id);
+    const content4 = `<div class="deck favor"><div class="row"><b></b><span class="msg" role="status"></span></div>
+    <div class="buttons">${labels.map((_, i) => `<button class="btn opt${i}"></button>`).join("")}</div></div>`;
+    const s = stage(host, goal2, content4, css5, room.game);
+    const status = s.find(".favor b"), msg = s.find(".favor .msg");
+    const buttons = labels.map((_, i) => s.find(".opt" + i));
+    const update = (names2) => buttons.forEach((b, i) => b.textContent = names2[i]);
+    update(labels);
+    let mistakes = 0, finish = 0;
+    function say(text, wrong = false) {
+      msg.textContent = text;
+      msg.classList.toggle("bad", wrong);
+      if (wrong) {
+        mistakes++;
+        host.sound.play("click");
+      }
+    }
+    function win(text) {
+      say(text);
+      finish = 1.1;
+      buttons.forEach((b) => b.disabled = true);
+      host.sound.play("confirm");
+    }
+    function play(frame3, act2, input) {
+      const tap = (i) => {
+        if (!finish) act2(i);
+      };
+      buttons.forEach((b, i) => s.on(b, "click", () => tap(i)));
+      return s.run((c, t2, dt) => {
+        if (finish && (finish -= dt) <= 0) return host.complete({ mistakes });
+        drawStreet(c, host.id, t2);
+        const pen = brushes2(c);
+        pen.box("#10132a55", 0, 0, 480, 270);
+        frame3(pen, t2, dt, !!finish);
+        if (finish) sparkle(c, 240, 110, 1.1 - finish, 49);
+      }, (key, confirm, repeat) => {
+        if (!finish && !repeat) return input(key, confirm, tap);
+        return false;
+      });
+    }
+    return { ...s, buttons, status, say, win, play, update };
+  }
+  function actor(c, role, x, y, dir, t2, step = 0, hand2) {
+    c.save();
+    c.translate(Math.round(x), Math.round(y));
+    c.scale(2, 2);
+    drawActor(c, role, 0, 0, dir, step, t2, false, hand2 ? { hand: hand2 } : null);
+    c.restore();
+  }
+  function door(host) {
+    const s = setup(host, "指针进入金色区域时，替客人稳住门", ["扶住门　空格"]);
+    const guests = ["mother", "boy", "gent"], stops = [0.32, 0.73, 0.5];
+    let count = 0, phase = 0, passing = 0, slow = 1;
+    const position = () => 0.5 - 0.5 * Math.cos(phase);
+    function ready() {
+      s.status.textContent = "已通过　" + count + " / 3";
+      s.say("等指针滑进金色区域，再扶住旋转门。");
+      s.buttons[0].disabled = false;
+    }
+    ready();
+    function hold() {
+      if (passing) return;
+      if (Math.abs(position() - stops[count]) > 0.14) {
+        slow = Math.max(0.45, slow * 0.8);
+        s.say("门还没对齐。慢一点，再试一回。", true);
+        return;
+      }
+      passing = 1;
+      s.buttons[0].disabled = true;
+      host.sound.play("door");
+      s.say("您先请。");
+    }
+    return s.play(({ c, box, oval: oval2, glow }, t2, dt, done) => {
+      if (!done) {
+        if (passing) {
+          passing = Math.max(0, passing - dt);
+          if (!passing) {
+            count++;
+            slow = 1;
+            if (count === 3) {
+              s.status.textContent = "已通过　3 / 3";
+              s.win("最后一位客人也进去了。");
+            } else ready();
+          }
+        } else phase += dt * 2.4 * slow;
+      }
+      const pos = position(), stop2 = stops[Math.min(count, 2)];
+      box(ink9, 157, 53, 166, 132);
+      box("#925039", 161, 56, 158, 123);
+      box("#f0b766", 166, 61, 148, 115);
+      box("#613535", 169, 64, 142, 111);
+      for (let i = 0; i < 4; i++) {
+        box("#c47645", 172 + 35 * i, 67, 32, 96);
+        box("#ffbf65", 173 + 35 * i, 69, 30, 51);
+        box("#ffe1a6", 174 + 35 * i, 70, 5, 49);
+      }
+      glow("#ffda7255", 240, 91, 95);
+      actor(c, "host", 279, 161, "left", t2, 0, done ? [4, -17] : null);
+      const doorX = 180 + 120 * pos;
+      box("#2a1924", 238, 63, 5, 111);
+      box("#d19044", 240, 63, 1, 111);
+      for (const edge2 of [doorX, 480 - doorX]) {
+        const left = Math.min(edge2, 240), w = Math.abs(edge2 - 240);
+        box("#ffebbf38", left, 65, w, 103);
+        box("#a85c38", left, 66, w, 3);
+        box("#9b512e", left, 163, w, 4);
+        box("#773931", edge2, 66, 2, 100);
+      }
+      box(ink9, doorX - 4, 63, 8, 111);
+      box(gold4, doorX - 2, 64, 2, 108);
+      box(ink9, doorX - 14, 115, 28, 6);
+      box(gold4, doorX - 12, 116, 24, 2);
+      actor(c, "soapy", 143, 176, "right", t2, 0, passing ? [11, -15] : [6, -10]);
+      for (let i = guests.length - 1; i >= count; i--) {
+        const v = i === count && passing ? 1 - passing : 0;
+        const x = 347 + 39 * (i - count) - v * 112 - (i > count && passing ? 39 * (1 - passing) : 0);
+        if (v < 0.94) actor(c, guests[i], x, 177 - 17 * v, v > 0.74 ? "up" : "left", t2, v ? 1 + Math.floor(t2 * 8) % 2 : 0);
+      }
+      oval2(ink9, 240, 188, 117, 7);
+      box("#53475a", 130, 185, 220, 6);
+      box(gold4, 130 + 220 * (stop2 - 0.14), 185, 62, 6);
+      box(paper, 128 + 220 * pos, 181, 4, 14);
+    }, hold, (_, confirm, tap) => {
+      if (confirm) tap(0);
+      return confirm;
+    });
+  }
+  function pave(host) {
+    const s = setup(host, "移动石块，对齐三处缺口后放下", ["←", "↑", "↓", "→", "旋转 R", "放下 空格"]);
+    const cell = 31, origin2 = [132, 63];
+    let x = 1, y = 2, turn2 = 0;
+    const shape = (a, b, r) => [[a, b], [a + (r === 0 || r === 3 ? 1 : -1), b], [a, b + (r < 2 ? 1 : -1)]];
+    const target4 = shape(4, 1, 1);
+    const fits = () => x === 4 && y === 1 && turn2 === 1;
+    const mark = () => {
+      s.status.textContent = fits() ? "正合适" : "铺路石";
+      s.buttons[5].classList.toggle("primary", fits());
+    };
+    s.say("点格子或按方向键移动，旋转后嵌进金色虚线。");
+    mark();
+    function move2(i) {
+      if (i === 5) {
+        if (fits()) s.win("石块严丝合缝，路面平了。");
+        else s.say(x !== 4 || y !== 1 ? "让石块拐角的铜钉对准金点。" : "位置对了，再转一转。", true);
+        return;
+      }
+      if (i === 4) turn2 = (turn2 + 1) % 4;
+      const [, [u], [, v]] = shape(0, 0, turn2);
+      x = clamp2(x + (i === 0 ? -1 : i === 3 ? 1 : 0), Math.max(0, -u), Math.min(6, 6 - u));
+      y = clamp2(y + (i === 1 ? -1 : i === 2 ? 1 : 0), Math.max(0, -v), Math.min(3, 3 - v));
+      s.say(fits() ? "三处都对齐了，放下吧。" : "把石块上的铜钉移到金点，再转动石块。");
+      host.sound.play("step");
+      mark();
+    }
+    s.on(s.canvas, "click", (e) => {
+      if (s.buttons[5].disabled) return;
+      const r = s.canvas.getBoundingClientRect();
+      const u = Math.floor(((e.clientX - r.left) * 480 / r.width - origin2[0]) / cell);
+      const v = Math.floor(((e.clientY - r.top) * 270 / r.height - origin2[1]) / cell);
+      if (u < 0 || u > 6 || v < 0 || v > 3) return;
+      if (x === u && y === v) move2(4);
+      else {
+        x = u;
+        y = v;
+        move2(-1);
+      }
+    });
+    return s.play(({ box, oval: oval2, c }, t2, dt, done) => {
+      const tile = (i, j, top, side) => {
+        const a = origin2[0] + i * cell, b = origin2[1] + j * cell;
+        box(ink9, a, b, 31, 31);
+        box(side, a + 1, b + 1, 29, 29);
+        box(top, a + 1, b + 1, 28, 25);
+        box("#ffffff38", a + 2, b + 2, 24, 2);
+        box("#29213644", a + 8, b + 17, 9, 2);
+        box("#29213644", a + 20, b + 9, 4, 2);
+      };
+      box("#171728", 97, 51, 295, 145);
+      box("#a57651", 99, 53, 291, 141);
+      box("#383447", 101, 55, 287, 137);
+      for (let i = 0; i < 7; i++) for (let j = 0; j < 4; j++) tile(i, j, (i + j) % 2 ? "#675d69" : "#746873", "#40384c");
+      for (const [i, j] of target4) {
+        const a = origin2[0] + cell * i, b = origin2[1] + cell * j;
+        box(ink9, a, b, 31, 31);
+        for (let k = 2; k < 30; k += 7) for (const side of [0, 29]) {
+          box(gold4, a + k, b + side, 4, 2);
+          box(gold4, a + side, b + k, 2, 4);
+        }
+      }
+      oval2(gold4, origin2[0] + 4 * cell + 15, 109, 4);
+      for (const [i, j] of shape(x, y, turn2)) tile(i, j, done ? "#847682" : fits() ? "#abcc9f" : "#daa05b", "#855543");
+      oval2("#533321", origin2[0] + 15 + x * cell, 78 + y * cell, 5);
+      oval2(paper, origin2[0] + 15 + x * cell, 77 + y * cell, 3);
+      actor(c, "soapy", 72, 178, "right", t2);
+      actor(c, "gent", 422, 178, "left", t2);
+    }, move2, (key, confirm, tap) => {
+      const i = confirm ? 5 : ["arrowleft", "arrowup", "arrowdown", "arrowright", "r"].indexOf(key);
+      if (i >= 0) tap(i);
+      return i >= 0;
+    });
+  }
+  function listen(host) {
+    const track = host.sound.id;
+    host.sound.scene?.("busker");
+    host.signal.addEventListener("abort", () => {
+      if (host.sound.id === "busker") host.sound.scene(track);
+    }, { once: true });
+    const s = setup(host, "乐句结束后，用掌声回应琴师", ["鼓掌　空格"]);
+    const phrases2 = [[0, 0.48, 1.02], [0, 0.35, 0.7, 1.46], [0, 0.49, 0.99, 1.24, 1.85]];
+    let round = 0, elapsed = 0, note = 0, applause = 0;
+    const ready = () => note === phrases2[round].length && elapsed >= phrases2[round].at(-1) + 0.46;
+    function reset() {
+      s.status.textContent = "第 " + (round + 1) + " 句 / 3";
+      s.say("听琴声，看音符。等琴师收弓，金星亮起再鼓掌。");
+      elapsed = note = 0;
+    }
+    reset();
+    function clap() {
+      if (applause) return;
+      if (!ready()) {
+        s.say("还没拉完，等金星亮起。", true);
+        return;
+      }
+      host.sound.play("coin");
+      applause = 0.7;
+      if (round === 2) s.win("掌声从苏比身边，一直传到了剧院门口。");
+      else s.say("警察也跟着拍了两下。");
+    }
+    return s.play(({ c, box, oval: oval2, glow }, t2, dt, done) => {
+      if (applause) {
+        applause = Math.max(0, applause - dt);
+        if (!applause && !done) {
+          round++;
+          reset();
+        }
+      } else if (!done) {
+        elapsed += dt;
+        if (note < phrases2[round].length && elapsed >= phrases2[round][note]) {
+          host.sound.play("note");
+          note++;
+        }
+        if (ready()) s.say("琴弓停了，现在鼓掌！");
+      }
+      const wait = ready();
+      s.buttons[0].classList.toggle("primary", wait);
+      glow("#ffbe5966", 240, 111, 88);
+      oval2("#ffcb7740", 240, 180, 53, 6);
+      const beat = applause ? Math.round(3 * Math.sin(38 * t2)) : 0;
+      actor(c, "soapy", 115, 178, "right", t2, 0, applause ? [8 + beat, -13] : null);
+      actor(c, "cop", 359, 179, "left", t2, 0, applause ? [9 + beat, -13] : null);
+      c.save();
+      c.translate(238, 179);
+      c.scale(2, 2);
+      drawActor(c, "friend", 0, 0, "right", 0, t2, false, { hand: [7, -16] });
+      violin(c, 0, 0, wait ? 0 : t2);
+      c.restore();
+      for (let j = 0; j < phrases2[round].length; j++) {
+        const x = 240 + (j - (phrases2[round].length - 1) / 2) * 31;
+        oval2(ink9, x, 76, 12);
+        oval2(j < note ? gold4 : "#554656", x, 76, 10);
+        oval2(ink9, x - 2, 79, 4, 3);
+        box(ink9, x + 1, 70, 2, 9);
+        box(ink9, x + 1, 70, 5, 2);
+      }
+      if (wait) for (const x of [127, 350]) {
+        const y = 92 + Math.sin(t2 * 5) * 2;
+        glow("#ffcc585c", x, y, 23);
+        box(gold4, x - 2, y - 9, 4, 18);
+        box(paper, x - 7, y - 2, 14, 4);
+      }
+    }, clap, (_, confirm, tap) => {
+      if (confirm) tap(0);
+      return confirm;
+    });
+  }
+  var question = [
+    [
+      "姑娘正看橱窗。先让她知道你只是来问路的。",
+      ["喂，跟我来！", "劳驾，小姐。", "贝蒂莉娅！"],
+      1,
+      "她往旁边让了一步。先客气地打声招呼吧。",
+      "姑娘说，“晚上好，先生。有什么事吗？”"
+    ],
+    [
+      "想去大剧院，把目的地说清楚。",
+      ["请问剧院怎么走？", "您上哪儿去？", "跟我喝一杯？"],
+      0,
+      "姑娘有些迟疑。问路就好，别打听她的去处。",
+      "姑娘指向街角，“绕过喷泉，往有琴声的那条街走。”"
+    ],
+    [
+      "喷泉后有三条街。照她的指引，向她道谢。",
+      ["谢谢，去车站。", "谢谢，去码头。", "谢谢，往琴声那边。"],
+      2,
+      "那边只有汽笛声。她说的是什么乐器？",
+      "苏比摘帽道谢。转过街角，果然传来了琴声。"
+    ]
+  ];
+  var evidence = [
+    [
+      "店员摊开三张招领单。先看伞面，是什么颜色？",
+      ["黑绸", "酒红绸", "蓝格布"],
+      0,
+      "把伞拿到灯下看看，留意折面之间的暗纹。",
+      "灯下是黑绸，边上还缝着细细的一道线。"
+    ],
+    [
+      "伞柄的黄铜上，磕掉了一块什么形状的缺口？",
+      ["三角", "方形", "月牙形"],
+      2,
+      "看铜柄右边那道弯弯的凹痕。",
+      "正是那弯月牙。再问问他们，伞是在哪儿丢的。"
+    ],
+    [
+      "男人说他在小饭馆捡到这把伞。谁的说法全对得上？",
+      ["剧院 · 黑绸 · 月牙", "饭馆 · 黑绸 · 月牙", "饭馆 · 黑绸 · 方口"],
+      1,
+      "地点、伞面和缺口，三样都得对上。",
+      "店员认出了笔迹，朝对街那位太太招了招手。"
+    ]
+  ];
+  function umbrellaCloseup({ box, path, oval: oval2, poly, glow }, t2) {
+    box(ink9, 132, 54, 216, 133);
+    box("#c18c59", 134, 56, 212, 129);
+    box("#393449", 136, 58, 208, 125);
+    glow("#ffe0a349", 237, 107, 93);
+    path(ink9, [150, 167, 222, 114], 9);
+    path("#c69a65", [152, 169, 224, 116], 4);
+    poly("#101427", [162, 164, 211, 110, 244, 107, 227, 138], ink9);
+    for (let i = 0; i < 4; i++) path(i % 2 ? "#37364c" : "#080d1d", [163, 162, 211 + i * 7, 110 + i * 5], 2);
+    path("#8d6854", [197, 126, 211, 144], 4);
+    path(gold4, [201, 132, 205, 137], 2);
+    for (const [color, radius, shift] of [[ink9, 9, 0], ["#be713c", 7, 0], ["#ffc872", 5, -1], ["#ffedb0", 2, -3]]) {
+      for (let j = 0; j <= 72; j++) {
+        const a = -2.28 + j * 0.05;
+        oval2(color, 275 + 23 * Math.cos(a), 95 + 23 * Math.sin(a) + shift, radius);
+      }
+      path(color, [260 - radius, 78 - radius + shift, 224 - radius, 112 - radius + shift], 2 * radius);
+    }
+    oval2("#393449", 305, 90, 7);
+    path("#efb559", [303, 82, 299, 84, 297, 89, 298, 94, 302, 97], 1);
+    const size = 3 + Math.sin(4 * t2) * 2;
+    box(paper, 304 - size, 90, 2 * size, 1);
+    box(paper, 304, 90 - size, 1, 2 * size);
+  }
+  function conversation(host, claim2) {
+    const script = claim2 ? evidence : question;
+    const s = setup(host, claim2 ? "核对伞面、铜柄和失物地点" : "向姑娘问路，记住她指的方向", ["", "", ""]);
+    let index = 0, choice = 0, waiting = false, age2 = 0;
+    function select(i) {
+      choice = i;
+      s.buttons.forEach((b, j) => b.classList.toggle("selected", j === choice));
+    }
+    function present() {
+      waiting = false;
+      s.status.textContent = (claim2 ? "失物核对" : "问路") + "　" + (index + 1) + " / 3";
+      s.say(script[index][0]);
+      s.update(script[index][1].map((text, i) => i + 1 + "　" + text));
+      s.buttons.forEach((b) => b.hidden = false);
+      select(0);
+    }
+    present();
+    function answer(i) {
+      if (waiting) {
+        index++;
+        present();
+        return;
+      }
+      const [, , correct, hint2, reply] = script[index];
+      select(i);
+      if (i !== correct) {
+        s.say(hint2, true);
+        return;
+      }
+      age2 = 0;
+      waiting = true;
+      if (index === 2) {
+        s.win(reply);
+        return;
+      }
+      s.say(reply);
+      host.sound.play("coin");
+      s.buttons.forEach((b, j) => b.hidden = j !== 0);
+      s.buttons[0].textContent = "继续　空格";
+      select(0);
+    }
+    return s.play((pen, t2, dt, done) => {
+      age2 += dt;
+      const { c, box, oval: oval2, glow } = pen;
+      if (claim2) {
+        actor(c, "soapy", 90, 174, "right", t2);
+        actor(c, "waiter", 395, 174, "left", t2);
+        if (index < 2) umbrellaCloseup(pen, t2);
+        else {
+          for (const [j, who] of ["gent", "mother", "merchant"].entries()) {
+            const x = 169 + j * 71;
+            if (choice === j) glow("#ffdd8566", x, 133, 47);
+            if (done && j === 1) {
+              c.save();
+              c.translate(x, 166);
+              c.scale(2, 2);
+              carryUmbrella(c, 0, 0, "left", 0, t2, 0, who);
+              c.restore();
+            } else actor(c, who, x, 166, "down", t2);
+            for (let k = 0; k <= j; k++) oval2(choice === j ? gold4 : paper, x + 7 * k - j * 3, 177, 2);
+          }
+        }
+      } else {
+        actor(c, "soapy", 148, 178, "right", t2, 0, done ? [6, -27] : null);
+        actor(c, "lady", 275, 178, waiting && index === 1 ? "right" : "left", t2, 0, waiting && index === 1 ? [11, -14] : null);
+        actor(c, "cop", 389, 166, "left", t2);
+        if (index >= 1 && (waiting || index === 2)) {
+          for (let i = 0; i < 3; i++) {
+            const x = 310 + 20 * i, y = 100 - 9 * i + 3 * Math.sin(age2 * 5 + i);
+            oval2(gold4, x, y, 4, 3);
+            box(gold4, x + 3, y - 10, 2, 11);
+            box(gold4, x + 3, y - 10, 6, 2);
+          }
+        }
+      }
+    }, answer, (key, confirm, tap) => {
+      if (confirm) tap(choice);
+      else if (!waiting && /^[123]$/.test(key)) tap(Number(key) - 1);
+      else if (!waiting && ["arrowleft", "arrowright"].includes(key)) select((choice + (key === "arrowleft" ? 2 : 1)) % 3);
+      else return false;
+      return true;
+    });
+  }
+  var ask2 = (host) => conversation(host, false);
+  var claim = (host) => conversation(host, true);
+
   // src/minigames/lady.js
   var directions = [
     ["姑娘", "您要问路吗？"],
@@ -8962,7 +9467,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     </div>
     <div class="choices"></div>
   </div>`;
-  var css5 = `
+  var css6 = `
 .episode .speech {position:absolute;top:16%;left:18%;padding:.9cqw 1.6cqw;
   color:#302034;background:#fff0c9;border:.25cqw solid #321e32;
   box-shadow:0 .32cqw #1615278c,inset 0 0 0 .18cqw #d29967;
@@ -8986,7 +9491,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   justify-content:center;text-align:center;font-weight:bold;min-height:4.3cqw}
 .episode .dialogue .final:hover:not(:disabled) {background:#ffdb94;color:#291d29}
 `;
-  function actor(c, name, x, y, scale, dir, t2, step = 0, pose2 = null) {
+  function actor2(c, name, x, y, scale, dir, t2, step = 0, pose2 = null) {
     c.save();
     c.translate(Math.round(x), Math.round(y));
     c.scale(scale, scale);
@@ -9009,7 +9514,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     };
   }
   function mount5(host) {
-    const { find, on, run } = stage(host, "猜猜苏比打算怎么跟姑娘搭话", content3, css5);
+    const { find, on, run } = stage(host, "猜猜苏比打算怎么跟姑娘搭话", content3, css6);
     const bubble = find(".speech"), choices2 = find(".choices"), msg = find(".msg");
     let part = 0, selected = 0, spoken = "", mistakes = 0, age2 = 0;
     let scene3 = null;
@@ -9079,6 +9584,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       part++;
       age2 = 0;
       selected = 0;
+      if (part === lines.length) host.impact(mistakes);
       host.sound.play(part === lines.length ? "confirm" : "coin");
       render2();
     }
@@ -9142,13 +9648,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
           if (script === doorman) copY += 3 * pulse;
         }
       }
-      if (copX < 500) actor(c, "cop", copX, copY, 2, face3, t2, copStep, copPose);
+      if (copX < 500) actor2(c, "cop", copX, copY, 2, face3, t2, copStep, copPose);
       const turned = part === lines.length || scene3;
       const walking = !scene3 && part > 0 && age2 < 0.46;
       const shift = walking ? (1 - age2 / 0.46) * 17 : 0;
-      actor(c, "soapy", 107 + part * 17 - shift, 164, 3, soapyDir, t2, walking ? stride : 0, soapyPose);
+      actor2(c, "soapy", 107 + part * 17 - shift, 164, 3, soapyDir, t2, walking ? stride : 0, soapyPose);
       if (cabX !== void 0 && cabX > -54) drawCab(c, cabX, boarded, t2);
-      if (!boarded && ladyX < 505) actor(
+      if (!boarded && ladyX < 505) actor2(
         c,
         "lady",
         ladyX,
@@ -9199,7 +9705,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     <div class="rail"><i></i><em></em></div>
     <div class="row">${steps.map((s, i) => `<button class="btn move${i}">${arrows[i]}　${s}</button>`).join("")}</div>
   </div>`;
-  var css6 = `
+  var css7 = `
 .episode .bill{position:absolute;top:24%;left:6%;width:19%;text-align:center;color:#ffda83;
   border:.22cqw solid #e2ab67;box-shadow:0 0 0 .36cqw #2b1828,inset 0 0 0 .42cqw #452336;
   background:#29182cf2;padding:1.1cqw 0;pointer-events:none}
@@ -9231,17 +9737,17 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     drawActor(c, "cop", 399, 157, "left", 0, t2);
     for (const [i, role] of ["gent", "lady", "merchant", "friend"].entries()) {
       const right = i % 2 === 1, x = [209, 383, 169, 420][i], y = 175 + i * 4;
-      const watching = count >= i * 2 + 1;
+      const watching2 = count >= i * 2 + 1;
       drawActor(
         c,
         role,
         x,
-        y - (watching ? Math.round(2 * Math.abs(Math.sin(5 * t2 + i))) : 0),
-        watching === right ? "left" : "right",
+        y - (watching2 ? Math.round(2 * Math.abs(Math.sin(5 * t2 + i))) : 0),
+        watching2 === right ? "left" : "right",
         0,
         t2
       );
-      if (watching) {
+      if (watching2) {
         c.fillStyle = "#ffdf89";
         c.fillRect(x - 1, y - 44, 2, 6);
         c.fillRect(x - 1, y - 36, 2, 2);
@@ -9272,7 +9778,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     sparkle(c, 300 + (kick ? sign * 21 : 0), move2 === 1 ? 101 : 162, age2, 28);
   }
   function mount6(host) {
-    const { find, on, run } = stage(host, "装醉闹一场，引起警察的注意", controls4, css6);
+    const { find, on, run } = stage(host, "装醉闹一场，引起警察的注意", controls4, css7);
     const fx = createFoley(host.sound, host.signal);
     const buttons = steps.map((_, i) => find(".move" + i));
     const message = find(".msg"), cursor = find(".rail em"), zone = find(".rail i");
@@ -9317,6 +9823,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       count++;
       age2 = 0;
       misses = 0;
+      if (count === 1) host.impact();
       if (slow) phase = 0;
       else hit3 = true;
       message.textContent = commotion[count < 4 ? 0 : count < 8 ? 1 : 2];
@@ -9377,7 +9884,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       <button class="btn tap">用伞敲地　<kbd>3</kbd></button>
     </div>
   </div>`;
-  var css7 = `
+  var css8 = `
 .episode .chase .actions{margin-top:1.1cqw}
 .episode .chase button{flex:1;min-height:4.4cqw;font-size:1.52cqw}
 .episode .forecast{position:absolute;top:23%;left:5%;background:#161a30f5;border:.16cqw solid #c99861;
@@ -9431,7 +9938,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
   }
   function mount7(host) {
-    const { find, on, run } = stage(host, "拿走绸伞，把那位先生引到警察跟前", controls5, css7);
+    const { find, on, run } = stage(host, "拿走绸伞，把那位先生引到警察跟前", controls5, css8);
     const fx = createFoley(host.sound, host.signal);
     const single = find(".single"), double = find(".double"), tap = find(".tap");
     let state = start(), prev = state, phase = "ready", age2 = 0, tapped = false, tries = 0;
@@ -9465,6 +9972,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     function act2(stride) {
       if (phase === "ready" || phase === "lost" || phase === "caught") {
         if (stride !== 1) return;
+        if (!tries) host.impact();
         state = prev = start();
         tries++;
         phase = "walk";
@@ -9530,7 +10038,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       ${pitches.map((_, i) => `<button class="organ key${i + 1}" style="--glass:${colors[i]}" aria-label="数字 ${i + 1}">${i + 1}</button>`).join("")}
     </div>
   </div>`;
-  var css8 = `
+  var css9 = `
 .episode .hymn .row:first-child button{padding:.38cqw .86cqw;color:#ffdda1;border:1px solid #97775e}
 .episode .hymn .keyboard{margin-top:.86cqw;gap:.55cqw}
 .episode .hymn .organ{flex:1;position:relative;height:5.5cqw;background:linear-gradient(#b19887,#ffefcd 60%);
@@ -9578,7 +10086,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
   }
   function mount8(host) {
-    const { find, on, run } = stage(host, "跟着琴声，在心里哼这首赞美诗", controls6, css8);
+    const { find, on, run } = stage(host, "跟着琴声，在心里哼这首赞美诗", controls6, css9);
     const fx = createFoley(host.sound, host.signal);
     const keys2 = pitches.map((_, i) => find(".key" + (i + 1)));
     const msg = find(".msg"), hint2 = find(".hint"), again = find(".again");
@@ -9607,7 +10115,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       age2 = 0;
       fx("organ", pitches[k - 1] - 69);
     }
-    function listen() {
+    function listen2() {
       phase = "listen";
       timer = 0.48;
       demo2 = 0;
@@ -9645,10 +10153,10 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     keys2.forEach((key, i) => on(key, "click", () => play(i + 1)));
     on(again, "click", () => {
-      if (phase === "answer") listen();
+      if (phase === "answer") listen2();
     });
     on(hint2, "click", reveal);
-    listen();
+    listen2();
     return run((c, t2, dt) => {
       age2 += dt;
       timer -= dt;
@@ -9663,7 +10171,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
           progress = 0;
           assist = false;
           selected = 1;
-          listen();
+          listen2();
         } else if (phase === "listen") {
           if (demo2 < phrases[round].length) {
             const k = phrases[round][demo2++];
@@ -9689,7 +10197,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       if (confirm) play(selected);
       else if (/^[1-5]$/.test(key)) play(Number(key));
       else if (key === "h") reveal();
-      else if (key === "r") listen();
+      else if (key === "r") listen2();
       else if (key === "arrowleft" || key === "arrowright") {
         selected = 1 + (selected + (key === "arrowleft" ? 3 : 5)) % 5;
         update();
@@ -9701,6 +10209,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   // src/minigames/index.js
   var registry = { park: mount2, restaurant: mount3, window: mount, diner: mount4, lady: mount5, theater: mount6, umbrella: mount7, church: mount8 };
   var active = /* @__PURE__ */ new WeakMap();
+  var alternate = { wash, door, pave, ask: ask2, listen, claim };
   function runCleanup(cleanup) {
     if (!cleanup) return;
     const report = (error) => console.error("小游戏清理失败", error);
@@ -9744,7 +10253,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       fail(new Error(`未注册的小游戏：${id}`));
       return dispose2;
     }
-    const mount9 = id === "diner" && variant === "wash" ? wash : registry[id];
+    const mount9 = variant ? alternate[variant] : registry[id];
     if (mount9 === null) {
       finish(onSkip);
       return dispose2;
@@ -9762,8 +10271,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         sound: sound2,
         root: container,
         signal: controller.signal,
-        impact: (shots2) => {
-          if (!finished && id === "window") onImpact?.(shots2);
+        impact: (score2) => {
+          if (finished || variant || !onImpact) return;
+          onImpact(score2);
+          const leave = container.querySelector(".leave");
+          if (leave) leave.innerHTML = "结束操作<small>Esc</small>";
         },
         complete: (result2) => finish(onComplete, result2),
         skip: () => finish(onSkip),
@@ -9801,7 +10313,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   }
   function drawPortrait(c, { role, mood }, blink = false) {
     const [shade, coat2, rim2, hair, hat] = costumes[role];
-    const ink10 = "#201a2a", skin2 = "#f2b078", sun3 = "#ffda98", shadow4 = "#b9614b", ivory2 = "#fff1c4";
+    const ink11 = "#201a2a", skin2 = "#f2b078", sun3 = "#ffda98", shadow4 = "#b9614b", ivory2 = "#fff1c4";
     const r = (x, y, w, h, color) => {
       c.fillStyle = color;
       c.fillRect(x, y, w, h);
@@ -9810,13 +10322,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     const child = role === "boy", lady = role === "lady", severe = ["angry", "stern"].includes(mood);
     const shy = ["awkward", "low", "hurt"].includes(mood), proud = mood === "proud";
     const wide = mood === "startled" || mood === "awkward", smile = ["happy", "relief"].includes(mood);
-    r(7, 43, 34, 5, ink10);
-    r(13, 39, 22, 5, ink10);
+    r(7, 43, 34, 5, ink11);
+    r(13, 39, 22, 5, ink11);
     r(9, 44, 30, 4, coat2);
     r(14, 40, 20, 4, rim2);
     r(18, 39, 13, 9, shade);
     r(20, 40, 9, 6, ivory2);
-    r(23, 44, 4, 4, ink10);
+    r(23, 44, 4, 4, ink11);
     if (role === "soapy") {
       r(15, 40, 18, 4, "#8b3536");
       r(16, 40, 16, 2, "#ee8759");
@@ -9825,9 +10337,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     if (role === "cop") r(33, 44, 4, 4, "#ffca61");
     c.save();
     c.translate(0, shy ? 2 : proud ? -1 : 0);
-    r(11, 12, 25, 22, ink10);
-    r(14, 33, 19, 5, ink10);
-    r(17, 37, 13, 3, ink10);
+    r(11, 12, 25, 22, ink11);
+    r(14, 33, 19, 5, ink11);
+    r(17, 37, 13, 3, ink11);
     r(12, 14, 23, 19, hair);
     r(14, 17, 19, 16, shadow4);
     r(17, 16, 17, 18, skin2);
@@ -9846,12 +10358,12 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     for (const left of [true, false]) {
       const x = left ? 18 : 28, y = wide ? 20 : proud && left ? 21 : 22;
       const dy = (severe ? 2 : shy ? -2 : proud ? -1 : 0) * (left ? 1 : -1);
-      r(x - 1, y - (dy > 0 ? dy : 0), 3, 2, ink10);
-      r(x + 2, y + (dy < 0 ? dy : 0), 3, 2, ink10);
-      if (blink || mood === "relief" || mood === "hurt") r(x, 26, 4, 1, ink10);
+      r(x - 1, y - (dy > 0 ? dy : 0), 3, 2, ink11);
+      r(x + 2, y + (dy < 0 ? dy : 0), 3, 2, ink11);
+      if (blink || mood === "relief" || mood === "hurt") r(x, 26, 4, 1, ink11);
       else {
         r(x, 25, 4, wide ? 4 : 3, ivory2);
-        r(x + (shy ? 0 : 2), 25, 2, wide ? 4 : 3, ink10);
+        r(x + (shy ? 0 : 2), 25, 2, wide ? 4 : 3, ink11);
         if (proud || severe) r(x, 25, 4, 1, shadow4);
       }
       if (lady || mood === "awkward" || mood === "angry") r(x - 1, 29, 5, 2, "#e37a5e");
@@ -9870,16 +10382,16 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       r(30, 32, 4, 2, hair);
     }
     if (wide) {
-      r(24, 33, 4, 3, ink10);
+      r(24, 33, 4, 3, ink11);
       r(25, 35, 2, 1, "#e17664");
     } else if (severe) {
-      r(22, 33, 8, 3, ink10);
+      r(22, 33, 8, 3, ink11);
       r(23, 34, 6, 1, ivory2);
     } else {
-      r(22, 34, 7, 1, ink10);
-      r(28, shy ? 35 : smile || proud ? 33 : 34, 2, 1, ink10);
-      if (smile || shy) r(21, shy ? 35 : 33, 2, 1, ink10);
-      if (proud) r(30, 32, 1, 2, ink10);
+      r(22, 34, 7, 1, ink11);
+      r(28, shy ? 35 : smile || proud ? 33 : 34, 2, 1, ink11);
+      if (smile || shy) r(21, shy ? 35 : 33, 2, 1, ink11);
+      if (proud) r(30, 32, 1, 2, ink11);
     }
     if (hat === "hair") {
       r(13, 10, 20, 7, hair);
@@ -9888,13 +10400,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       r(10, 15, 5, 11, hair);
     } else {
       const top = hat === "top" ? 1 : child ? 9 : 5;
-      r(10, top + 4, 26, 12 - top, ink10);
-      r(13, top, 20, 6, ink10);
+      r(10, top + 4, 26, 12 - top, ink11);
+      r(13, top, 20, 6, ink11);
       r(12, top + 5, 22, 11 - top, shade);
       r(14, top + 1, 18, 5, coat2);
       r(14, top + 2, 6, 2, rim2);
       r(12, 13, 22, 2, role === "soapy" ? "#ad4c40" : rim2);
-      r(6, 16, 35, 3, ink10);
+      r(6, 16, 35, 3, ink11);
       r(9, 16, 29, 1, rim2);
       if (role === "cop") {
         r(21, 8, 7, 5, "#ef9d39");
@@ -9920,18 +10432,18 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   // src/art/spring.js
   var benchArea = { x: 241, y: 108, w: 187, h: 86 };
   function pencil(c) {
-    const box = (x, y, w, h, ink10) => {
-      c.fillStyle = ink10;
+    const box = (x, y, w, h, ink11) => {
+      c.fillStyle = ink11;
       c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
     };
-    const line = (x, y, a, b, ink10, w = 1) => {
+    const line = (x, y, a, b, ink11, w = 1) => {
       const n = Math.max(Math.abs(a - x), Math.abs(b - y), 1);
-      for (let i = 0; i <= n; i++) box(x + (a - x) * i / n, y + (b - y) * i / n, w, w, ink10);
+      for (let i = 0; i <= n; i++) box(x + (a - x) * i / n, y + (b - y) * i / n, w, w, ink11);
     };
-    const oval2 = (x, y, w, h, ink10) => {
+    const oval2 = (x, y, w, h, ink11) => {
       for (let j = -h; j <= h; j++) {
         const d = Math.round(w * Math.sqrt(1 - j * j / (h * h)));
-        box(x - d, y + j, 2 * d + 1, 1, ink10);
+        box(x - d, y + j, 2 * d + 1, 1, ink11);
       }
     };
     return { box, line, oval: oval2 };
@@ -10025,7 +10537,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function springFrame(t2) {
     return { snow: Math.max(0, 1 - t2 / 10), growth: Math.max(0, Math.min(1, (t2 - 3) / 5)) };
   }
-  function drawSpring(c, t2, still2 = false) {
+  function drawSpring(c, t2, still2 = false, grace = false) {
     landscape ?? (landscape = morning());
     c.drawImage(landscape, 0, 0);
     const { box, line, oval: oval2 } = pencil(c);
@@ -10053,10 +10565,22 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         line(355, y + 4, x + s * 5 * growth, h - 2, "#f3ed89");
       }
     }
-    box(328, 151, 23, 10, "#704333");
-    box(329, 150, 21, 9, "#ffedb7");
-    box(333, 153, 12, 1, "#aa7751");
-    box(333, 155, 8, 1, "#aa7751");
+    if (grace) {
+      oval2(340, 163, 20, 3, "#542e38");
+      box(323, 152, 34, 11, "#ffe9c9");
+      for (const x of [325, 352]) box(x, 152, 2, 11, "#af443a");
+      for (const y2 of [156, 152]) {
+        oval2(340, y2, 11, 4, "#884427");
+        oval2(340, y2 - 1, 11, 3, "#f2b456");
+      }
+      box(337, 149, 6, 3, "#ffed95");
+      for (let i = 0; i < 3; i++) box(333 + 6 * i, 141 - (still2 ? i : (t2 * 7 + i * 3) % 8), 1, 5, "#fff6dc99");
+    } else {
+      box(328, 151, 23, 10, "#704333");
+      box(329, 150, 21, 9, "#ffedb7");
+      box(333, 153, 12, 1, "#aa7751");
+      box(333, 155, 8, 1, "#aa7751");
+    }
     const w = still2 ? 3 : Math.round(3 + 2 * Math.sin(3 * t2));
     box(351 - w, 148, 2 * w + 1, 1, "#fffad4");
     box(351, 148 - w, 1, 2 * w + 1, "#fffad4");
@@ -10070,7 +10594,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function title(hasSave, unlocked2 = false, spring2 = unlocked2, count = 0) {
     const { x, y, w, h } = benchArea;
     return `<div class="splash">
-    <nav class="hudnav"><button data-do="collection" class="album-link">
+    <nav class="hudnav">
+      <button data-do="notes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L5 15L17 3L21 7L9 19ZM14 6L18 10M5 15L9 19M13 20H21"/></svg>创作手记</button>
+      <button data-do="collection" class="album-link">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4Q8 3 12 6Q16 3 22 4V19Q16 18 12 21Q8 18 2 19ZM12 6V21M5 9L9 10M15 10L19 9M5 13L9 14M15 14L19 13"/></svg>
       结局图鉴<small>${count} / ${Object.keys(endings).length}</small>
     </button>${shortcut("opening", "重看片头", "▶")}${shortcut("classroom", "课堂演示", "P")}</nav>
@@ -10081,7 +10607,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       <div class="sub">欧·亨利</div>
       <div class="menu">
         ${hasSave ? menuChoice("continue", "继续游戏", "ENTER", true) : ""}
-        ${unlocked2 ? menuChoice("arcade", "小游戏选关", "01 – 09") : ""}
+        ${unlocked2 ? menuChoice("arcade", "小游戏选关", "01 – " + String(arcadeRooms.length).padStart(2, "0")) : ""}
         ${menuChoice("new", "开始游戏", hasSave ? "＋" : "ENTER", !hasSave)}
         ${menuChoice("help", "操作说明", "?")}
       </div>
@@ -10196,7 +10722,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     <h2>${r.title}</h2><p>${r.prompt}</p>
     <div class="actions">${[r.original, r.peaceful, r.pass].filter(Boolean).map((label, i) => btn("route" + i, "<kbd>" + (i + 1) + "</kbd> " + label)).join("")}</div>
     <button class="rethink" data-do="rethink">再想想　Esc</button>
-    <small>选择后继续剧情　·　小游戏里的「仅跳过操作」仍会执行所选行动</small>
+    <small>「仅跳过操作」仍会执行所选行动${r.charge ? "　·　行动发生后，退出也会留下记录" : ""}</small>
   </section>`;
   }
   function graceEnding(unlocked2) {
@@ -10216,8 +10742,16 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     <p>${copy}</p><div class="actions">${btn("fork", id === "trade" ? "回到教堂外" : "回到买票前", true)}
     ${btn("collection", "结局图鉴")}${btn("retell", "回看结局")}${btn("home", "返回标题")}</div></article></section>`;
   }
+  function springNote(grace = false) {
+    return `<button class="spring-note" data-do="close">${grace ? "餐巾里裹着两张热煎饼。<br>小饭馆六点开门。今天，我又是第一个到的。" : newGoal}</button>`;
+  }
+  function replayEnd(id) {
+    const [kind2, title2, copy] = endings[id];
+    return `<section class="branch-end"><article><small>回看　·　${kind2}</small><h2>${title2}</h2>
+    <p>${copy}</p><div class="actions">${btn("stopWatch", "返回图鉴", true)}${btn("rewatch", "再看一次")}</div></article></section>`;
+  }
   function replayResult(room, result, error = false) {
-    const [field, unit2] = room.variant === "wash" ? ["washed", "只盘子洗净"] : metrics[room.id];
+    const [field, unit2] = room.metric || (room.variant ? ["mistakes", "次重试"] : metrics[room.id]);
     const score2 = result?.[field];
     const line = error ? "小游戏未能启动。" : Number.isSafeInteger(score2) ? "本次成绩　" + score2 + " " + unit2 : "本次挑战完成。";
     return panel(room.game, `<p>${line}</p><div class="actions">${btn("again", error ? "重试" : "再玩一次", true)}${btn("arcade", "返回选关")}</div>`, "", false);
@@ -10225,15 +10759,15 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function overlay(type2, g, saveProblem = false, preview = false) {
     switch (type2) {
       case "spring":
-        return `<button class="spring-note" data-do="close">${newGoal}</button>`;
+        return springNote();
       case "classroom":
         return panel("课堂演示", `<p>按 1–9 选场，P 切换场景。演示不会写入存档，返回标题即可退出。</p>
         <div class="route">${chapters.map((room, i) => `<button data-scene="${i}"><small>${names[i]}</small>${room.place}</button>`).join("")}</div>
         <div class="actions">${btn("reel", "片段连播")}${btn("sideDemo", "彩票店支线")}${btn("final", "原著结局", true)}${btn("graceDemo", "善意结局")}${btn("preview", "第二年春天")}</div>`, "spread");
       case "arcade":
         return panel("小游戏选关", `<p>任选一关重玩。这里的成绩不会改动主线手记和存档。</p>
-        <div class="route arcade">${arcadeRooms.map((room, i) => `<button data-play="${room.variant || room.id}"><small>0${i + 1}　${room.place}</small>${room.game}</button>`).join("")}</div>
-        <p class="hint">按数字键 1 至 9 选关　 ·　 Esc 返回</p>`, "spread");
+        <div class="route arcade">${arcadeRooms.map((room, i) => `<button data-play="${room.variant || room.id}"><small>${String(i + 1).padStart(2, "0")}　${room.place}</small>${room.game}</button>`).join("")}</div>
+        <p class="hint">点击任一关卡　 ·　 前九关也可按 1 至 9　 ·　 Esc 返回</p>`, "spread");
       case "finale":
         return panel("夜已经深了", `<p>铁栏杆那边，教堂里传来了琴声。</p>
         ${openShop(g.state) ? "<p>九点的钟声一响，金星彩票店也要关窗了。</p>" : ""}
@@ -10299,6 +10833,101 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         <div class="actions">${btn("journal", "翻看手记")}${btn("details", "街角见闻")}${btn("awards", "隐藏成就")}</div>`, "spread");
       }
     }
+  }
+
+  // src/notebook.js
+  var team = [
+    ["林靖涛", "负责把小说改写成九场剧本，搭建了游戏的代码框架，把街区探索、人物对话和小游戏串在一起。我还制作了《报纸御寒》和《体面绅士》。"],
+    ["齐贺一", "我在原著结局之外新增了五个结局，设计了彩票店和修车两条支线，给苏比留了六次改主意的机会。我制作了《纽约舞王》《反向潜行》《遗忘的旋律》和《热汤的价钱》四个小游戏，还做了倒叙片头、人物动态表情、结局图鉴和《第二年春天》彩蛋。"],
+    ["刘梓昱", "我制作了原著路线中的《精准投掷》《最后的晚餐》和《错误的对话》，以及善意路线中的五个小游戏。我为原著路线的这三关各设计了一项隐藏成就，还开发了通关后的自由选关和结局回看功能。我也修复了人物相互遮挡和退出小游戏后违法记录丢失的问题。"]
+  ];
+  var pages = [
+    {
+      label: "故事与设计",
+      title: "要是警察偏偏不抓你呢？",
+      scene: "park",
+      guest: "boy",
+      paragraphs: [
+        "读欧·亨利的《警察与赞美诗》时，我们觉得最有意思的是苏比砸橱窗的那一幕。他砸完玻璃，居然还站在原地等警察。冬天快到了，他想进监狱住上三个月，好有个地方吃饭、睡觉。",
+        "我们想让玩家也替苏比着急一回。你亲手调好角度，瞄准橱窗，把石头扔出去。玻璃碎了，警察也来了，可他认定砸窗的人早就跑了，转身去追一个正赶电车的人。你扔得再准，苏比的计划还是落了空。",
+        "我们把苏比这一夜走过的地方画成了像素街景，让玩家从麦迪逊广场一路走到老教堂。我们保留了原著的结尾，也在沿途留了六次改主意的机会。比如在橱窗前，你可以把那块石头铺回路面，让赶电车的人少摔一跤。"
+      ]
+    },
+    {
+      label: "AI 工具与用法",
+      title: "我们怎么用 Codex 一起做游戏",
+      scene: "restaurant",
+      guest: "host",
+      paragraphs: [
+        "我们三个人都用 Codex，选的模型是 GPT-6.3 Astra。改剧本时，我们让它把原著里的长段叙述拆成旁白和独白。苏比心里那些小算盘，还是让他自己说出来最有意思。",
+        "我们先用 Codex 写好进出关卡的代码，再分头做拼图、写对话、给舞步配节拍。每个人开工时都会让它先读一遍已有的代码，这样各自做出来的小游戏就能沿用同一套人物和街景。",
+        "结局多了，轮流试玩也容易漏掉几种走法。我们把通往六个结局的选择列出来，让 Codex 写成测试脚本，在浏览器里逐条跑一遍。我们再回看剧情，检查人物说的话和苏比做过的事能不能对上。"
+      ]
+    },
+    {
+      label: "创作过程",
+      title: "从九场戏到六个结局",
+      scene: "theater",
+      guest: "gent",
+      paragraphs: [
+        "最初，我们只打算让玩家跟着苏比走完小说里的这一夜。我们把故事改写成九场戏，从傍晚的麦迪逊广场写到第二天早上的法庭，保留了欧·亨利那个让人哭笑不得的结尾。",
+        "我们从剧本里挑出八段情节，三个人分头做成了小游戏。苏比想进西餐厅，玩家帮他整理领带、掸掉灰尘。路上碰见姑娘，玩家替他想怎么开口。到了教堂，玩家跟着琴声哼出那首赞美诗。",
+        "八关玩下来，我们才发现，玩家能决定石头往哪儿扔，却不能决定要不要扔。于是我们给苏比留了六次改主意的机会，做出了可以洗碗换饭、帮人还伞的善意路线。加上彩票店和修车两条支线，原来的一个结局变成了六个。"
+      ]
+    },
+    {
+      label: "试玩与修改",
+      title: "为什么苏比拿起叉子才长出胳膊？",
+      scene: "diner",
+      guest: "waiter",
+      paragraphs: [
+        "最早那版里，鼠标一点，食物就粘到了叉子上。我们补了动画，结果苏比一伸手，袖子和胳膊才跟着出现。后来我们先画好他的上身和双臂，再让他拿起叉子，叉住食物送到嘴边，吃完把叉子放回桌上。",
+        "试玩《错误的对话》时，我们选了“劳驾，小姐”，屏幕上就打了个叉。好好打招呼怎么还错了？我们给六句客气话各写了一小段想象中的剧情。现在选这句话，苏比会想象警察热心地走过来给他指路。",
+        "多了支线以后，苏比明明捡到了五分钱，吃完饭却还说自己身无分文。我们让他隔着衣袋捏了捏那枚硬币，承认自己只有五分钱，付不起这顿饭。"
+      ]
+    },
+    {
+      label: "创作体会",
+      title: "一把伞为什么要做两遍？",
+      scene: "umbrella",
+      guest: "lady",
+      paragraphs: [
+        "刚做善意路线时，玩家点一下“帮忙寻找失主”，看完几句对白，伞就还了。可要是选择拿走这把伞，玩家得留心身后那位先生的脚步，一步一步把他引到警察跟前。两条路放在一起玩，我们才发现自己把好玩的部分都留给了捣乱的苏比。",
+        "我们又回去读了一遍对白，发现失主提过伞柄上有个月牙形的缺口。我们请 AI 写代码，把这道缺口画出来，再让玩家拿着伞，对照三张招领单，找出哪位失主说的细节都对得上。",
+        "AI 帮我们很快做出了第二版，让我们有时间把两版都玩一遍。现在我们请它写一段新剧情之前，会先想清楚一个问题。等这场戏演完，玩家会记得自己亲手做过什么？"
+      ]
+    },
+    { label: "小组分工", title: "我们三个人是怎么分工的？", scene: "restaurant", guest: "gent", team }
+  ];
+  var number = (n) => String(n).padStart(2, "0");
+  function notebook(index = 0) {
+    const page = pages[index];
+    const text = page.team ? page.team.map(([name, copy]) => `<div class="byline"><b>${name}</b><p>${copy}</p></div>`).join("") : page.paragraphs.map((copy) => `<p>${copy}</p>`).join("");
+    return `<section class="notebook" role="dialog" aria-labelledby="notes-heading">
+    <aside>
+      <h2 id="notes-heading">创作手记</h2>
+      <nav aria-label="手记目录">${pages.map(({ label }, i) => `<button data-page="${i}" ${i === index ? 'aria-current="page"' : ""}><small>${number(i + 1)}</small>${label}</button>`).join("")}</nav>
+      <canvas width="200" height="104" aria-hidden="true"></canvas>
+    </aside>
+    <article>
+      <header><h3>${page.title}</h3><button data-do="close" aria-label="关闭创作手记" title="返回首页 Esc">×</button></header>
+      <div class="notes-copy" tabindex="0">${text}</div>
+      <footer>
+        <button data-page="${index - 1}" ${index === 0 ? "disabled" : ""}>←　上一页</button>
+        <span>${number(index + 1)}　/　${number(pages.length)}</span>
+        ${index + 1 < pages.length ? `<button data-page="${index + 1}">下一页　→</button>` : '<button data-do="close">返回首页</button>'}
+      </footer>
+    </article>
+  </section>`;
+  }
+  function drawIllustration(canvas, index) {
+    const { scene: scene3, guest } = pages[index], c = canvas.getContext("2d");
+    const park4 = scene3 === "park", x = park4 ? 231 : 300;
+    c.translate(100 - x, -82);
+    if (park4) drawPlace(c, scene3, 1);
+    else drawStreet(c, scene3, 1);
+    drawActor(c, "soapy", x - 30, 168, "right");
+    drawActor(c, guest, x + 28, 168, "left");
   }
 
   // src/reading.js
@@ -10374,8 +11003,25 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
   };
 
+  // src/replay.js
+  function replayStart(id, seizedSave2) {
+    if (id === "original" || id === "grace") {
+      const results = id === "grace" ? Object.fromEntries(Object.keys(routes).map((key) => [key, "peace"])) : {};
+      return { ...initial(7), stage: "arrest", results, secrets: ["tomorrow"] };
+    }
+    if (id === "trade") return { ...initial(7), stage: "task", side: "fix", found: ["pit", "wheel"] };
+    const shop3 = { ...initial(2), stage: "task", found: ["fountain", "mat"], side: "purchase" };
+    if (id === "job") return { ...shop3, side: "late" };
+    if (id === "rich") return shop3;
+    if (id === "seized") {
+      const saved2 = readCheckpoint(seizedSave2);
+      if (saved2?.side === "seized" && charges(saved2).length) return { ...saved2, side: "purchase" };
+      return { ...shop3, stage: "exit", results: { window: "skip" } };
+    }
+  }
+
   // src/art/prints.js
-  var ink9 = "#17172c";
+  var ink10 = "#17172c";
   var shadow3 = "#302338";
   var cream4 = "#fff3bf";
   var amber3 = "#ffc46d";
@@ -10465,16 +11111,16 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     };
     p.lamp = (x, y, h) => {
       oval2("#20192c90", x, y, 12, 2);
-      box(ink9, x - 2, y - h, 5, h);
+      box(ink10, x - 2, y - h, 5, h);
       box("#976151", x - 1, y - h, 1, h - 1);
-      for (const [w, k] of [[6, 4], [4, 11], [3, 16]]) box(ink9, x - w, y - k, w * 2 + 1, k);
+      for (const [w, k] of [[6, 4], [4, 11], [3, 16]]) box(ink10, x - w, y - k, w * 2 + 1, k);
       const top = y - h;
-      box(ink9, x - 7, top - 16, 15, 17);
+      box(ink10, x - 7, top - 16, 15, 17);
       box("#ea8b3d", x - 5, top - 16, 11, 14);
       box(cream4, x - 3, top - 15, 7, 12);
       path("#633b3d", [x, top - 16, x, top - 2]);
-      p.poly(ink9, [x - 10, top - 16, x - 10, top - 18, x, top - 26, x + 10, top - 18, x + 10, top - 16]);
-      oval2(ink9, x, top - 26, 2);
+      p.poly(ink10, [x - 10, top - 16, x - 10, top - 18, x, top - 26, x + 10, top - 18, x + 10, top - 16]);
+      oval2(ink10, x, top - 26, 2);
       box("#a9745f", x - 8, top - 18, 16);
       p.glow("#ffad42ba", x, top - 9, 32);
       p.glow("#ffdc7288", x, top - 8, 14);
@@ -10523,44 +11169,44 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function prison(p) {
     const { box, oval: oval2, path, poly, glow } = p;
     river(p);
-    poly(ink9, [146, 126, 222, 126, 214, 134, 156, 134]);
+    poly(ink10, [146, 126, 222, 126, 214, 134, 156, 134]);
     box("#ae6d51", 158, 115, 50, 11);
-    box(ink9, 155, 113, 56, 3);
+    box(ink10, 155, 113, 56, 3);
     for (let x = 162; x < 205; x += 6) box(cream4, x, 118, 3, 4);
     for (const x of [170, 184]) {
-      box(ink9, x, 103, 7, 11);
+      box(ink10, x, 103, 7, 11);
       box("#ba6140", x, 105, 7, 2);
     }
     box(amber3, 151, 127, 66);
     for (let i = 0; i < 9; i++) oval2("#bea2ca48", 170 - i * 6, 101 - i * 2, 3 + i, 2 + i);
     p.snow();
     for (const x of [8, 68, 128, 245, 305]) {
-      box(ink9, x - 5, 0, 12, 165);
+      box(ink10, x - 5, 0, 12, 165);
       box("#383247", x - 4, 0, 3, 150);
       box("#b5785a", x + 5, 0, 1, 147);
       box("#171425", x + 1, 0, 4, 149);
     }
-    box(ink9, 0, 0, 320, 9);
+    box(ink10, 0, 0, 320, 9);
     box("#282139", 0, 9, 320, 4);
     box("#121426", 0, 149, 320, 31);
     box("#625069", 0, 147, 320, 3);
     box("#342942", 0, 150, 320, 7);
-    for (const x of [0, 25, 105, 185, 265]) box(ink9, x, 149, 2, 10);
-    poly("#881f35", [0, 150, 42, 138, 88, 147, 155, 155, 158, 180, 82, 180, 79, 162, 5, 164], ink9);
+    for (const x of [0, 25, 105, 185, 265]) box(ink10, x, 149, 2, 10);
+    poly("#881f35", [0, 150, 42, 138, 88, 147, 155, 155, 158, 180, 82, 180, 79, 162, 5, 164], ink10);
     path("#d04539", [0, 154, 45, 148, 101, 154, 141, 163, 147, 180], 4);
     path("#ee7046", [2, 159, 50, 152, 102, 157, 133, 165, 137, 180], 2);
-    oval2(ink9, 81, 146, 57, 8);
+    oval2(ink10, 81, 146, 57, 8);
     oval2("#713739", 81, 144, 56, 6);
-    poly("#542639", [41, 142, 43, 115, 51, 103, 64, 98, 103, 98, 115, 104, 120, 115, 122, 143], ink9);
+    poly("#542639", [41, 142, 43, 115, 51, 103, 64, 98, 103, 98, 115, 104, 120, 115, 122, 143], ink10);
     poly("#a55536", [58, 108, 68, 100, 100, 100, 115, 107, 119, 124, 86, 121, 62, 116]);
     path("#f69d56", [78, 99, 102, 99, 114, 105, 119, 116, 120, 128], 2);
-    box(ink9, 42, 127, 80, 14);
+    box(ink10, 42, 127, 80, 14);
     box("#47344a", 46, 129, 74, 2);
     path("#cc7850", [84, 147, 117, 144, 135, 141]);
     glow("#f48d432d", 130, 123, 56);
   }
   function meeting(p) {
-    const { box, wash: wash2, oval: oval2, poly, path, rand, glow, actor: actor2 } = p;
+    const { box, wash: wash2, oval: oval2, poly, path, rand, glow, actor: actor3 } = p;
     wash2(0, 128, ["#5c527e", "#dc7775", "#ffcd77", "#ffebb6"]);
     oval2(cream4, 171, 55, 25);
     glow("#ffb74385", 171, 56, 65);
@@ -10598,15 +11244,15 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     p.lamp(273, 148, 80);
     oval2("#402338ac", 133, 155, 39, 4);
     oval2("#402338ac", 191, 156, 25, 4);
-    actor2("soapy", 129, 154, 2.55, "right", 0, { hand: [9, -11] });
-    actor2("boy", 182, 156, 2.2, "left", 1, { hand: [9, -15] });
+    actor3("soapy", 129, 154, 2.55, "right", 0, { hand: [9, -11] });
+    actor3("boy", 182, 156, 2.2, "left", 1, { hand: [9, -15] });
     path("#422438", [133, 114, 115, 138], 3);
     path("#ed9956", [133, 114, 115, 138]);
-    box(ink9, 103, 130, 23, 16);
+    box(ink10, 103, 130, 23, 16);
     box("#9c4935", 105, 131, 19, 13);
     box("#f3974c", 105, 132, 19, 2);
     box(amber3, 113, 136, 4, 4);
-    box(ink9, 149, 115, 18, 13);
+    box(ink10, 149, 115, 18, 13);
     box(cream4, 150, 116, 16, 11);
     path("#b55a44", [150, 117, 158, 123, 165, 117]);
     for (const x of [148, 163]) {
@@ -10641,11 +11287,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     oval2("#74588b88", 195, 121, 56, 6);
     for (const [role, x] of [["soapy", 169], ["merchant", 204]]) p.actor(role, x, 109, 1.67, "up");
     for (const x of [150, 217]) {
-      box(ink9, x, 93, 11, 30);
+      box(ink10, x, 93, 11, 30);
       box("#68506b", x + 3, 94, 6, 28);
-      for (let j = 0; j < 5; j++) box(ink9, x, 95 + j * 6, 10);
+      for (let j = 0; j < 5; j++) box(ink10, x, 95 + j * 6, 10);
     }
-    box(ink9, 154, 90, 69, 28);
+    box(ink10, 154, 90, 69, 28);
     for (let i = 0; i < 3; i++) {
       box("#904539", 156, 92 + 8 * i, 65, 7);
       box("#e99752", 156, 92 + 8 * i, 65);
@@ -10655,7 +11301,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       box("#edb873", x + 1, 94, 2, 2);
     }
     box("#4b2b35", 180, 83, 14, 8);
-    box(ink9, 172, 88, 30, 16);
+    box(ink10, 172, 88, 30, 16);
     box("#b64a3f", 174, 90, 26, 11);
     box("#f9bc5c", 174, 91, 26, 2);
     box(cream4, 185, 95, 4, 4);
@@ -10683,10 +11329,10 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       }
     }
     for (const x of [6, 67, 134]) {
-      box(ink9, x, 0, 7, 120);
+      box(ink10, x, 0, 7, 120);
       box("#ac5347", x, 0, 2, 120);
     }
-    box(ink9, 0, 31, 134, 5);
+    box(ink10, 0, 31, 134, 5);
     for (let j = 0; j < 4; j++) {
       const x = 40 - j * 11;
       poly("#632138", [x - 22, 0, x + 26, 0, x - 5, 70, x + 11, 124, x - 20, 124]);
@@ -10694,14 +11340,14 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     box("#c98040", 0, 68, 39, 7);
     box(cream4, 0, 69, 39, 1);
-    box(ink9, 170, 10, 124, 41);
+    box(ink10, 170, 10, 124, 41);
     box("#d59e51", 172, 12, 120, 37);
     box("#381e2c", 174, 14, 116, 33);
     p.text("HOTEL", 232, 20, 4, cream4);
     for (const x of [182, 282]) p.star(x, 30, 5, amber3);
     p.plank(119, 61);
     oval2("#331729aa", 240, 152, 66, 11);
-    for (const [y, color] of [[147, ink9], [143, "#bf6f3d"], [139, ink9], [135, "#673132"]]) oval2(color, 242, y, 50, 8);
+    for (const [y, color] of [[147, ink10], [143, "#bf6f3d"], [139, ink10], [135, "#673132"]]) oval2(color, 242, y, 50, 8);
     p.c.save();
     p.c.beginPath();
     p.c.rect(0, 0, 320, 134);
@@ -10721,9 +11367,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     p.spark(215, 113, 5);
     box("#3d2032", 112, 0, 29, 119);
     box("#8c4434", 116, 0, 18, 119);
-    for (const [r, col] of [[24, ink9], [22, "#e09340"], [17, cream4], [15, "#653335"]]) oval2(col, 124, 53, r);
-    box(ink9, 117, 75, 15, 74);
-    for (const y of [125, 138]) box(ink9, 128, y, 23, 10);
+    for (const [r, col] of [[24, ink10], [22, "#e09340"], [17, cream4], [15, "#653335"]]) oval2(col, 124, 53, r);
+    box(ink10, 117, 75, 15, 74);
+    for (const y of [125, 138]) box(ink10, 128, y, 23, 10);
     box(amber3, 119, 74, 11, 73);
     box(cream4, 121, 74, 3, 70);
     box("#cc682e", 127, 75, 3, 69);
@@ -10732,7 +11378,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       box("#863634", 114, y, 21, 6);
       box("#ffdd6a", 114, y, 21, 3);
     }
-    oval2(ink9, 124, 38, 8);
+    oval2(ink10, 124, 38, 8);
     oval2("#edaa4c", 123, 36, 6);
     p.spark(110, 38, 5);
     glow("#ffbb524b", 127, 56, 66);
@@ -10764,13 +11410,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     path("#904639", [-91, 38, -85, 32]);
     c.restore();
     oval2("#35182999", 271, 142, 40, 10);
-    box(ink9, 249, 108, 43, 36);
+    box(ink10, 249, 108, 43, 36);
     box("#364166", 253, 110, 34, 29);
     box("#736080", 254, 112, 4, 25);
-    oval2(ink9, 270, 110, 21, 8);
+    oval2(ink10, 270, 110, 21, 8);
     oval2("#8d7890", 270, 102, 14, 5);
     oval2("#11112b", 270, 101, 11, 3);
-    poly(ink9, [131, 131, 187, 141, 291, 174, 259, 180, 181, 153]);
+    poly(ink10, [131, 131, 187, 141, 291, 174, 259, 180, 181, 153]);
     poly("#ffbc5f", [131, 131, 165, 134, 159, 146], shadow3);
     path("#69314a", [131, 131, 149, 138]);
     path(amber3, [182, 140, 178, 153], 3);
@@ -10779,14 +11425,14 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     for (const [x, y] of [[9, 58], [74, 11]]) {
       for (let a = 0; a < 390; a++) {
         const t2 = a * Math.PI / 180;
-        for (const [r, col, w] of [[33, ink9, 14], [33, "#48506e", 10], [36, "#c2ccdd", 2], [29, "#858eaa", 2]])
+        for (const [r, col, w] of [[33, ink10, 14], [33, "#48506e", 10], [36, "#c2ccdd", 2], [29, "#858eaa", 2]])
           box(col, x + r * Math.cos(t2) - w / 2, y + r * Math.sin(t2) - w / 2, w, w);
       }
-      box(ink9, x - 13, y + 23, 29, 20);
+      box(ink10, x - 13, y + 23, 29, 20);
       box("#646780", x - 11, y + 25, 25, 16);
       box("#ccbfb7", x - 11, y + 25, 25, 2);
-      oval2(ink9, x + 1, y + 31, 3);
-      box(ink9, x, y + 31, 3, 7);
+      oval2(ink10, x + 1, y + 31, 3);
+      box(ink10, x, y + 31, 3, 7);
     }
     p.spark(46, 54);
     p.spark(101, 30);
@@ -10857,8 +11503,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   }
   function night(p) {
     river(p);
-    for (let i = 0; i < 320; i += 11) p.box(ink9, i, 136, 4, 44);
-    p.box(ink9, 0, 136, 320, 5);
+    for (let i = 0; i < 320; i += 11) p.box(ink10, i, 136, 4, 44);
+    p.box(ink10, 0, 136, 320, 5);
     p.box("#8a6381", 0, 136, 320);
     branch(p, 2, 190, -1.3, 77, 10);
     branch(p, 318, 190, -1.9, 74, 10);
@@ -10927,7 +11573,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       steps: ["整晚守法。在小饭馆选「洗碗换一顿晚餐」。", "到雪茄店，选「帮忙寻找失主」。", "在老教堂听完赞美诗，写完手记。"]
     }
   };
-  var number = (i) => String(i + 1).padStart(2, "0");
+  var number2 = (i) => String(i + 1).padStart(2, "0");
   var lock = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3"/></svg>';
   var print2 = '<canvas width="320" height="180"></canvas>';
   function collection(seen2) {
@@ -10941,8 +11587,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     </div>
     <nav aria-label="切换结局">
       <button data-step="-1" aria-label="上一页">‹</button>
-      ${ids.map((id, i) => `<button data-page="${i}" aria-label="${number(i)} ${seen2.has(id) ? endings[id][1] : "尚未解锁"}">
-        ${print2}${seen2.has(id) ? "" : lock}<b>${number(i)}</b></button>`).join("")}
+      ${ids.map((id, i) => `<button data-page="${i}" aria-label="${number2(i)} ${seen2.has(id) ? endings[id][1] : "尚未解锁"}">
+        ${print2}${seen2.has(id) ? "" : lock}<b>${number2(i)}</b></button>`).join("")}
       <button data-step="1" aria-label="下一页">›</button>
     </nav>
   </section>`;
@@ -10950,16 +11596,21 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   function storyPage(id, unlocked2) {
     const { hint: hint2, steps: steps2 } = notes[id], [kind2, title2, copy] = endings[id];
     return `<div class="postmark" aria-hidden="true">NEW YORK<i>★</i>U. S. A.</div>
-    <small>Nº ${number(ids.indexOf(id))}　─　${unlocked2 ? kind2 : "未收集"}</small>
+    <small>Nº ${number2(ids.indexOf(id))}　─　${unlocked2 ? kind2 : "未收集"}</small>
     <h3>${unlocked2 ? title2 : "尚未解锁"}</h3>
     ${unlocked2 ? `<p>${copy}</p><h4>关键选择</h4><ol>${steps2.map((s) => `<li>${s}</li>`).join("")}</ol>` : `<h4>街角线索</h4><p>${hint2}</p><footer>走到这个结局后，照片和关键选择会留在这里。</footer>`}`;
   }
+  function caption(id, unlocked2) {
+    if (!unlocked2) return `${lock}　未寄出的明信片`;
+    const { place, time } = notes[id];
+    return `${place}<span>${time}</span><button data-watch="${id}" aria-label="回看${endings[id][1]}">▶ 回看剧情</button>`;
+  }
   function mountAlbum(panel3, seen2, preferred) {
     const root = panel3.querySelector(".album"), photo = root.querySelector(".photograph");
-    const pages = [...root.querySelectorAll("[data-page]")];
+    const pages2 = [...root.querySelectorAll("[data-page]")];
     const picture = photo.querySelector("canvas").getContext("2d");
     let current = 0, cover2;
-    for (const [i, page] of pages.entries()) {
+    for (const [i, page] of pages2.entries()) {
       const canvas = page.querySelector("canvas"), ctx2 = canvas.getContext("2d");
       if (seen2.has(ids[i])) drawPrint(ctx2, ids[i]);
       else if (cover2) ctx2.drawImage(cover2, 0, 0);
@@ -10972,11 +11623,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       current = (index + ids.length) % ids.length;
       const id = ids[current], unlocked2 = seen2.has(id), note = notes[id];
       root.classList.toggle("sealed", !unlocked2);
-      pages.forEach((button, i) => button.setAttribute("aria-current", String(i === current)));
-      picture.drawImage(pages[current].querySelector("canvas"), 0, 0);
+      pages2.forEach((button, i) => button.setAttribute("aria-current", String(i === current)));
+      picture.drawImage(pages2[current].querySelector("canvas"), 0, 0);
       photo.disabled = !unlocked2;
       photo.setAttribute("aria-label", unlocked2 ? "放大查看，" + note.alt : "照片尚未解锁");
-      root.querySelector("figcaption").innerHTML = unlocked2 ? `${note.place}<span>${note.time}</span>` : `${lock}　未寄出的明信片`;
+      root.querySelector("figcaption").innerHTML = caption(id, unlocked2);
       root.querySelector("article").innerHTML = storyPage(id, unlocked2);
     }
     function zoom() {
@@ -11173,6 +11824,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   var sound = new Sound();
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var reading = new Reading(still);
+  var watching = null;
   var classroom = false;
   var spring = false;
   var reel = [];
@@ -11198,6 +11850,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   var unlockKey = "cop-anthem.arcade";
   var endingKey = "cop-anthem.endings.v1";
   var seen = /* @__PURE__ */ new Set();
+  var springKey = "cop-anthem.last-ending";
+  var seizedKey = "cop-anthem.seized";
+  var lastEnding;
+  var seizedSave;
+  var previewEnding;
   var unlocked = false;
   var replay = null;
   try {
@@ -11218,11 +11875,23 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   if (saved?.stage === "end") seen.add(kindEnding(saved) ? "grace" : "original");
   if (unlocked && !seen.has("grace")) seen.add("original");
   if (saved?.side && Object.hasOwn(endings, saved.side)) seen.add(saved.side);
+  try {
+    lastEnding = localStorage.getItem(springKey);
+    seizedSave = localStorage.getItem(seizedKey);
+  } catch {
+  }
+  if (saved?.stage === "end") lastEnding = kindEnding(saved) ? "grace" : "original";
+  else if (!lastEnding && seen.has("grace")) lastEnding = "grace";
+  var sunny = () => (previewEnding || lastEnding) === "grace";
   function remember(id) {
-    if (classroom || demo !== -1) return;
+    if (watching || classroom || demo !== -1) return;
     seen.add(id);
+    if (id === "grace" || id === "original") lastEnding = id;
+    if (id === "seized") seizedSave = JSON.stringify(game.state);
     try {
       localStorage.setItem(endingKey, JSON.stringify([...seen]));
+      if (id === lastEnding) localStorage.setItem(springKey, id);
+      if (id === "seized") localStorage.setItem(seizedKey, seizedSave);
     } catch {
       noStorage = true;
     }
@@ -11301,10 +11970,14 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     else if (mode === "route") ui.innerHTML = routeChoice(game);
     else if (mode === "epilogue") {
       remember(game.state.side);
-      ui.innerHTML = epilogue(game);
+      ui.innerHTML = watching ? replayEnd(watching.id) : epilogue(game);
     } else if (mode === "talk") {
       lineAt = t;
       showLine(ui, game);
+      if (watching) {
+        ui.querySelector("[data-do=pause]").remove();
+        ui.insertAdjacentHTML("beforeend", '<button class="demo-tag" data-do="stopWatch">返回图鉴 · Esc</button>');
+      }
       reading.begin(ui, game, t);
       if (room.id === "church" && game.lines === room.before && !game.index) sound.play("chime");
     } else if (mode === "decision") {
@@ -11323,7 +11996,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       if (kindEnding(game.state)) {
         remember("grace");
         sound.scene("church");
-        ui.innerHTML = graceEnding(unlocked);
+        ui.innerHTML = watching ? replayEnd(watching.id) : graceEnding(unlocked);
         return;
       }
       remember("original");
@@ -11333,10 +12006,53 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       ui.innerHTML = receipt();
     } else if (mode === "error") ui.innerHTML = failed();
     else ui.replaceChildren();
-    if (classroom && ["talk", "walk", "decision"].includes(mode))
+    if (!watching && classroom && ["talk", "walk", "decision"].includes(mode))
       ui.insertAdjacentHTML("beforeend", '<button class="demo-tag" data-do="classroom">演示 · P</button>');
   }
+  function watch(id) {
+    if (watching || !seen.has(id) && !(game.mode === "epilogue" && game.state.side === id)) return;
+    const source = game.mode === "epilogue" && game.state.side === id ? JSON.stringify(game.state) : seizedSave;
+    openPanel(null);
+    watching = { id, game, reading, age, track: sound.id, nodes: [...ui.childNodes] };
+    reading = new Reading(still);
+    reading.speed = watching.reading.speed;
+    reading.auto = true;
+    game = new Game({ ...game.effects, save() {
+    } });
+    lastCue = null;
+    game.start(replayStart(id, source));
+  }
+  function stopWatching() {
+    if (!watching) return;
+    const { id } = watching;
+    closing = false;
+    $("utilities").hidden = false;
+    ({ game, reading, age } = watching);
+    sound.scene(watching.track);
+    ui.replaceChildren(...watching.nodes);
+    watching = null;
+    $("game").dataset.mode = game.mode;
+    $("game").dataset.room = game.room.id;
+    renderedRoom = game.mode === "title" ? game.room.place : sidePlace(game);
+    lastCue = game.cue;
+    if (game.mode === "title" && (spring || unlocked)) drawSpring(ctx, age, still, sunny());
+    else paint2(ctx, game, t, age, null, still);
+    showAlbum(id);
+  }
+  function showAlbum(preferred) {
+    openPanel("collection", collection(seen));
+    albumKey = mountAlbum(panel2, seen, preferred);
+  }
+  var notesPage = 0;
+  function showNotes(index) {
+    if (!pages[index]) return;
+    notesPage = index;
+    openPanel("notes", notebook(index));
+    drawIllustration(panel2.querySelector("canvas"), index);
+    sound.play("pencil");
+  }
   function openPanel(name, content4) {
+    const leavingNotes = popup === "notes" && !name;
     stop();
     popup = name;
     albumKey = null;
@@ -11349,7 +12065,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       log.scrollTop = log.scrollHeight;
     }
     $("toast").hidden = true;
-    $("game").focus({ preventScroll: true });
+    const focus = name === "notes" ? panel2.querySelector(".notes-copy") : leavingNotes ? ui.querySelector("[data-do=notes]") : $("game");
+    focus.focus({ preventScroll: true });
   }
   function leaveReplay(result, error = false) {
     mini.hidden = true;
@@ -11387,6 +12104,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   }
   function start2(state, preview = false) {
     openPanel(null);
+    previewEnding = null;
     classroom = preview;
     spring = false;
     reel = [];
@@ -11397,6 +12115,8 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     if (noStorage && !preview) toast("浏览器无法保存进度，关闭页面后需要重新开始。");
   }
   function home2(showSpring = false) {
+    if (showSpring && game.mode === "end" && (classroom || demo !== -1))
+      previewEnding = kindEnding(game.state) ? "grace" : "original";
     spring = showSpring;
     classroom = false;
     reel = [];
@@ -11490,6 +12210,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     } else card.style.opacity = opacity;
   }
   function act(action) {
+    if (watching && (action === "stopWatch" || action === "pause")) return stopWatching();
+    if (watching && action === "rewatch") {
+      const { id } = watching;
+      stopWatching();
+      watch(id);
+      return;
+    }
     if (closing) return;
     if (film) {
       if (action === "skipOpening") finishOpening();
@@ -11509,14 +12236,14 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       case "choose2":
         choose(game, Number(action.at(-1)));
         break;
-      case "collection": {
-        const preferred = game.mode === "end" ? kindEnding(game.state) ? "grace" : "original" : game.state?.side;
-        openPanel("collection", collection(seen));
-        albumKey = mountAlbum(panel2, seen, preferred);
+      case "notes":
+        showNotes(0);
         break;
-      }
+      case "collection":
+        showAlbum(game.mode === "end" ? kindEnding(game.state) ? "grace" : "original" : game.state?.side);
+        break;
       case "retell":
-        if (game.mode === "epilogue") enterSide(game, { job: "late", trade: "fix" }[game.state.side] || "purchase");
+        if (game.mode === "epilogue") watch(game.state.side);
         break;
       case "street":
         if (game.state.side === "shop") leaveSide(game);
@@ -11551,7 +12278,7 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       case "spring":
         if (spring || unlocked) {
           sound.play("pencil");
-          openPanel("spring");
+          openPanel("spring", springNote(sunny()));
         }
         break;
       case "history":
@@ -11686,13 +12413,13 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
         }
         if (reading.update(t)) advance2();
       }
-      if (game.mode === "title" && (spring || unlocked)) drawSpring(ctx, age, still);
+      if (game.mode === "title" && (spring || unlocked)) drawSpring(ctx, age, still, sunny());
       else paint2(ctx, game, t, age, destination, still, t - lineAt);
       if (closing) {
         if (age >= 7.4) {
           closing = false;
           $("utilities").hidden = false;
-          ui.innerHTML = ending(unlocked);
+          ui.innerHTML = watching ? replayEnd(watching.id) : ending(unlocked);
         } else {
           const curtain = ui.firstElementChild;
           curtain.style.opacity = clamp3(age / 0.75, 0, 1);
@@ -11732,9 +12459,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   };
   $("game").addEventListener("click", (e) => {
     if (mini.contains(e.target)) return;
-    const b = e.target.closest("[data-do],[data-go],[data-visit],[data-play],[data-scene]");
+    const b = e.target.closest("[data-do],[data-go],[data-visit],[data-play],[data-scene],[data-watch],.notebook [data-page]");
     if (!b || popup && !panel2.contains(b)) return;
-    if (b.dataset.scene !== void 0) start2(initial(Number(b.dataset.scene)), true);
+    if (b.dataset.page !== void 0) showNotes(Number(b.dataset.page));
+    else if (b.dataset.watch) watch(b.dataset.watch);
+    else if (b.dataset.scene !== void 0) start2(initial(Number(b.dataset.scene)), true);
     else if (b.dataset.play) playAgain(arcadeRooms.find((room) => (room.variant || room.id) === b.dataset.play));
     else if (b.dataset.go) go(b.dataset.go);
     else if (b.dataset.visit !== void 0) {
@@ -11747,6 +12476,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
     sound.unlock();
     const k = e.key.toLowerCase();
+    if (watching && !popup && k === "escape") {
+      e.preventDefault();
+      stopWatching();
+      return;
+    }
     if (closing) {
       e.preventDefault();
       return;
@@ -11772,6 +12506,16 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
     }
     if (popup) {
       if (albumKey?.(k)) return;
+      if (popup === "notes") {
+        if (k === "escape") openPanel(null);
+        else if (k === "arrowleft") showNotes(notesPage - 1);
+        else if (k === "arrowright" || confirm) showNotes(notesPage + 1);
+        else if (k === "arrowdown" || k === "arrowup") {
+          const copy = panel2.querySelector(".notes-copy");
+          copy.scrollTop += copy.clientHeight * (k === "arrowdown" ? 0.6 : -0.6);
+        }
+        return;
+      }
       if (popup === "classroom" && /^[1-9]$/.test(k)) {
         start2(initial(Number(k) - 1), true);
         return;
@@ -11796,7 +12540,11 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
       if (k === "escape" || ["m", "j", "i"].includes(k) || confirm) openPanel(null);
       return;
     }
-    if (k === "p") {
+    if (watching && game.mode !== "talk") {
+      if (confirm) stopWatching();
+      return;
+    }
+    if (k === "p" && !watching) {
       act("classroom");
       return;
     }
