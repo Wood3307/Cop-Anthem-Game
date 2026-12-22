@@ -1,5 +1,6 @@
 import { Game, initial, point, readCheckpoint, SAVE_KEY } from './game.js';
 import { chapters, playable } from './story.js';
+import { choose, endings, enterSide, leaveSide, sidePlace } from './detour.js';
 import { paint } from './scene.js';
 import { Sound } from './sound.js';
 import { startMinigame } from './minigames/index.js';
@@ -23,6 +24,7 @@ let renderedRoom, lastCue, age = 0, t = 0, previous = 0, noStorage = false;
 let closing=false, lastBadges=[], inkReady=0;
 let film=null;
 const unlockKey='cop-anthem.arcade';
+const endingKey='cop-anthem.endings.v1', seen=new Set();
 let unlocked=false, replay=null;
 try {
   saved = readCheckpoint(localStorage.getItem(SAVE_KEY));
@@ -30,6 +32,17 @@ try {
   sound.mute(localStorage.getItem('cop-anthem.muted') === '1');
   if (demo===-1 && saved?.stage==='end') localStorage.setItem(unlockKey,'1');
 } catch { noStorage = true; }
+try {
+  const ids=JSON.parse(localStorage.getItem(endingKey)||'[]');
+  if(Array.isArray(ids))for(const id of Object.keys(endings))if(ids.includes(id))seen.add(id);
+} catch { /* Invalid album data never invalidates the story. */ }
+if(unlocked)seen.add('original');
+if(saved?.side&&Object.hasOwn(endings,saved.side))seen.add(saved.side);
+function remember(id) {
+  if(classroom||demo!==-1)return;
+  seen.add(id);
+  try {localStorage.setItem(endingKey,JSON.stringify([...seen]));}catch {noStorage=true;}
+}
 
 const game = new Game({
   save(raw) {
@@ -77,9 +90,10 @@ function fade() {
 function render() {
   stop();
   const { mode, cue, room } = game;
-  if (renderedRoom !== room.id || lastCue !== cue) {
-    if (mode !== 'title' && (renderedRoom !== room.id || ['memory','merchant','present'].includes(cue))) fade();
-    renderedRoom = room.id; lastCue = cue; age = 0;
+  const place=mode==='title'?room.place:sidePlace(game);
+  if (renderedRoom !== place || lastCue !== cue) {
+    if (mode !== 'title' && (renderedRoom !== place || ['memory','merchant','present'].includes(cue))) fade();
+    renderedRoom = place; lastCue = cue; age = 0;
   }
   $('game').dataset.mode = mode;
   $('game').dataset.room = room.id;
@@ -88,7 +102,12 @@ function render() {
   if(mode!=='talk')reading.auto=false;
   if (mode === 'title') {
     age=0;
-    ui.innerHTML = view.title(saved,unlocked,spring||unlocked);
+    ui.innerHTML = view.title(saved,unlocked,spring||unlocked,seen.size);
+  }
+  else if(mode==='choice')ui.innerHTML=view.crossroads(game);
+  else if(mode==='epilogue'){
+    remember(game.state.side);
+    ui.innerHTML=view.epilogue(game);
   }
   else if (mode === 'talk') {
     lineAt=t;
@@ -109,6 +128,7 @@ function render() {
     if(added.length)toast('解锁成就　'+added.join('、'));
     lastBadges=earned;
   } else if (mode === 'end') {
+    remember('original');
     age=0;
     closing=true;
     $('utilities').hidden=true;
@@ -271,7 +291,23 @@ function act(action) {
     return;
   }
   switch(action) {
+    case 'choose0':case 'choose1':case 'choose2':choose(game,Number(action.at(-1)));break;
+    case 'collection':openPanel('collection',view.collection(seen));break;
+    case 'retell':
+      if(game.mode==='epilogue')enterSide(game,({job:'late',trade:'fix'})[game.state.side]||'purchase');
+      break;
+    case 'street':if(game.state.side==='shop')leaveSide(game);break;
+    case 'fork':
+      if(game.mode==='epilogue'){
+        if(game.state.side==='trade')leaveSide(game);
+        else enterSide(game,'shop');
+      }
+      break;
     case 'classroom': openPanel('classroom');break;
+    case 'sideDemo':
+      start({...initial(2),stage:'task',found:['fountain','mat']},true);
+      enterSide(game,'shop',true);
+      break;
     case 'final': start({...initial(7),stage:'decision'},true);break;
     case 'reel':
       start({...initial(0),stage:'after'},true);
@@ -424,7 +460,7 @@ window.addEventListener('keydown',e=>{
       e.preventDefault();
       if(e.repeat)return;
       dispose?.();
-      if(game.mode==='mini') game.walk();
+      if(game.mode==='mini') game.cancelActivity();
       else leaveReplay();
     }
     return;
@@ -449,6 +485,15 @@ window.addEventListener('keydown',e=>{
     return;
   }
   if(k==='p'){act('classroom');return;}
+  if(game.mode==='epilogue'){
+    if(k==='escape')act('home');
+    return;
+  }
+  if(game.mode==='choice'){
+    if(/^[1-3]$/.test(k))choose(game,Number(k)-1);
+    if(k==='escape')openPanel('pause');
+    return;
+  }
   if(game.mode==='talk'&&['a','v','l'].includes(k)){
     act({a:'auto',v:'speed',l:'history'}[k]);return;
   }
@@ -462,7 +507,7 @@ window.addEventListener('keydown',e=>{
       if(k!=='shift') destination=null;
       held.add(k);
     } else if(confirm) act('act');
-    else if(['j','i','m'].includes(k)) act({j:'journal',i:'bag',m:'map'}[k]);
+    else if(!game.state.side&&['j','i','m'].includes(k)) act({j:'journal',i:'bag',m:'map'}[k]);
   } else if(confirm) {
     if(game.mode==='title') act(saved?'continue':'new');
     else if(game.mode==='talk') act('next');

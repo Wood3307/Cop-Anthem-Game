@@ -6,6 +6,8 @@ import { drawDining } from './art/dining.js';
 import { breath, duck, twilight } from './art/evening.js';
 import { camera, traffic } from './art/direction.js';
 import { drawReveal } from './minigames/restaurant/mirror.js';
+import { drawCart, drawDetour } from './art/detour.js';
+import { canRepair } from './detour.js';
 
 function person(ctx, role, x, y, scale, dir, t) {
   ctx.save();
@@ -31,6 +33,7 @@ export function flashback(ctx, cue, t) {
 }
 
 export function paint(ctx, game, t, age, destination, still=false, lineAge=age) {
+  if(game.mode!=='title' && game.state.side)return drawDetour(ctx,game,t,age,still);
   const shot=camera(game,age,still);
   ctx.save();
   if(shot) {
@@ -92,6 +95,7 @@ function drawScene(ctx,game,t,age,destination,zoom,still,lineAge) {
     return;
   }
   const night=game.state.chapter||0;
+  if(id==='church'&&mode==='walk'&&canRepair(game.state))drawCart(ctx);
   const frozen=still||cue==='arrest';
   if(mode==='walk'&&!frozen&&!['park','church'].includes(id))traffic(ctx,t,id);
   twilight(ctx,night,still?0:frozen?t-age:t);

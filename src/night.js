@@ -7,11 +7,11 @@ export const newGoal = '明天一早，去皮货行找一份工作。';
 export const corners = {
   park: [
     ['leaf','一片枯叶','叶子背面有一道长椅的印子。苏比把它夹进手记里，算是签收了霜神的名片。'],
-    ['fountain','喷泉边的水','水面映着对街旅馆的窗子。苏比数了数，今晚他有整整十二扇窗。'],
+    ['fountain','喷泉边的五分硬币','喷泉边的石缝里卡着一枚五分硬币。苏比把它揣进口袋，隔着布摸了两回。'],
   ],
   restaurant: [
     ['duck','橱窗里的野鸭','菜单上画着一只肥野鸭。苏比隔着玻璃向它点了点头。'],
-    ['mat','门前的地毯','毯子上绣着“欢迎光临”。苏比擦了擦鞋，两个字母险些跟鞋底一块儿走了。'],
+    ['mat','地毯下的晚报','地毯底下压着半页晚报。金星彩票，五分一张，头奖五万，至今无人中彩。第六大道拐角，今晚九点停售！'],
   ],
   window: [
     ['ticket','半张车票','车票上打了两个洞，正好够苏比透过去，瞧瞧自己走不起的那段路。'],
@@ -113,6 +113,8 @@ export function inventory(state) {
     ['星期日报纸',n>0?'只剩大衣里那页。棕榈滩的广告倒印得暖和。':'昨夜的三份报纸，一份护胸，一份裹脚，另一份盖膝头。'],
   ];
   if(state.found?.includes('leaf'))items.push(['压平的枯叶','霜神的名片。背面还压着一道木纹。']);
+  if(state.found?.includes('fountain')&&!['purchase','rich','seized','job'].includes(state.side))items.push(['五分硬币','广场喷泉旁捡到的，恰好够买一张彩票。']);
+  if(state.found?.includes('mat'))items.push(['晚报剪页','第六大道的金星彩票店，五分一张，九点停售。']);
   if(state.found?.includes('tag'))items.push(['招领单抄件',state.secrets?.includes('umbrella')?'三个认领的人，一把谁也不肯认的伞。':'黑绸伞，铜柄上缺了一弯月牙。要去雪茄店问问。']);
   if(state.found?.includes('petal'))items.push(['玫瑰花瓣',n>=7?'颜色已经淡了，袖口还留着一点香气。':'藏在袖口里，别让风吹跑了。']);
   if(n>=7)items.push(['一截黑线','绸伞早丢进坑里了，线头却还想跟我回家。']);
@@ -121,6 +123,14 @@ export function inventory(state) {
 
 export function detailLines(game, spot) {
   const [key,,text]=spot;
+  if(key==='fountain'||key==='mat'){
+    const coin=key==='fountain',seen=game.state.found||[];
+    const line=seen.includes(key)?(coin?'硬币还在口袋里。':'这张剪报已经折好收在了口袋里。'):text;
+    const ready=seen.includes(coin?'mat':'fountain');
+    return [['',line,coin&&!seen.includes(key)?'coin':''],['苏比心想',ready?
+      (game.visiting?'钱和地址都有了。回到刚才那条街，去金星彩票店看看。':'五分，恰好一张。到了第六大道，先去彩票店看看？'):
+      coin?'五分钱能做什么？去百老汇西餐厅门前找份晚报瞧瞧。':'偏偏少五分。广场喷泉边那点亮光，会不会是枚硬币？']];
+  }
   if(key==='duck'&&game.done)return [
     ['', '橱窗里那只野鸭忽然活了。它朝领班鞠了一躬，拍着翅膀跳起了舞。','duck'],
     ['苏比心想','今晚有位绅士保住了性命。他该请我吃顿饭。']

@@ -27,7 +27,7 @@ function runCleanup(cleanup) {
  * and its visibility. The game owns a fresh inner element on every mount.
  * @returns {() => void} Silent, idempotent disposal for navigation or Escape.
  */
-export function startMinigame(id, { root, sound, onComplete, onSkip, onCancel, onError }) {
+export function startMinigame(id, { root, sound, onComplete, onSkip, onCancel, onError, onImpact }) {
   const controller = new AbortController();
   let container, cleanup, pending;
   let mounting = false, finished = false;
@@ -76,6 +76,7 @@ export function startMinigame(id, { root, sound, onComplete, onSkip, onCancel, o
     active.set(root, dispose);
     result = mount({
       id, sound, root: container, signal: controller.signal,
+      impact: shots => {if(!finished && id==='window')onImpact?.(shots);},
       complete: result => finish(onComplete, result),
       skip: () => finish(onSkip),
       cancel: () => finish(onCancel),

@@ -1,4 +1,5 @@
 import { portraitFor, drawPortrait } from './art/portrait.js';
+import { sidePlace } from './detour.js';
 
 const speeds=[['常速',23],['快速',48],['即显',Infinity]];
 
@@ -24,7 +25,7 @@ export class Reading {
     this.host=host;
     this.node=host.querySelector('.words p');
     this.node.setAttribute('aria-label',text);
-    this.log.push([speaker||game.room.place,text]);
+    this.log.push([speaker||sidePlace(game),text]);
     if(this.log.length>200)this.log.shift();
     this.face=portraitFor(game);
     this.ctx=host.querySelector('canvas')?.getContext('2d');

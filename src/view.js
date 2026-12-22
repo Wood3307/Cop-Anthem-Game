@@ -1,5 +1,6 @@
 import { chapters, playable } from './story.js';
 import { point } from './game.js';
+import { endings, sidePlace, sidePoints, lead, choices, openShop } from './detour.js';
 import { portraitFor } from './art/portrait.js';
 import { benchArea } from './art/spring.js';
 import { achievements, allDetails, badgeCount, corners, inventory, lockedHints, metrics, newGoal, oldGoal, spotIds } from './night.js';
@@ -10,10 +11,10 @@ const shortcut = (id,txt,key) => `<button data-do="${id}">${txt}<small>${key}</s
 const menuChoice = (id, label, right, primary) => btn(id,label+'<span>'+right+'</span>',primary);
 const names = ['序章','第一章','第二章','第三章','第四章','第五章','第六章','第七章','终章'];
 
-export function title(hasSave, unlocked=false, spring=unlocked) {
+export function title(hasSave, unlocked=false, spring=unlocked, count=0) {
   const {x,y,w,h}=benchArea;
   return `<div class="splash">
-    <nav class="hudnav">${shortcut('opening','重看片头','▶')}${shortcut('classroom','课堂演示','P')}</nav>
+    <nav class="hudnav">${shortcut('collection','结局图鉴',count+'/'+Object.keys(endings).length)}${shortcut('opening','重看片头','▶')}${shortcut('classroom','课堂演示','P')}</nav>
     ${spring?`<button class="bench" data-do="spring" aria-label="第二年春天，看看长椅" style="left:${x/4.8}%;top:${y/2.7}%;width:${w/4.8}%;height:${h/2.7}%"></button>`:''}
     <div class="home">
       <div class="overline">THE COP AND THE ANTHEM</div>
@@ -41,9 +42,14 @@ export function opening(preview) {
 }
 
 export function hud(game) {
+  const side=game.state.side;
   const icons=game.targets.map(([id,label])=>{
     const {x,y}=id==='main' && game.room.actor ? {x:306,y:160} : point[id];
     const gate=id==='exit'||id==='back';
+    if(Object.hasOwn(sidePoints,id)){
+      const top=id==='queue'?y+9:id.endsWith('Door')?y+12:y-42;
+      return `<button class="detour-tag" data-go="${id}" style="left:${x/4.8}%;top:${top/2.7}%">${label}</button>`;
+    }
     if(spotIds.includes(id)){
       const [key]=corners[game.room.id][spotIds.indexOf(id)];
       const seen=game.state.found?.includes(key);
@@ -56,25 +62,30 @@ export function hud(game) {
   }).join('');
   const planned=game.state.chapter>0||game.done;
   const thoughts=['这张长椅，今晚上可真不肯留客。','坐下以后，谁还看得见我的鞋呢？','这回他总该跑过来了吧。','我只想要张能睡到早晨的床。','他分明看见我了。','怎么，连犯个错也这么难？','走慢点。别又只剩我一个人。','这句琴声，我会哼。'];
+  if(side)return `<section class="hud"><b>${sidePlace(game)}</b><time>支线</time>
+    <p>${side==='shop'?'五分一张，九点停售':'送男孩回家，找两盏灯下的蓝门'}</p></section>
+    <nav class="hudnav">${side==='shop'?shortcut('street','返回街区',''):''}${shortcut('pause','菜单','Esc')}</nav>
+    ${icons}<div id="hint"></div>`;
   return `<section class="hud"><b>${game.room.place}</b><time>${game.chapter.time}</time><p>${game.goal}</p>
     ${planned?`<div class="purpose">${oldGoal}</div>`:''}</section>
     <nav class="hudnav">${shortcut('map','地图','M')}${shortcut('journal','手记','J')}${shortcut('bag','随身物品','I')}${shortcut('pause','菜单','Esc')}</nav>
     ${icons}
-    ${!game.done?`<aside class="murmur">${thoughts[game.location]}</aside>`:''}
+    ${!game.done?`<aside class="murmur">${game.location===2&&lead(game.state)||thoughts[game.location]}</aside>`:''}
     <div id="hint"></div>`;
 }
 export function hint(game) {
   const target=game.nearest;
   if(target) return `<button class="interact" data-do="act"><kbd>E</kbd>${target[1]}</button>`;
+  if(game.state.side)return '<div class="ribbon">点击金色路标前往　·　靠近后按 E 互动</div>';
   return `<div class="ribbon"><span><kbd>W A S D</kbd> 移动　 <kbd>Shift</kbd> 快走</span><span>点击标记自动走近　寻找街角的闪光，细看身边的小事</span></div>`;
 }
 export function showLine(host, game) {
   const [speaker]=game.line;
   const who=portraitFor(game);
   const memory=['memory','merchant','friends'].includes(game.cue);
-  const name=speaker || (memory?'往事':game.room.place);
+  const name=speaker || (memory?'往事':sidePlace(game));
   const where=game.room.id==='court'?game.room.time+'，'+game.room.place:
-    memory?'回忆':speaker?game.room.place:game.room.time;
+    memory?'回忆':speaker?sidePlace(game):game.room.time;
   host.innerHTML=`<div class="talk-area" data-do="next" role="button" tabindex="0" aria-label="继续">
     <article class="talk" aria-live="polite">
       ${who?'<div class="head"><canvas width="48" height="48" aria-hidden="true"></canvas></div>':''}
@@ -82,6 +93,7 @@ export function showLine(host, game) {
       <div class="next">按空格或点击继续</div>
     </article>
   </div>
+  ${['ticketWin','winner','caught'].includes(game.cue)?`<aside class="star-ticket"><small>GOLD STAR　·　№ 731</small><b>★ ★ ★</b>头奖　$ 50,000${game.cue==='caught'?'<em>扣 押</em>':''}</aside>`:''}
   <nav class="hudnav reading"><button data-do="history" title="回看对白 L">回看</button>
     <button data-do="speed" title="切换文字速度 V">常速</button>
     <button data-do="auto" title="自动播放 A">自动</button>${shortcut('pause','菜单','Esc')}</nav>`;
@@ -124,6 +136,26 @@ export function ending(unlocked=true) {
 export function failed() {
   return '<div class="veil">'+panel('小游戏未能启动',`<p>可以重新加载，也可以跳过这一关，继续看故事。</p><div class="actions">${btn('retry','重试')}${btn('skip','跳过这一关',true)}</div>`,'',false)+'</div>';
 }
+
+export function crossroads(g){
+  const [title,note,options]=choices[g.question];
+  return `<section class="crossroads"><h2>${title}</h2><p>${note}</p>
+    <div class="actions">${options.map((label,i)=>btn('choose'+i,'<kbd>'+(i+1)+'</kbd> '+label,!i)).join('')}</div></section>`;
+}
+export function epilogue(g){
+  const id=g.state.side,[kind,title,copy]=endings[id];
+  return `<section class="branch-end"><article><small>✦　${kind}　✦</small><h2>${title}</h2>
+    <p>${copy}</p><div class="actions">${btn('fork',id==='trade'?'回到教堂外':'回到买票前',true)}
+    ${btn('collection','结局图鉴')}${btn('retell','回看结局')}${btn('home','返回标题')}</div></article></section>`;
+}
+
+export function collection(seen){
+  const hints=['听完教堂的赞美诗，翻到手记的最后一页。','排队的人都在看售票窗。有人在看别处吗？','先去找五分钱，再考虑要不要捡起石头。','一张彩票能把刚刚发生的事一笔勾销吗？','雪茄店旁有人招工。教堂外的车辙有什么不对？'];
+  return panel('结局图鉴　'+seen.size+' / '+hints.length,`<div class="entries">${Object.entries(endings).map(([key,[kind,title,copy]],i)=>
+    seen.has(key)?`<article><h3>${kind}　·　${title}</h3><p>${copy}</p></article>`:
+    `<article class="locked"><h3>0${i+1}　尚未解锁</h3><p>${hints[i]}</p></article>`).join('')}</div>
+    <div class="actions">${btn('close','返回',true)}</div>`);
+}
 export function replayResult(room,result,error=false) {
   const [field,unit]=metrics[room.id];
   const score=result?.[field];
@@ -137,7 +169,7 @@ export function overlay(type,g,saveProblem=false,preview=false) {
     case 'classroom':
       return panel('课堂演示',`<p>按 1–9 选场，P 切换场景。演示不会写入存档，返回标题即可退出。</p>
         <div class="route">${chapters.map((room,i)=>`<button data-scene="${i}"><small>${names[i]}</small>${room.place}</button>`).join('')}</div>
-        <div class="actions">${btn('reel','精彩片段连播')}${btn('final','直达结局',true)}${btn('preview','第二年春天')}</div>`,'spread');
+        <div class="actions">${btn('reel','精彩片段连播')}${btn('sideDemo','彩票店支线')}${btn('final','直达结局',true)}${btn('preview','第二年春天')}</div>`,'spread');
     case 'arcade':
       return panel('小游戏选关',`<p>任选一关重玩。这里的成绩不会改动主线手记和存档。</p>
         <div class="route arcade">${playable.map((room,i)=>
@@ -145,13 +177,14 @@ export function overlay(type,g,saveProblem=false,preview=false) {
         <p class="hint">按数字键 1 至 8 选关　 ·　 Esc 返回</p>`,'spread');
     case 'finale':
       return panel('夜已经深了',`<p>铁栏杆那边，教堂里传来了琴声。</p>
+        ${openShop(g.state)?'<p>九点的钟声一响，金星彩票店也要关窗了。</p>':''}
         <p class="rule">街角见闻　${g.state.found?.length||0} / ${allDetails.length}　　 隐藏成就　${achievements(g.state).length} / ${badgeCount}</p>
         <p>听完或跳过这首赞美诗，就会进入尾声，无法再回街区。还有想去的地方吗？</p>
         <div class="actions">${btn('close','再走走')}${btn('listen','听听赞美诗',true)}</div>`);
     case 'help':
       return panel('操作说明',`<p class="rule">纽约的冬天就要到了。陪苏比在街上走走，帮他找个过冬的地方。</p>
       <p>用方向键或 WASD 移动，按住 Shift 可以快走。也可以点击地面，直接走到想去的地方。</p>
-      <p>走近金色感叹号，按 E、空格或回车继续。省略号可以和路人聊天。街角的两处闪光藏着小故事，听赞美诗前可以回去看看。</p>
+      <p>走近金色感叹号，按 E、空格或回车继续。省略号可以和路人聊天。细看闪光处，凑齐线索会出现新的金色路标。岔路可点击选项或按数字键选择。</p>
       <p>M 地图　 J 手记　 I 随身物品　 Esc 暂停或返回</p>
       <p>对白中按空格补全或继续，A 自动播放，V 切换字速，L 回看。P 进入课堂演示。</p>
       <p class="hint">${preview?'演示不会改动存档。':saveProblem?'浏览器无法保存进度，请先别关闭这个页面。':'游戏会自动存档，下次可以接着玩。'}</p>
@@ -159,7 +192,7 @@ export function overlay(type,g,saveProblem=false,preview=false) {
     case 'restart':
       return panel('重新开始？',`<p>重新开始会覆盖当前的存档。确定要从头开始吗？</p><div class="actions">${btn('close','保留进度',true)}${btn('restart','重新开始')}</div>`);
     case 'pause':
-      return panel('暂停',`<p>${names[g.location]}　${g.room.title}</p>
+      return panel('暂停',`<p>${g.state.side?sidePlace(g):names[g.location]+'　'+g.room.title}</p>
       <p class="hint">${preview?'演示不会改动存档。':saveProblem?'浏览器无法保存进度。':'进度已自动保存。'}</p>
       <div class="actions">${btn('close','继续',true)}${btn('help','操作说明')}${btn('classroom','课堂演示')}${btn('home','返回标题')}</div>`);
     case 'map': {
@@ -169,13 +202,14 @@ export function overlay(type,g,saveProblem=false,preview=false) {
         const found=corners[v.id]?.filter(([k])=>g.state.found?.includes(k)).length;
         return `<button class="${i===g.location?'here':''}" data-visit="${i}" ${future?'disabled':''}><small>${names[i]}　${state}${!future?'　'+found+'/2':''}</small>${future?'？':v.place}</button>`;
       }).join('');
-      return panel('纽约街区',`<p>${g.goal}</p><div class="route">${cells}</div><p class="hint">点击去过的地方，就能回去看看。</p>`);
+      return panel('纽约街区',`<p>${g.goal}</p><div class="route">${cells}</div><p class="hint">${lead(g.state)||'点击去过的地方，就能回去看看。'}</p>`);
     }
     case 'journal': {
       const task=g.mode==='end'?'那天晚上，苏比一共试了六回。':
         g.state.chapter===0&&!g.done?'天气一天比一天冷，得找个地方过冬了。':
         oldGoal;
       const items=g.records.map(v=>`<article><h3>${v.place}</h3><p>${v.record}</p></article>`);
+      if(lead(g.state))items.push(`<article><h3>街角线索　·　金星彩票</h3><p>${lead(g.state)}</p></article>`);
       const last=g.state?.secrets?.includes('tomorrow')?
         `<article class="last-page"><h3>最后一页　明天一早</h3><del>${oldGoal}</del><p>${newGoal}</p></article>`:'';
       return panel('苏比的手记',`<p>${task}</p>
@@ -183,7 +217,7 @@ export function overlay(type,g,saveProblem=false,preview=false) {
         <div class="actions">${btn('details','街角见闻')}${btn('awards','隐藏成就')}${g.mode==='end'?btn('review','回看这一夜'):''}</div>`,'spread');
     }
     case 'bag':
-      return panel('随身物品',`<p class="hint">口袋里一分钱也没有。点开看看，还剩下些什么。</p>
+      return panel('随身物品',`<p class="hint">${g.state.found?.includes('fountain')?'口袋里有五分钱。':'口袋里一分钱也没有。'}点开看看，还剩下些什么。</p>
         <div class="entries possessions">${inventory(g.state).map(([label,note])=>`<details><summary>${label}</summary><p>${note}</p></details>`).join('')}</div>`,'spread');
     case 'details': {
       const seen=g.state.found||[];

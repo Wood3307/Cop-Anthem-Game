@@ -1,8 +1,10 @@
 import { chapters, attempts } from './story.js';
+import { canRepair, openShop, readSide, enterSide, useSide, sidePoints, sideTargets } from './detour.js';
 import { corners, detailLines, metrics, readNight, spotIds, umbrellaClue, yaleClue } from './night.js';
 
 export const SAVE_KEY = 'cop-anthem.story.v1';
 export const point = {
+  ...sidePoints,
   main: { x: 300, y: 173 }, npc: { x: 132, y: 185 },
   leftDetail: { x: 203, y: 204 }, rightDetail: { x: 379, y: 202 },
   exit: { x: 451, y: 196 }, back: { x: 27, y: 196 }
@@ -19,8 +21,11 @@ export function readCheckpoint(raw) {
     const stages = id === 'court' ? ['entry', 'end'] :
       ['entry', 'task', 'bridge', 'after', ...(id === 'church' ? ['decision','crossed','written','hope','arrest'] : ['exit'])];
     if (!stages.includes(stage)) return null;
-    return { chapter, stage, heard: [...new Set(heard.filter(i => Number.isInteger(i) && i >= 0 && i <= chapter))],
+    const state={ chapter, stage, heard: [...new Set(heard.filter(i => Number.isInteger(i) && i >= 0 && i <= chapter))],
       ...readNight(data, chapter) };
+    const side=readSide(state,data.side);
+    if(side)state.side=side;
+    return state;
   } catch { return null; }
 }
 
@@ -45,12 +50,15 @@ export class Game {
   }
   get targets() {
     if (this.mode !== 'walk') return [];
+    if(this.state.side)return sideTargets(this.state);
     const t = [];
     if (this.done) t.push(['exit', this.visiting ? '前往' + chapters[this.location + 1].place : this.room.exit]);
     else t.push(['main', this.room.action]);
     if (this.location) t.push(['back', '返回' + chapters[this.location-1].place]);
     if (this.room.npc && !(this.done && this.room.id === 'window')) t.push(['npc', this.room.npc[1]]);
     for(const [i,[,name]] of corners[this.room.id].entries()) t.push([spotIds[i], '细看'+name]);
+    if(!this.visiting && openShop(this.state))t.push(['lottery','彩票店']);
+    if(!this.visiting && canRepair(this.state))t.push(['cart','帮车夫']);
     return t;
   }
   get nearest() {
@@ -81,6 +89,7 @@ export class Game {
     this.line = null;
     const { id, intro } = this.room;
     this.player = { x: index < from ? 403 : 68, y: 190, dir: index < from ? 'left' : 'right', step: 0 };
+    if(this.state.side)return enterSide(this,this.state.side);
     this.effects.music(!this.visiting&&this.state.stage==='exit'&&['theater','umbrella'].includes(id)?'homeward':id);
     if (this.visiting) return this.walk();
     switch (this.state.stage) {
@@ -105,7 +114,7 @@ export class Game {
     if (stage) this.checkpoint(stage);
     // The last clue may have been picked up on another street.
     const {found=[],heard,secrets=[]}=this.state;
-    if(this.room.id==='umbrella' && heard.includes(this.location) && found.includes('tag') &&
+    if(!this.state.side && this.room.id==='umbrella' && heard.includes(this.location) && found.includes('tag') &&
        found.includes('brass') && !secrets.includes('umbrella')) {
       return this.talk(umbrellaClue,()=>{
         this.award('umbrella');
@@ -146,6 +155,10 @@ export class Game {
     const target = this.nearest?.[0];
     if (!target) return false;
     this.player.step = 0;
+    if(this.state.side||target==='lottery'||target==='cart'){
+      useSide(this,target);
+      return true;
+    }
     if(spotIds.includes(target)) {
       const spot=corners[this.room.id][spotIds.indexOf(target)];
       this.talk(detailLines(this,spot),()=>{
@@ -184,18 +197,31 @@ export class Game {
   }
   finishActivity(skipped,result) {
     if(this.mode!=='mini'&&this.mode!=='error')return;
+    if(this.state.stage==='after')return this.after(false);
     const id=this.room.id;
     const metric=result?.[metrics[id][0]];
     const results = this.state.results ??= {};
     results[id]=skipped?'skip':Number.isSafeInteger(metric)&&metric>=0?metric:'done';
     this.after(skipped);
   }
+  cancelActivity() {
+    if(this.mode!=='mini')return;
+    if(this.state.stage==='after')this.after(false);
+    else this.walk();
+  }
   launch() {
     this.mode = 'mini';
     this.effects.update();
     this.effects.play(this.room.id, {
+      // The glass is already broken during the slow-motion aftermath.
+      // Escape or reloading here must not turn the ticket into a clean win.
+      onImpact: shots=>{
+        if(this.mode!=='mini'||this.room.id!=='window')return;
+        (this.state.results??={}).window=shots;
+        this.checkpoint('after');
+      },
       onComplete: result => this.finishActivity(false,result), onSkip: () => this.finishActivity(true),
-      onCancel: () => this.walk(), onError: () => { this.mode = 'error'; this.effects.update(); }
+      onCancel: () => this.cancelActivity(), onError: () => { this.mode = 'error'; this.effects.update(); }
     });
   }
   after(bridge) {
@@ -212,7 +238,7 @@ export class Game {
     });
   }
   visit(index) {
-    if (this.mode !== 'walk' ||
+    if (this.mode !== 'walk' || this.state.side ||
         !Number.isInteger(index) || index < 0 || index > this.state.chapter) return false;
     this.enter(index);
     return true;

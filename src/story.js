@@ -223,6 +223,7 @@ export const chapters = [
 ];
 
 export const cast = {
+  小男孩:'boy',母亲:'mother',市政局长:'gent',售票员:'waiter',车夫:'merchant',
   苏比: 'soapy', 苏比心想: 'soapy', 警察: 'cop', 伙计: 'waiter', 店员: 'waiter', 姑娘: 'lady',
   常客: 'lady', 男人: 'gent', 赶车人: 'gent', 客人: 'gent', 观众: 'gent', 报童: 'boy',
   卖花童: 'boy', 法官: 'judge'

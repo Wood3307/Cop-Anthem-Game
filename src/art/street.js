@@ -1,6 +1,8 @@
-// The six streets share the same 480 × 270 stage. Keep the entire strip
+// The streets share the same 480 × 270 stage. Keep the entire strip
 // y=155..245 clear for movement. Actors, quest indicators and HUD live elsewhere.
 const scenes = {
+  lottery: { seed: 8, sky:['#141838','#493761','#ea8469'],left:198,right:418,moon:94,lamp:111,sign:'BANK' },
+  elm: { seed: 9, sky:['#1d2854','#744963','#f9aa63'],left:65,right:431,moon:38,lamp:46,sign:'INN' },
   restaurant: { seed: 1, sky: ['#372f65','#bf6c76','#e8a369'], left: 183, right: 416, moon: 147, lamp: 62, sign: 'BOOKS' },
   window:     { seed: 2, sky: ['#24274b','#685484','#ce8677'], left: 200, right: 388, moon: 149, lamp: 431, sign: 'BAKERY' },
   diner:      { seed: 3, sky: ['#161e48','#514a79','#ab747b'], left: 173, right: 414, moon: 119, lamp: 13, sign: 'DRUGS' },
@@ -545,8 +547,52 @@ function makeStreet(id, brokenWindow, umbrellaTaken) {
     for(let i=0;i<4;i++) rect(181+4*i,135,1,11,'#724d45');
   }
 
+  function lottery(){
+    facade('#513044','#975147');
+    label('GOLD STAR LOTTERY',308,62,190,'#7b2434',gilt);
+    for(let i=0;i<19;i++)bulbs.push([218+i*10,60,1]);
+    for(const x of [218,300,371]){
+      const w=x===218?67:x===300?54:27;
+      pane(x,91,w,45,['#231f38','#b24d39','#faba55']);
+      if(x===218){
+        frame(222,98,59,33,gilt,'#194043',2);
+        sign('PRIZE',251,102,gilt);sign('50000',251,113,light,2);
+      }else if(x===300){
+        drape(x,92,w,34);
+        rect(297,132,60,5,'#814138');rect(296,132,62,2,gilt);
+      }else{
+        sign('5',385,101,light,3);sign('CENTS',385,122,ink);
+      }
+      sheen(x,91,w,45);
+    }
+    awning(210,82,196,['#a33139','#ffdb91']);
+    for(const x of [292,362])lampGlass(x,107);
+    for(const x of [226,390]){
+      disc(x,70,6,'#512333');
+      for(let i=0;i<5;i++){
+        const a=i*1.257;
+        line(x,70,x+Math.sin(a)*5,70-Math.cos(a)*5,gilt,2);
+      }
+    }
+  }
+  function elm(){
+    facade('#61383c','#a16352');
+    for(const [x,wood] of [[126,'#a02e3c'],[248,'#266452'],[370,'#285bae']]){
+      bricks(x-59,58,118,92,x===248?'#64404c':'#82494a');
+      cornice(x-59,59,118,brass);
+      entrance(x,42,brass,wood);
+      for(const d of [-1,1]){
+        const u=x+d*46;
+        pane(u-8,88,16,41,['#673648','#b85442','#ffce74']);
+        rect(u-1,88,2,41,ink);rect(u-8,102,16,2,ink);
+        if(x!==248||d===-1)lampGlass(x+d*31,99);
+      }
+      frame(x-20,68,40,11,brass,wood);
+      sign(x===126?'11':x===248?'12':'15',x,71,light);
+    }
+  }
   skyline();
-  ({ restaurant, window: () => shop(false), diner, lady: () => shop(true), theater, umbrella: tobacconist })[id]();
+  ({ restaurant, window: () => shop(false), diner, lady: () => shop(true), theater, umbrella: tobacconist,lottery,elm })[id]();
   pavement();
   // Cast iron gas lamp.
   rect(lamp-2,86,4,68,ink);rect(lamp-1,86,1,63,'#805e4b');

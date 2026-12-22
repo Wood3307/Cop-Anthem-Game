@@ -151,6 +151,24 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .credits h2{font:700 3.25cqw var(--serif);margin:1cqw 0;letter-spacing:.12em}
 .credits p{font-size:1.28cqw;letter-spacing:.12em}
 .credits .actions{margin-top:3.5cqw;animation:appear 2s both}
+.detour-tag{position:absolute;transform:translate(-50%,-50%);font:700 1.42cqw var(--serif);color:#ffdb91;letter-spacing:.08em;padding:.55cqw .95cqw;background:#1e1729f0;border:.12cqw solid #e6b761;box-shadow:0 .24cqw #100f1fc9;white-space:nowrap}
+.detour-tag:after{content:"";position:absolute;left:50%;bottom:-.5cqw;width:.8cqw;height:.8cqw;background:#ffdb91;transform:translateX(-50%) rotate(45deg)}
+.detour-tag:hover,.detour-tag:focus-visible{color:#211824!important;background:#ffdc94}
+.crossroads,.branch-end article{position:absolute;bottom:4%;left:10%;width:80%;padding:1.55cqw 2.5cqw;background:linear-gradient(120deg,#131629fa,#211b2afa);border:.13cqw solid #e1b677;box-shadow:0 .32cqw .8cqw #0c0c19b5,inset 0 0 0 .34cqw #111323,inset 0 0 0 .42cqw #a17b54;text-align:center}
+.crossroads h2,.branch-end h2{color:var(--gold);font:700 2.5cqw var(--serif)}
+.crossroads p,.branch-end p{margin:.65cqw auto;font:1.6cqw/1.45 var(--serif);color:#fff1d6;max-width:60cqw}
+.crossroads .actions,.branch-end .actions{margin-top:1cqw;justify-content:center}
+.crossroads .btn,.branch-end .btn{flex:none}
+.crossroads kbd{color:inherit;background:#1b142414;border-color:currentColor}
+.branch-end{position:absolute;inset:0;background:linear-gradient(transparent 33%,#07091ccc);animation:show-ending .48s ease-out both}
+@keyframes show-ending{from{opacity:0}to{opacity:1}}
+.branch-end article{bottom:3%;width:74%;left:13%}
+.branch-end small{display:block;letter-spacing:.35em;color:#fce2b5;margin-bottom:.3cqw}
+.branch-end h2{font-size:3.18cqw;letter-spacing:.18em}
+.star-ticket{position:absolute;left:6%;top:18%;background:#ffe6aa;border:.4cqw double #953d33;outline:.28cqw solid #ffe6aa;box-shadow:.2cqw .45cqw .65cqw #15131eba;color:#832d2a;transform:rotate(-7deg);text-align:center;padding:1.1cqw 1.7cqw;font:bold 1.8cqw Georgia,serif}
+.star-ticket small{font-size:1.07cqw;letter-spacing:.12em}
+.star-ticket b{display:block;font-size:3cqw;border-block:.15cqw dashed #ab714c;margin:.45cqw 0;padding:.35cqw}
+.star-ticket em{position:absolute;inset:28% 9% auto;background:#ffeabaec;font:900 3cqw var(--serif);border:.45cqw double #b12823;color:#b12823;transform:rotate(-16deg)}
 @keyframes appear{0%,75%{opacity:0}100%{opacity:1}}
 .fade{animation:fade .48s ease-out}
 .reading [aria-pressed=true]{color:var(--ink);background:var(--gold)}
@@ -167,6 +185,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   body::after{content:"↻　横过手机，画面和文字会更清楚";position:fixed;top:calc(50% + 31vw);font:14px/2 sans-serif;color:#f7cc8a;pointer-events:none}
 }
 @media (pointer:coarse), (max-width:900px){
+  .detour-tag{font-size:1.9cqw;padding:.86cqw 1.12cqw}
+  .crossroads p,.branch-end p{font-size:1.86cqw;max-width:68cqw}
+  .crossroads .btn,.branch-end .btn{padding:.62cqw 1.25cqw}
   .opening .hudnav,#game[data-mode=opening] #utilities{top:1.38%}
   .opening p{font-size:2.6cqw}
   .opening p.place{font-size:2.18cqw}

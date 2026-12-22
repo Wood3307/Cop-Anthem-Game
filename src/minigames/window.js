@@ -194,6 +194,7 @@ export default function mount(host) {
       impact=trajectory(angle,power,Math.min(age,flight));
       if (age>=flight || impact.y>=186) {
         phase=hit(impact)?'broken':'miss'; age=0;
+        if(phase==='broken')host.impact?.(shots);
         host.sound.play(phase==='broken'?'glass':'fall');
         message.textContent=phase==='broken'?'玻璃碎了一地。':advice(impact);
       }
