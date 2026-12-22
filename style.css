@@ -216,3 +216,80 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 }
 @keyframes fade{from{filter:brightness(0)}to{filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* A linen album, with a mounted print facing the back of a postcard. */
+.hudnav .album-link{border-color:#dfb66d;background:linear-gradient(110deg,#3c3040,#1a192c 60%);gap:.65cqw}
+.album-link svg{color:#ffcf80;width:1.55em;height:1.55em}
+.album-link small{display:block;font:bold 1em Georgia;border-left:1px solid #ffd28270;padding-left:.65cqw}
+#overlay:has(.album){z-index:8;background:#080d1cd4;backdrop-filter:blur(.45cqw)}
+.album{width:92cqw;height:51.4cqw;position:relative;padding:0 2.25cqw;color:#ffe8b8;
+  border:.24cqw solid #131324;outline:.1cqw solid #d3a362;
+  background:repeating-linear-gradient(70deg,#8188a809 0 1px,transparent 1px 3px),linear-gradient(115deg,#273248,#161a2d 42%,#242b40);
+  box-shadow:0 1cqw 3cqw #050612, inset 0 0 0 .4cqw #1a1d2c,inset 0 0 0 .48cqw #ac8756}
+.album header,.album nav,.album figcaption,.album h4{display:flex;align-items:center}
+.album header{height:6cqw;gap:1.6cqw}
+.album header h2{font:bold 2.45cqw var(--serif);letter-spacing:.18em}
+.album header span{font:.94cqw Georgia;letter-spacing:.22em;color:#d3a96e;display:flex;align-items:center;flex:1;gap:2cqw}
+.album header span:after,.album h4:after{content:'';height:1px;background:currentColor;opacity:.47;flex:1}
+.album header div{color:#dfc9a3;font-size:1.2cqw}
+.album header b{font:italic 1.9cqw Georgia;color:var(--gold)}
+.album header button,.album [data-step]{font:3.2cqw/1 Georgia;width:4cqw;height:4cqw}
+.album header button{font:2.4cqw/1 sans-serif;margin-right:-.85cqw}
+.leaves{display:grid;grid-template-columns:54% 46%;height:33.4cqw;box-shadow:0 .45cqw .6cqw #0d0b1c}
+.album figure{padding:1.65cqw 1.45cqw 0;position:relative;margin:0;
+  background:linear-gradient(90deg,#1b2131,#353747 4%,#2f3243 91%,#181823);border:1px solid #897050}
+.photograph{position:relative;display:block;width:100%;padding:.65cqw;background:#fce7c0;box-shadow:0 .35cqw .5cqw #0e0d1b;cursor:zoom-in}
+.album canvas{display:block;width:100%;height:auto}
+.photograph:after{content:'';position:absolute;inset:-.28cqw;
+  background:linear-gradient(135deg,#211d29 49%,transparent 50%) left top,
+    linear-gradient(225deg,#211d29 49%,transparent 50%) right top,
+    linear-gradient(315deg,#211d29 49%,transparent 50%) right bottom,
+    linear-gradient(45deg,#211d29 49%,transparent 50%) left bottom;
+  background-size:2.8cqw 2.8cqw;background-repeat:no-repeat;pointer-events:none}
+.photograph span{position:absolute;right:1.5cqw;bottom:1.5cqw;background:#141426dc;color:#ffdfaa;font-size:1.14cqw;padding:.35cqw .8cqw;opacity:0}
+.photograph:is(:hover,:focus-visible):enabled span,.enlarged .photograph span{opacity:1}
+.album figcaption{margin-top:1.42cqw;padding:0 .4cqw;font:bold 1.6cqw var(--serif);letter-spacing:.12em}
+.album figcaption span{margin-left:auto;font:1.16cqw var(--serif);color:#edd1a1}
+.album article{position:relative;padding:2.1cqw 2.6cqw 1.4cqw;color:#412d24;
+  background:linear-gradient(90deg,#74533861,transparent 2%,#fffcdd44 5%,transparent 30%,#efcb9133),
+    repeating-linear-gradient(4deg,#a380500a 0 1px,transparent 1px 3px),#f9e7c4;
+  box-shadow:inset 0 0 1.4cqw #8c512f66,inset 0 -.24cqw #c99f6b}
+.album article small{font:bold 1.25cqw Georgia,var(--serif);color:#914127;letter-spacing:.1em}
+.album article h3{font:bold 3.15cqw/1.3 var(--serif);margin:.55cqw 0 .8cqw;letter-spacing:.1em;color:#362339}
+.album article p{font:600 1.56cqw/1.5 var(--serif);text-wrap:pretty}
+.album h4{gap:1cqw;color:#8c3c2b;font:bold 1.33cqw var(--serif);letter-spacing:.12em;margin:1.45cqw 0 .8cqw}
+.album ol{padding:0;margin:0;list-style:none;font-size:1.35cqw;line-height:1.58}
+.album li{position:relative;padding-left:1.65cqw;margin-top:.5cqw}
+.album li:before{content:'';position:absolute;left:.2cqw;top:.65cqw;width:.55cqw;height:.55cqw;transform:rotate(45deg);background:#994631}
+.postmark{position:absolute;top:1.55cqw;right:2.1cqw;width:6.2cqw;height:6.2cqw;
+  transform:rotate(13deg);color:#983726a1;display:grid;align-content:center;text-align:center;border:.26cqw double currentColor;
+  outline:1px dashed currentColor;outline-offset:.2cqw;border-radius:50%;font:bold .7cqw Georgia;letter-spacing:.08em}
+.postmark i{font:1.5cqw/1.2 Georgia}
+.album nav{height:11.35cqw;justify-content:space-between}
+.album [data-page]{width:11.5cqw;position:relative;box-shadow:0 .2cqw .3cqw #0d0d18;outline:.1cqw solid #bea58299}
+.album [data-page] b{position:absolute;bottom:0;left:0;color:#ffe7c3;background:#141525e6;font:bold 1cqw Georgia;padding:.15cqw .45cqw}
+.album [data-page][aria-current=true]{outline:.22cqw solid var(--gold);outline-offset:.28cqw}
+.album [data-page][aria-current=true]:before{content:'';position:absolute;left:calc(50% - .52cqw);top:-1.6cqw;border:.52cqw solid transparent;border-top-color:var(--gold)}
+.album [data-page][aria-current=true] b{background:var(--gold);color:var(--ink)}
+.album [data-page]:is(:hover,:focus-visible){outline:.2cqw solid #fff1c8}
+.album [data-page] svg{position:absolute;left:50%;top:50%;width:2cqw;height:2cqw;transform:translate(-50%,-50%)}
+.album [data-page]:has(svg) canvas{filter:grayscale(.65) brightness(.4)}
+.album.sealed .photograph{opacity:1;background:#b6a892}
+.sealed .photograph canvas{filter:saturate(.72) brightness(.85)}
+.sealed figcaption{justify-content:center;color:#dfc394}
+.sealed h4{margin-top:3cqw}
+.sealed footer{position:absolute;bottom:3cqw;font-size:1.18cqw;color:#724c3c}
+.album.enlarged header,.album.enlarged nav,.album.enlarged article,.enlarged figcaption{visibility:hidden}
+.enlarged figure{position:static}
+.enlarged .photograph{position:absolute;z-index:1;inset:0;height:100%;cursor:zoom-out;padding:0}
+.enlarged .photograph:after{display:none}
+.enlarged .photograph canvas{height:100%}
+@media(max-width:920px),(pointer:coarse){
+  .album article{padding:1.5cqw 2cqw}
+  .album ol{font-size:1.43cqw;line-height:1.34}
+  .album h4{font-size:1.55cqw;margin:1.1cqw 0 .7cqw}
+  .album article p{font-size:1.72cqw;line-height:1.34}
+  .album header div,.album article small,.album figcaption span,.sealed footer{font-size:1.45cqw}
+  .album [data-page] b{font-size:1.4cqw}
+  .album header button,.album [data-step]{font-size:3.9cqw}
+}

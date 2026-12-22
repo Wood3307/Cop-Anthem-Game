@@ -15,7 +15,10 @@ const names = ['序章','第一章','第二章','第三章','第四章','第五�
 export function title(hasSave, unlocked=false, spring=unlocked, count=0) {
   const {x,y,w,h}=benchArea;
   return `<div class="splash">
-    <nav class="hudnav">${shortcut('collection','结局图鉴',count+'/'+Object.keys(endings).length)}${shortcut('opening','重看片头','▶')}${shortcut('classroom','课堂演示','P')}</nav>
+    <nav class="hudnav"><button data-do="collection" class="album-link">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4Q8 3 12 6Q16 3 22 4V19Q16 18 12 21Q8 18 2 19ZM12 6V21M5 9L9 10M15 10L19 9M5 13L9 14M15 14L19 13"/></svg>
+      结局图鉴<small>${count} / ${Object.keys(endings).length}</small>
+    </button>${shortcut('opening','重看片头','▶')}${shortcut('classroom','课堂演示','P')}</nav>
     ${spring?`<button class="bench" data-do="spring" aria-label="第二年春天，看看长椅" style="left:${x/4.8}%;top:${y/2.7}%;width:${w/4.8}%;height:${h/2.7}%"></button>`:''}
     <div class="home">
       <div class="overline">THE COP AND THE ANTHEM</div>
@@ -23,7 +26,7 @@ export function title(hasSave, unlocked=false, spring=unlocked, count=0) {
       <div class="sub">欧·亨利</div>
       <div class="menu">
         ${hasSave ? menuChoice('continue','继续游戏','ENTER',true) : ''}
-        ${unlocked ? menuChoice('arcade','小游戏选关','01 – 08') : ''}
+        ${unlocked ? menuChoice('arcade','小游戏选关','01 – 09') : ''}
         ${menuChoice('new','开始游戏',hasSave ? '＋' : 'ENTER',!hasSave)}
         ${menuChoice('help','操作说明','?')}
       </div>
@@ -131,7 +134,7 @@ function panel(title,body,layout='',close=true) {
 export function ending(unlocked=true) {
   return `<div class="credits"><div><h2>警察与赞美诗</h2>
     <p>原著　欧·亨利</p>
-    <div class="actions">${btn('review','回看这一夜',true)}${btn('journal','翻看手记')}${unlocked?btn('arcade','小游戏选关'):''}${btn('home','返回标题')}</div>
+    <div class="actions">${btn('review','回看这一夜',true)}${btn('journal','翻看手记')}${btn('collection','结局图鉴')}${unlocked?btn('arcade','小游戏选关'):''}${btn('home','返回标题')}</div>
   </div></div>`;
 }
 export function failed() {
@@ -170,13 +173,7 @@ export function epilogue(g){
     ${btn('collection','结局图鉴')}${btn('retell','回看结局')}${btn('home','返回标题')}</div></article></section>`;
 }
 
-export function collection(seen){
-  const hints=['听完教堂的赞美诗，翻到手记的最后一页。','排队的人都在看售票窗。有人在看别处吗？','带着五分钱和一份清白的记录去兑奖。','一张彩票能把刚刚发生的事一笔勾销吗？','雪茄店旁有人招工。教堂外的车辙有什么不对？','整晚别惹麻烦。小饭馆的盘子、雪茄店的黑伞，有人记得你的好意。'];
-  return panel('结局图鉴　'+seen.size+' / '+hints.length,`<div class="entries">${Object.entries(endings).map(([key,[kind,title,copy]],i)=>
-    seen.has(key)?`<article><h3>${kind}　·　${title}</h3><p>${copy}</p></article>`:
-    `<article class="locked"><h3>0${i+1}　尚未解锁</h3><p>${hints[i]}</p></article>`).join('')}</div>
-    <div class="actions">${btn('close','返回',true)}</div>`);
-}
+
 export function replayResult(room,result,error=false) {
   const [field,unit]=room.variant==='wash'?['washed','只盘子洗净']:metrics[room.id];
   const score=result?.[field];

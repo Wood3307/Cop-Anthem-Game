@@ -394,7 +394,7 @@ function head(p,lift,awake) {
   drawHead(p,79+11*lift,113-23*lift,1.134-.465*lift,awake);
 }
 
-export function drawHead(p,x,y,angle,awake,smile=null) {
+function drawHead(p,x,y,angle,awake) {
   const s=Math.sin(angle), c=Math.cos(angle);
   const project=(a,b)=>[Math.round(x+c*a+s*b),Math.round(y-s*a+c*b)];
   const shape=pts=>{
@@ -446,12 +446,7 @@ export function drawHead(p,x,y,angle,awake,smile=null) {
   fill(cheek,[6,-3,9,0,12,6,8,9,4,8,4,6]);
   edge(sun,[8,-2,9,3,11,5],2);
   edge(rust,[4,7,7,8,11,7]);
-  if (smile!==null) {
-    const lift=Math.round(3*smile);
-    if(lift>1)fill('#ffefc8',[0,13,7,14,14,12,10,15,6,15]);
-    edge(hair,[-1,14-lift,4,14,9,15,14,14-lift]);
-    edge('#ffce87',[5,16,9,17,12,16]);
-  } else if (awake) {
+  if (awake) {
     fill('#692738',[3,14,5,12,10,12,13,14,12,17,10,17,8,16,4,17],hair);
     edge('#fff1cb',[5,13,10,13]);
     edge('#f8c179',[6,18,10,18]);

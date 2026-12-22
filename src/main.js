@@ -9,6 +9,7 @@ import * as view from './view.js';
 import { achievements } from './night.js';
 import { Reading } from './reading.js';
 import { drawSpring } from './art/spring.js';
+import { collection, mountAlbum } from './album.js';
 import { credits, drawOpening, duration, effects } from './art/opening.js';
 
 const $ = id => document.getElementById(id);
@@ -23,7 +24,7 @@ const demo = chapters.findIndex(s => s.id === new URLSearchParams(location.searc
 let destination, popup, toastTimer, dispose, saved, lastNear;
 let renderedRoom, lastCue, age = 0, t = 0, previous = 0, noStorage = false;
 let closing=false, lastBadges=[], inkReady=0;
-let film=null;
+let film=null, albumKey=null;
 const unlockKey='cop-anthem.arcade';
 const endingKey='cop-anthem.endings.v1', seen=new Set();
 let unlocked=false, replay=null;
@@ -150,6 +151,8 @@ function render() {
 }
 function openPanel(name,content) {
   stop(); popup = name;
+  albumKey=null;
+  $('utilities').inert=name==='collection';
   panel.hidden = !name;
   ui.inert=!!name;
   panel.innerHTML = name ? content ?? view.overlay(name,game,noStorage,classroom||demo!==-1) : '';
@@ -303,7 +306,12 @@ function act(action) {
     case 'route0':case 'route1':case 'route2':game.chooseRoute(Number(action.at(-1)));break;
     case 'rethink':if(game.mode==='route')game.walk();break;
     case 'choose0':case 'choose1':case 'choose2':choose(game,Number(action.at(-1)));break;
-    case 'collection':openPanel('collection',view.collection(seen));break;
+    case 'collection': {
+      const preferred=game.mode==='end'?(kindEnding(game.state)?'grace':'original'):game.state?.side;
+      openPanel('collection',collection(seen));
+      albumKey=mountAlbum(panel,seen,preferred);
+      break;
+    }
     case 'retell':
       if(game.mode==='epilogue')enterSide(game,({job:'late',trade:'fix'})[game.state.side]||'purchase');
       break;
@@ -490,6 +498,7 @@ window.addEventListener('keydown',e=>{
     return;
   }
   if(popup) {
+    if(albumKey?.(k))return;
     if(popup==='classroom'&&/^[1-9]$/.test(k)){start(initial(Number(k)-1),true);return;}
     if((popup==='classroom'&&k==='p')||(popup==='history'&&k==='l')){openPanel(null);return;}
     if(popup==='arcade' && /^[1-9]$/.test(k)) {playAgain(arcadeRooms[Number(k)-1]);return;}
