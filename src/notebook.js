@@ -1,4 +1,4 @@
-import { drawActor } from './art/actors.js';
+import { carryUmbrella, drawActor } from './art/actors.js';
 import { drawStreet } from './art/street.js';
 import { drawPlace } from './art/places.js';
 import { drawOpening } from './art/opening.js';
@@ -20,11 +20,11 @@ export const pages = [
     ]
   },
   {
-    label:'AI 工具与用法', title:'我们怎样用 Codex 做游戏', scene:'umbrella', guest:'lady',
+    label:'AI 工具与用法', title:'做这个游戏，AI 帮了哪些忙？', scene:'umbrella', guest:'gent',
     paragraphs:[
-      '我们三个人都用 Codex 辅助创作，用过的模型包括 GPT-6.3 Astra。改编剧本时，我们先让它把原著里的长段叙述拆成旁白和独白，再逐句推敲，看看哪些话由苏比自己说出来更有意思。',
-      '雪茄店这一关是两位同学分头做的。设计还伞的情节时，我们先请 Codex 读了队友写的代码。最初，拿伞得算好步子，把追出来的先生引到警察跟前，还伞却只需点一下按钮。',
-      '两种玩法都试过之后，我们才发现，好玩的部分全留给了捣乱的苏比。于是我们请 Codex 在伞柄上画出招领单里提到的月牙形缺口。现在，玩家得仔细观察这把伞，再对照三张招领单找出失主。'
+      'AI 主要帮我们写代码。我们用的是 Codex，模型包括 GPT-6.3 Astra。剧情怎么改、彩蛋藏在哪儿、小游戏大致怎么玩，还有游戏的像素画风，都是我们三个人先商量好，再交给它实现的。',
+      '试玩《反向潜行》时，我们发现苏比站着还好，一走起来，手和伞就错开了。我们让 Codex 改了握伞的动作，又让苏比走几步，用伞尖敲敲地面，看看他的手还会不会松开。',
+      '换条路玩，剧情也会对不上。苏比明明在广场捡了五分钱，进了饭馆却说自己一个子儿也没有。还有一次，他一路守法，最后照样被抓了。我们把之前的选择告诉 Codex，让它改对白和结局条件，再走一遍试试。'
     ]
   },
   {
@@ -95,11 +95,14 @@ export function drawIllustration(canvas,index) {
     const x=scene==='park'?231:scene==='church'?285:300;
     c.translate(100-x,-82);
     if(scene==='park'||scene==='church')drawPlace(c,scene,1);
-    else drawStreet(c,scene,1,{brokenWindow:scene==='window'});
+    else drawStreet(c,scene,1,{brokenWindow:scene==='window',umbrellaTaken:scene==='umbrella'});
     if(scene==='park'){
       drawActor(c,'boy',x-42,174,'right');
       drawActor(c,'soapy',x,174,'down');
       drawActor(c,'cop',x+42,174,'left');
+    }else if(scene==='umbrella'){
+      carryUmbrella(c,x-30,168,'left',1,1,3);
+      drawActor(c,guest,x+28,168,'left',2,1);
     }else{
       drawActor(c,'soapy',x-30,168,'right');
       drawActor(c,guest,x+28,168,'left');
