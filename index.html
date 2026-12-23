@@ -11479,9 +11479,9 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
   };
   var fade = (t2, a, b, d) => ease2((t2 - a) / d) * ease2((b - t2) / d);
   function credits(t2) {
-    if (t2 >= 0.2 && t2 < street) return ["line", "「要是我砸了这块玻璃……」", fade(t2, 0.2, street, 0.28)];
+    if (t2 >= 0.2 && t2 < street) return ["line", "「我要是把玻璃砸碎绝对会被警察逮捕的吧……」", fade(t2, 0.2, street, 0.28)];
     if (t2 >= 4.15 && t2 < turn) return ["line", "「谁砸的？人呢？」", fade(t2, 4.15, turn, 0.26)];
-    if (t2 >= 6.92 && t2 < match) return ["line", "苏比最怕的，是警察放他走。", fade(t2, 6.92, match, 0.38)];
+    if (t2 >= 6.92 && t2 < match) return ["line", "可是，警察居然对他视而不见？", fade(t2, 6.92, match, 0.38)];
     if (t2 >= 12 && t2 < dusk) return ["title", "警察与赞美诗", fade(t2, 12, dusk, 0.82)];
     if (t2 >= dusk) return ["place", "傍晚　·　麦迪逊广场", fade(t2, dusk, duration2, 0.46)];
     return ["", "", 0];
