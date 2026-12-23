@@ -1,9 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ctx } from '../test-support/play.js';
-import { collection, storyPage } from '../src/album.js';
+import { collection, storyPage, validAlbumCode } from '../src/album.js';
 import { drawPrint } from '../src/art/prints.js';
 import { endings } from '../src/detour.js';
+
+test('album code accepts the full phrase and never prints it in the album',()=>{
+  for(const value of ['zhinengsiwei',' ZHINENGSIWEI '])assert.ok(validAlbumCode(value));
+  for(const value of ['','zhineng','zhinengsiwei1','zhineng siwei'])assert.ok(!validAlbumCode(value));
+  const locked=collection(new Set()), open=collection(new Set(Object.keys(endings)),true);
+  assert.match(locked,/输入作弊码/);
+  assert.doesNotMatch(locked,/zhinengsiwei/);
+  assert.doesNotMatch(open,/尚未解锁/);
+  assert.match(open,/恢复原进度/);
+});
 
 test('only collected postcards reveal their titles, epilogues and choices',()=>{
   for(const [id,[kind,title,copy]] of Object.entries(endings)){

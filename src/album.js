@@ -45,10 +45,19 @@ const number=i=>String(i+1).padStart(2,'0');
 const lock='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3"/></svg>';
 const print='<canvas width="320" height="180"></canvas>';
 
-export function collection(seen){
+export function validAlbumCode(value){
+  return value.trim().toLowerCase()==='zhinengsiwei';
+}
+
+export function collection(seen,allOpen=false){
   return `<section class="album" role="dialog" aria-label="结局图鉴">
     <header><h2>结局图鉴</h2><span>NEW YORK　·　1900s</span>
-      <div>已收集　<b>${seen.size}</b> / ${ids.length}</div><button data-do="close" aria-label="关闭结局图鉴">×</button>
+      <form class="album-code" hidden>
+        <input aria-label="图鉴作弊码" placeholder="输入作弊码" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+        <button type="submit">解锁</button><output role="status"></output>
+      </form>
+      <button class="code-switch" type="button">${allOpen?'恢复原进度':'输入作弊码'}</button>
+      <div aria-live="polite">${allOpen?'已全开':'已收集'}　<b>${seen.size}</b> / ${ids.length}</div><button data-do="close" aria-label="关闭结局图鉴">×</button>
     </header>
     <div class="leaves">
       <figure><button class="photograph" data-zoom>${print}<span>放大看图</span></button><figcaption></figcaption></figure>
@@ -78,11 +87,37 @@ export function caption(id,unlocked){
   return `${place}<span>${time}</span><button data-watch="${id}" aria-label="回看${endings[id][1]}">▶ 回看剧情</button>`;
 }
 
-export function mountAlbum(panel,seen,preferred){
+export function mountAlbum(panel,seen,preferred,allOpen,setAllOpen){
   const root=panel.querySelector('.album'), photo=root.querySelector('.photograph');
   const pages=[...root.querySelectorAll('[data-page]')];
   const picture=photo.querySelector('canvas').getContext('2d');
   let current=0,cover;
+  const form=root.querySelector('.album-code'), input=form.querySelector('input');
+  const toggle=root.querySelector('.code-switch'), error=form.querySelector('output');
+  function editCode(editing){
+    form.hidden=!editing;
+    root.querySelector('header span').hidden=editing;
+    toggle.textContent=editing?'取消':'输入作弊码';
+    input.value='';
+    error.textContent='';
+    (editing?input:toggle).focus({preventScroll:true});
+  }
+  toggle.onclick=()=>allOpen?setAllOpen(false,ids[current]):editCode(form.hidden);
+  // Keep typing and cursor movement out of the game's keyboard shortcuts.
+  form.onkeydown=e=>{
+    e.stopPropagation();
+    if(e.key==='Escape'&&!e.isComposing){e.preventDefault();editCode(false);}
+  };
+  input.oninput=()=>{error.textContent='';};
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if(!validAlbumCode(input.value)){
+      error.textContent='作弊码不正确';
+      input.focus();input.select();
+      return;
+    }
+    setAllOpen(true,ids[current]);
+  };
   for(const [i,page] of pages.entries()){
     const canvas=page.querySelector('canvas'),ctx=canvas.getContext('2d');
     if(seen.has(ids[i]))drawPrint(ctx,ids[i]);
@@ -115,6 +150,7 @@ export function mountAlbum(panel,seen,preferred){
   };
   show(Math.max(0,seen.has(preferred)?ids.indexOf(preferred):ids.findIndex(id=>seen.has(id))));
   return key=>{
+    if(!form.hidden&&key==='escape'){editCode(false);return true;}
     if(root.classList.contains('enlarged')){
       if(['escape','enter',' ','e'].includes(key))zoom();
     }else if(key==='arrowleft'||key==='arrowright'||(/^[1-9]$/.test(key)&&Number(key)<=ids.length)){

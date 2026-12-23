@@ -31,6 +31,10 @@ let closing=false, lastBadges=[], inkReady=0;
 let film=null, albumKey=null;
 const unlockKey='cop-anthem.arcade';
 const endingKey='cop-anthem.endings.v1', seen=new Set();
+// Viewing every ending is independent of the endings actually earned.
+const albumKeyName='cop-anthem.album-open', allEndings=new Set(Object.keys(endings));
+let allOpen=false;
+const visibleEndings=()=>allOpen?allEndings:seen;
 const springKey='cop-anthem.last-ending', seizedKey='cop-anthem.seized';
 let lastEnding, seizedSave, previewEnding;
 let unlocked=false, replay=null;
@@ -50,6 +54,7 @@ if(saved?.side&&Object.hasOwn(endings,saved.side))seen.add(saved.side);
 try {
   lastEnding=localStorage.getItem(springKey);
   seizedSave=localStorage.getItem(seizedKey);
+  allOpen=localStorage.getItem(albumKeyName)==='1';
 } catch { /* use the active session */ }
 if(saved?.stage==='end')lastEnding=mainEnding(saved);
 else if(!lastEnding)lastEnding=['dawn','grace','original'].find(id=>seen.has(id));
@@ -128,7 +133,7 @@ function render() {
   if(mode!=='talk')reading.auto=false;
   if (mode === 'title') {
     age=0;
-    ui.innerHTML = view.title(saved,unlocked,spring||unlocked,seen.size);
+    ui.innerHTML = view.title(saved,unlocked,spring||unlocked,visibleEndings().size);
   }
   else if(mode==='choice')ui.innerHTML=view.crossroads(game);
   else if(mode==='route')ui.innerHTML=view.routeChoice(game);
@@ -177,7 +182,7 @@ function render() {
 }
 // Keep the live session (including its branch and buttons) intact behind a film.
 function watch(id) {
-  if(watching||(!seen.has(id)&&!(game.mode==='epilogue'&&game.state.side===id)))return;
+  if(watching||(!visibleEndings().has(id)&&!(game.mode==='epilogue'&&game.state.side===id)))return;
   const source=game.mode==='epilogue'&&game.state.side===id?JSON.stringify(game.state):seizedSave;
   openPanel(null);
   watching={id,game,reading,age,musicRoom,audio:[sound.id,sound.track,sound.level],nodes:[...ui.childNodes]};
@@ -206,8 +211,18 @@ function stopWatching() {
   showAlbum(id);
 }
 function showAlbum(preferred) {
-  openPanel('collection',collection(seen));
-  albumKey=mountAlbum(panel,seen,preferred);
+  const visible=visibleEndings();
+  openPanel('collection',collection(visible,allOpen));
+  albumKey=mountAlbum(panel,visible,preferred,allOpen,setAllOpen);
+}
+function setAllOpen(enabled,preferred){
+  allOpen=enabled;
+  try {
+    if(enabled)localStorage.setItem(albumKeyName,'1');
+    else localStorage.removeItem(albumKeyName);
+  }catch { /* Keep the switch usable for this session without storage. */ }
+  if(game.mode==='title')ui.innerHTML=view.title(saved,unlocked,spring||unlocked,visibleEndings().size);
+  showAlbum(preferred);
 }
 let notesPage=0;
 function showNotes(index) {

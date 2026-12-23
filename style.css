@@ -273,6 +273,18 @@ h1{font:900 6.75cqw/1.32 var(--serif);letter-spacing:.025em;margin:.9cqw 0 .35cq
 .album header b{font:italic 1.9cqw Georgia;color:var(--gold)}
 .album header button,.album [data-step]{font:3.2cqw/1 Georgia;width:4cqw;height:4cqw}
 .album header button{font:2.4cqw/1 sans-serif;margin-right:-.85cqw}
+.album-code{display:flex;align-items:center;gap:.6cqw;flex:1;justify-content:flex-end}
+.album-code input,.album header .code-switch,.album-code button[type=submit]{margin:0;width:auto;height:3.45cqw;padding:0 1cqw;border:.1cqw solid #b48d57;font:600 1.35cqw/1 var(--serif);color:#ffdb98;background:#151829}
+.album-code input{background:#fff0d0;color:#342232;width:20cqw;font:1.45cqw Georgia,serif;user-select:text;letter-spacing:.05em}
+.album-code input::placeholder{color:#79543e}
+.album-code button[type=submit],.album header .code-switch:hover,.album-code button[type=submit]:hover{background:#ffcd83;color:#251b28}
+.album-code output{order:-1;color:#ffb79c;font-size:1.2cqw}
+.album-code input:focus{outline:.16cqw solid var(--gold);outline-offset:.1cqw}
+@media(max-width:920px),(pointer:coarse){
+  .album-code input,.album header .code-switch,.album-code button[type=submit]{height:4.3cqw;font-size:1.75cqw}
+  .album-code input{width:22cqw;font-size:2.1cqw}
+  .album-code output{font-size:1.5cqw}
+}
 .leaves{display:grid;grid-template-columns:54% 46%;height:33.4cqw;box-shadow:0 .45cqw .6cqw #0d0b1c}
 .album figure{padding:1.65cqw 1.45cqw 0;position:relative;margin:0;
   background:linear-gradient(90deg,#1b2131,#353747 4%,#2f3243 91%,#181823);border:1px solid #897050}
